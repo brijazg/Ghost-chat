@@ -93,7 +93,7 @@ export function ThreadView({ threadId, onBack }: { threadId: string; onBack: () 
             {thread.peerCard
               ? peerConnected
                 ? "Connected · End-to-end encrypted"
-                : "Waiting for your contact to connect"
+                : "Waiting for contact · both devices must be online"
               : thread.burnSec
                 ? `Burns ${thread.burnSec}s after unseal`
                 : "Kept until you shred it"}
