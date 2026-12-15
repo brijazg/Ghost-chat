@@ -52,6 +52,8 @@ export interface P2PRoomOptions {
   onMessage?: (from: string, data: unknown, channel: "state" | "reliable") => void;
   /** Fires once, on the first successful signaling poll (registration). */
   onConnected?: () => void;
+  /** Reports signaling failures so the UI can distinguish server errors from an offline contact. */
+  onSignalingError?: (message: string) => void;
 }
 
 interface PeerSlot {
@@ -233,7 +235,8 @@ export class P2PRoom {
     if (this.closed) return;
     try {
       await this.pollOnce();
-    } catch {
+    } catch (error) {
+      this.opts.onSignalingError?.(error instanceof Error ? error.message : "Unknown signaling error");
       // Transient poll failures are expected (tab sleep, deploy roll); retry.
     }
     this.schedulePoll(this.anyPairConnecting() ? FAST_POLL_MS : IDLE_POLL_MS);
