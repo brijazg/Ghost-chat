@@ -1,10 +1,10 @@
-# Ghost Chat alpha 0.0.2
+# Ghost Chat alpha 0.0.3
 
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging. Message bodies are not stored by the signaling server.
 
 ## Install for testing
 
-Build a debug APK with `npm run apk`, then install `dist/GhostChat-alpha-0.0.2-debug.apk` on a test device. For a signed Play release, use `bash scripts/build-release.sh` on the publisher’s trusted computer.
+Build a debug APK with `npm run apk`, then install `dist/GhostChat-alpha-0.0.3-debug.apk` on a test device. For a signed Play release, use `bash scripts/build-release.sh` on the publisher’s trusted computer.
 
 The activity loads the app from inside the package over a local `https` origin so Web Crypto is available. It allows only the configured HTTPS signaling host at `/api/rtc`; other external web requests remain blocked. Messages are encrypted on the sender's device and sent directly to the recipient over WebRTC.
 
@@ -30,13 +30,13 @@ bash scripts/create-upload-key.sh
 VITE_GHOSTCHAT_SIGNALING_URL=https://your-deployed-host.example bash scripts/build-release.sh
 ```
 
-Replace the example host with the public HTTPS origin where this app is deployed. The default debug build writes `dist/GhostChat-alpha-0.0.2-debug.apk` (for direct testing). The signed release build writes `dist/GhostChat-alpha-0.0.2.aab` (for Google Play) and `dist/GhostChat-alpha-0.0.2.apk` (for direct testing). Create the upload key on the adult Play Console account owner's trusted computer. The build wrapper prompts for the password without echoing it or storing it in the Gradle properties file. Back up the `.jks` file and password separately.
+Replace the example host with the public HTTPS origin where this app is deployed. The default debug build writes `dist/GhostChat-alpha-0.0.3-debug.apk` (for direct testing). The signed release build writes `dist/GhostChat-alpha-0.0.3.aab` (for Google Play) and `dist/GhostChat-alpha-0.0.3.apk` (for direct testing). Create the upload key on the adult Play Console account owner's trusted computer. The build wrapper prompts for the password without echoing it or storing it in the Gradle properties file. Back up the `.jks` file and password separately.
 
 ## Live messaging setup
 
 Deploy the web app to a public HTTPS origin with the provisioned shared PostgreSQL database (`deploy.database` is enabled in `.grok/app-env.json`). Browser clients use the same-origin `/api/rtc` endpoint. For Android builds, set `VITE_GHOSTCHAT_SIGNALING_URL` to that exact HTTPS origin (for example `https://your-deployed-host.example`) in the build environment or `.grok/app-env.json`. The APK allowlists only that host for `/api/rtc`; it will not connect if this value is missing or points to a different host.
 
-Both people must add each other's ghost id and keep Ghost Chat open to establish the direct WebRTC connection. If either person is offline, automatic sending is unavailable. WebRTC may expose the peers' public IP addresses to one another; the default STUN services are Google and Cloudflare. A TURN service is not configured, so some restrictive networks may not connect.
+Both people must add each other's ghost id and keep Ghost Chat open to establish the direct WebRTC connection. Alpha 0.0.3 remains online-only: if either person is offline, automatic sending is unavailable. Durable offline message queue, Firebase push delivery, and delivered/read acknowledgements are not implemented in this build. WebRTC may expose the peers' public IP addresses to one another; the default STUN services are Google and Cloudflare. A TURN service is not configured, so some restrictive networks may not connect.
 
 The web preview (`npm run dev`) uses the local PGLite database and is suitable for testing on one server instance. Production must use the provisioned shared PostgreSQL database so signaling works across server instances.
 
@@ -55,7 +55,7 @@ MIT. See [LICENSE](LICENSE). Threat model: [SECURITY.md](SECURITY.md).
 - Enable Play App Signing in Play Console. Keep the upload keystore and its password backed up separately.
 - Review `PRIVACY-POLICY-DRAFT.md`, replace the support-email placeholder, publish the policy at a stable public HTTPS URL, and verify every statement against the final app before submitting Data safety.
 
-Live messaging requires both contacts to be online with each other's ghost ids added. Do not claim message delivery is guaranteed: WebRTC connectivity depends on both devices' network conditions, and no TURN relay is configured. Validate the final APK against two physical devices before publishing store claims.
+Live messaging requires both contacts to be online with each other's ghost ids added. Alpha 0.0.3 is a test build, not a Play Store-ready release. Durable offline delivery, Firebase push notifications, delivery receipts, and read receipts are not implemented. Do not claim message delivery is guaranteed: WebRTC connectivity depends on both devices' network conditions, and no TURN relay is configured. Validate the final APK against two physical devices before publishing store claims.
 
 
 ## Deploy to Render
