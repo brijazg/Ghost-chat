@@ -1,0 +1,352 @@
+import { randomId } from "./bytes";
+import {
+  KDF_ITERATIONS,
+  SealError,
+  box,
+  deriveKeys,
+  fingerprintOf,
+  formatCapsule,
+  formatCard,
+  generateIdentity,
+  importEcdhPrivate,
+  importEcdsaPrivate,
+  openCapsule,
+  openSeal,
+  parseCard,
+  parsePayload,
+  sealTo,
+  signSeal,
+  unbox,
+  unwrapBundle,
+  wrapBundle,
+  type Payload,
+  type PublicCard,
+  type Seal,
+  type SealBox,
+} from "./crypto";
+import { b64ToBytes, bytesToB64, randomBytes } from "./bytes";
+
+const STORAGE_KEY = "ghostchat.v1";
+
+export type StoredMessage = {
+  id: string;
+  dir: "in" | "out";
+  seal: Seal;
+  capsule: string | null;
+};
+
+export type PersistedThread = {
+  id: string;
+  meta: SealBox;
+  messages: StoredMessage[];
+};
+
+export type Persisted = {
+  v: 1;
+  iters: number;
+  salt: string;
+  wrap: SealBox;
+  card: string;
+  codename: SealBox;
+  threads: PersistedThread[];
+};
+
+export type ThreadMeta = {
+  title: string;
+  burnSec: number | null;
+  created: number;
+  peerCard: string | null;
+  peerFp: string | null;
+};
+
+export type ThreadView = ThreadMeta & {
+  id: string;
+  messages: StoredMessage[];
+};
+
+export type Unlocked = {
+  record: Persisted;
+  codename: string;
+  ecdhPrivate: CryptoKey;
+  ecdsaPrivate: CryptoKey;
+  vaultKey: CryptoKey;
+  fingerprint: string;
+  card: string;
+  threads: ThreadView[];
+};
+
+export function loadPersisted(): Persisted | null {
+  if (typeof localStorage === "undefined") return null;
+  const raw = localStorage.getItem(STORAGE_KEY);
+  if (!raw) return null;
+  const parsed = JSON.parse(raw) as Persisted;
+  if (parsed?.v !== 1 || !parsed.wrap?.ct || !parsed.card) {
+    throw new SealError("This vault cannot be read.");
+  }
+  return parsed;
+}
+
+export function savePersisted(record: Persisted): void {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+}
+
+export function clearPersisted(): void {
+  localStorage.removeItem(STORAGE_KEY);
+}
+
+function ownCard(record: Persisted): PublicCard {
+  return parseCard(record.card);
+}
+
+async function hydrate(
+  record: Persisted,
+  codename: string,
+  ecdhPrivate: CryptoKey,
+  ecdsaPrivate: CryptoKey,
+  vaultKey: CryptoKey,
+  fingerprint: string,
+): Promise<Unlocked> {
+  const threads: ThreadView[] = [];
+  for (const thread of record.threads) {
+    try {
+      const meta = JSON.parse(await unbox(vaultKey, thread.meta)) as ThreadMeta;
+      threads.push({
+        id: thread.id,
+        title: meta.title,
+        burnSec: meta.burnSec,
+        created: meta.created,
+        peerCard: meta.peerCard,
+        peerFp: meta.peerFp,
+        messages: thread.messages,
+      });
+    } catch {
+      threads.push({
+        id: thread.id,
+        title: "Damaged ghost",
+        burnSec: null,
+        created: 0,
+        peerCard: null,
+        peerFp: null,
+        messages: thread.messages,
+      });
+    }
+  }
+  return {
+    record,
+    codename,
+    ecdhPrivate,
+    ecdsaPrivate,
+    vaultKey,
+    fingerprint,
+    card: record.card,
+    threads,
+  };
+}
+
+export async function createVault(codename: string, passphrase: string): Promise<Unlocked> {
+  const salt = randomBytes(16);
+  const { wrapKey, vaultKey } = await deriveKeys(passphrase, salt, KDF_ITERATIONS);
+  const identity = await generateIdentity();
+  const card = formatCard(identity.card);
+  const wrap = await wrapBundle(wrapKey, identity.bundle);
+  const record: Persisted = {
+    v: 1,
+    iters: KDF_ITERATIONS,
+    salt: bytesToB64(salt),
+    wrap,
+    card,
+    codename: await box(vaultKey, codename),
+    threads: [],
+  };
+  savePersisted(record);
+  const ecdhPrivate = await importEcdhPrivate(identity.bundle.ecdh);
+  const ecdsaPrivate = await importEcdsaPrivate(identity.bundle.ecdsa);
+  return hydrate(record, codename, ecdhPrivate, ecdsaPrivate, vaultKey, await fingerprintOf(card));
+}
+
+export async function unlockVault(passphrase: string): Promise<Unlocked> {
+  const record = loadPersisted();
+  if (!record) throw new SealError("There is no vault on this device.");
+  const { wrapKey, vaultKey } = await deriveKeys(passphrase, b64ToBytes(record.salt), record.iters);
+  const bundle = await unwrapBundle(wrapKey, record.wrap);
+  const ecdhPrivate = await importEcdhPrivate(bundle.ecdh);
+  const ecdsaPrivate = await importEcdsaPrivate(bundle.ecdsa);
+  const codename = await unbox(vaultKey, record.codename);
+  return hydrate(
+    record,
+    codename,
+    ecdhPrivate,
+    ecdsaPrivate,
+    vaultKey,
+    await fingerprintOf(record.card),
+  );
+}
+
+function commit(vault: Unlocked, record: Persisted, threads: ThreadView[]): Unlocked {
+  savePersisted(record);
+  return { ...vault, record, threads };
+}
+
+export async function createThread(
+  vault: Unlocked,
+  input: { title: string; burnSec: number | null; peerCard: string | null },
+): Promise<{ vault: Unlocked; id: string }> {
+  let peerCard: string | null = null;
+  let peerFp: string | null = null;
+  if (input.peerCard) {
+    peerCard = formatCard(parseCard(input.peerCard));
+    peerFp = await fingerprintOf(peerCard);
+    if (peerFp === vault.fingerprint) {
+      throw new SealError("That ghost id is this device. Start a note instead.");
+    }
+  }
+  const meta: ThreadMeta = {
+    title: input.title.trim(),
+    burnSec: input.burnSec,
+    created: Date.now(),
+    peerCard,
+    peerFp,
+  };
+  const id = randomId();
+  const persisted: PersistedThread = {
+    id,
+    meta: await box(vault.vaultKey, JSON.stringify(meta)),
+    messages: [],
+  };
+  const record: Persisted = { ...vault.record, threads: [persisted, ...vault.record.threads] };
+  const view: ThreadView = { id, ...meta, messages: [] };
+  return { vault: commit(vault, record, [view, ...vault.threads]), id };
+}
+
+async function sealPayload(vault: Unlocked, peer: PublicCard | null, payload: Payload) {
+  const json = JSON.stringify(payload);
+  const selfSeal = await sealTo(ownCard(vault.record).ecdh, json);
+  if (!peer) return { selfSeal, capsule: null as string | null };
+  const peerSeal = await sealTo(peer.ecdh, json);
+  const sig = await signSeal(peerSeal, vault.ecdsaPrivate);
+  const capsule = formatCapsule({ v: 1, seal: peerSeal, from: vault.card, sig });
+  return { selfSeal, capsule };
+}
+
+export async function sendMessage(
+  vault: Unlocked,
+  threadId: string,
+  body: string,
+): Promise<{ vault: Unlocked; capsule: string | null; message: StoredMessage; payload: Payload }> {
+  const thread = vault.threads.find((item) => item.id === threadId);
+  if (!thread) throw new SealError("That ghost is gone.");
+  const payload: Payload = {
+    body,
+    burnSec: thread.burnSec,
+    sentAt: Date.now(),
+    fromName: vault.codename,
+    fromFp: vault.fingerprint,
+  };
+  const peer = thread.peerCard ? parseCard(thread.peerCard) : null;
+  const { selfSeal, capsule } = await sealPayload(vault, peer, payload);
+  const message: StoredMessage = { id: randomId(), dir: "out", seal: selfSeal, capsule };
+  const threads = vault.threads.map((item) =>
+    item.id === threadId ? { ...item, messages: [...item.messages, message] } : item,
+  );
+  const record: Persisted = {
+    ...vault.record,
+    threads: vault.record.threads.map((item) =>
+      item.id === threadId ? { ...item, messages: [...item.messages, message] } : item,
+    ),
+  };
+  return { vault: commit(vault, record, threads), capsule, message, payload };
+}
+
+export async function acceptDrop(
+  vault: Unlocked,
+  capsuleText: string,
+  persistBurn = false,
+): Promise<{ vault: Unlocked; payload: Payload; threadId: string; kept: boolean }> {
+  const opened = await openCapsule(capsuleText, vault.ecdhPrivate);
+  const burn = opened.payload.burnSec;
+  if (typeof burn === "number" && !persistBurn) {
+    const existing = vault.threads.find((item) => item.peerFp === opened.senderFp);
+    return { vault, payload: opened.payload, threadId: existing?.id ?? "", kept: false };
+  }
+  // Live burn messages are stored as ciphertext until opened; the thread's
+  // existing burn timer then removes them after the configured interval.
+  let thread = vault.threads.find((item) => item.peerFp === opened.senderFp);
+  let next = vault;
+  if (!thread) {
+    const created = await createThread(vault, {
+      title: opened.payload.fromName.slice(0, 24) || "Drop",
+      burnSec: typeof burn === "number" ? burn : null,
+      peerCard: opened.senderCard,
+    });
+    next = created.vault;
+    thread = next.threads.find((item) => item.id === created.id);
+  }
+  if (!thread) throw new SealError("Could not file this drop.");
+  const selfSeal = await sealTo(ownCard(next.record).ecdh, JSON.stringify(opened.payload));
+  const message: StoredMessage = {
+    id: randomId(),
+    dir: "in",
+    seal: selfSeal,
+    capsule: null,
+  };
+  const threads = next.threads.map((item) =>
+    item.id === thread.id ? { ...item, messages: [...item.messages, message] } : item,
+  );
+  const record: Persisted = {
+    ...next.record,
+    threads: next.record.threads.map((item) =>
+      item.id === thread.id ? { ...item, messages: [...item.messages, message] } : item,
+    ),
+  };
+  return {
+    vault: commit(next, record, threads),
+    payload: opened.payload,
+    threadId: thread.id,
+    kept: true,
+  };
+}
+
+export async function revealMessage(vault: Unlocked, message: StoredMessage): Promise<Payload> {
+  return parsePayload(await openSeal(message.seal, vault.ecdhPrivate));
+}
+
+export function removeMessage(vault: Unlocked, threadId: string, messageId: string): Unlocked {
+  const threads = vault.threads.map((item) =>
+    item.id === threadId
+      ? { ...item, messages: item.messages.filter((message) => message.id !== messageId) }
+      : item,
+  );
+  const record: Persisted = {
+    ...vault.record,
+    threads: vault.record.threads.map((item) =>
+      item.id === threadId
+        ? { ...item, messages: item.messages.filter((message) => message.id !== messageId) }
+        : item,
+    ),
+  };
+  return commit(vault, record, threads);
+}
+
+export function removeThread(vault: Unlocked, threadId: string): Unlocked {
+  return commit(
+    vault,
+    { ...vault.record, threads: vault.record.threads.filter((item) => item.id !== threadId) },
+    vault.threads.filter((item) => item.id !== threadId),
+  );
+}
+
+export async function proveSeal(
+  vault: Unlocked,
+  plaintext: string,
+): Promise<{ ciphertext: string; opened: string; tamperRejected: boolean }> {
+  const seal = await sealTo(ownCard(vault.record).ecdh, plaintext);
+  const opened = await openSeal(seal, vault.ecdhPrivate);
+  const flipped = seal.ct.slice(0, -1) + (seal.ct.endsWith("A") ? "B" : "A");
+  let tamperRejected = false;
+  try {
+    await openSeal({ ...seal, ct: flipped }, vault.ecdhPrivate);
+  } catch {
+    tamperRejected = true;
+  }
+  return { ciphertext: `${seal.epk}.${seal.iv}.${seal.ct}`, opened, tamperRejected };
+}

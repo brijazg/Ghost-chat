@@ -1,0 +1,140 @@
+@import "tailwindcss";
+@source "./components/**/*.tsx";
+@source "./lib/**/*.tsx";
+@source "./routes/**/*.tsx";
+@source "./android-main.tsx";
+
+@font-face {
+  font-family: Outfit;
+  font-style: normal;
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("./assets/fonts/outfit.ttf") format("truetype");
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./assets/fonts/plex-mono.woff2") format("woff2");
+}
+
+@theme {
+  --color-field: #070908;
+  --color-bg: #0c0f0d;
+  --color-surface: #141a17;
+  --color-elevated: #1c2621;
+  --color-fg: #e7f2ec;
+  --color-muted: #8ea399;
+  --color-accent: #7ee0b8;
+  --color-accent-ink: #062117;
+  --color-danger: #ff6d7a;
+  --color-danger-ink: #2a0a10;
+  --color-border: #24302b;
+  --font-sans: "Outfit", Roboto, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+  --shadow-phone: 0 30px 80px rgb(0 0 0 / 0.45);
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--color-field);
+    color: var(--color-fg);
+    font-family: var(--font-sans);
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  h1,
+  h2 {
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: var(--color-accent-ink);
+  }
+}
+
+.phone-frame {
+  min-height: 100dvh;
+  width: 100%;
+}
+
+@media (min-width: 768px) {
+  .phone-frame {
+    height: min(844px, 92dvh);
+    min-height: 0;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: 2rem;
+    box-shadow: var(--shadow-phone);
+  }
+}
+
+html.apk,
+html.apk body,
+html.apk #root {
+  height: 100%;
+  background: var(--color-bg);
+}
+
+html.apk .phone-frame {
+  height: 100dvh;
+  min-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+html.apk .fake-status {
+  display: none;
+}
+
+.safe-b {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.msg-in {
+  animation: rise 180ms ease-out;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .msg-in {
+    animation: none;
+  }
+
+  button {
+    transition: none;
+  }
+}

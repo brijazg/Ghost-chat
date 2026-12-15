@@ -1,0 +1,109 @@
+import { useState } from "react";
+import { useGhost } from "@/lib/ghost/session";
+import { proveSeal } from "@/lib/ghost/vault";
+import { Button, ErrorNote, Field, FingerprintText } from "./ui";
+
+export function Me() {
+  const ghost = useGhost();
+  const [sample, setSample] = useState("meet at the north stair");
+  const [proof, setProof] = useState<{ ciphertext: string; opened: string; tamperRejected: boolean } | null>(
+    null,
+  );
+  const [running, setRunning] = useState(false);
+  const [armed, setArmed] = useState(false);
+  const [phrase, setPhrase] = useState("");
+  const [localError, setLocalError] = useState<string | null>(null);
+
+  async function runProof() {
+    if (!ghost.vault || !sample.trim()) return;
+    setRunning(true);
+    setLocalError(null);
+    try {
+      setProof(await proveSeal(ghost.vault, sample.trim()));
+    } catch (error) {
+      setLocalError(error instanceof Error ? error.message : "The proof failed.");
+    } finally {
+      setRunning(false);
+    }
+  }
+
+  return (
+    <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-6">
+      <p className="text-xs tracking-widest text-accent uppercase">This device</p>
+      <h1 className="text-2xl font-semibold">{ghost.vault?.codename}</h1>
+      <div className="mt-4 rounded-2xl border border-border bg-surface p-3">
+        <p className="text-xs text-muted">Safety code</p>
+        {ghost.fingerprint ? <FingerprintText hex={ghost.fingerprint} /> : null}
+        <p className="mt-2 text-xs leading-5 text-muted">
+          First 16 bytes of SHA-256 over your public key. Read it aloud. A mismatch means you are
+          not looking at the same ghost.
+        </p>
+      </div>
+
+      <section className="mt-6 flex flex-col gap-3">
+        <h2 className="text-lg font-semibold">Prove the seal</h2>
+        <p className="text-sm leading-6 text-muted">
+          Ghost Chat encrypts this line to your own key, opens it, then flips one byte. A wrong
+          byte must fail the authentication tag. There is no master key.
+        </p>
+        <Field label="Sample" name="sample" value={sample} onChange={(event) => setSample(event.target.value)} />
+        <Button variant="quiet" onClick={() => void runProof()} disabled={running}>
+          {running ? "Sealing…" : "Run the proof"}
+        </Button>
+        {proof ? (
+          <div className="rounded-2xl border border-border bg-elevated p-3 text-sm">
+            <p className="text-xs text-muted">Ciphertext</p>
+            <p className="mt-1 max-h-28 overflow-y-auto font-mono text-xs break-all text-fg">
+              {proof.ciphertext}
+            </p>
+            <p className="mt-3 text-xs text-muted">Opened</p>
+            <p className="mt-1">{proof.opened}</p>
+            <p className="mt-3 text-accent">
+              {proof.tamperRejected ? "Tampered byte rejected." : "Tamper was not rejected. Do not trust this build."}
+            </p>
+          </div>
+        ) : null}
+        <ErrorNote text={localError} />
+      </section>
+
+      <section className="mt-6 flex flex-col gap-2 text-sm leading-6 text-muted">
+        <h2 className="text-lg font-semibold text-fg">What is stored</h2>
+        <p>Passphrase stretched with PBKDF2-SHA-256, 600,000 rounds.</p>
+        <p>Private keys wrapped with AES-256-GCM. They are not extractable while unlocked.</p>
+        <p>Each message uses a fresh P-256 key, HKDF-SHA-256, then AES-256-GCM.</p>
+        <p>Drops are signed with ECDSA P-256. A changed byte fails closed.</p>
+      </section>
+
+      <div className="mt-6 flex flex-col gap-2">
+        <Button variant="quiet" onClick={ghost.lock}>
+          Lock
+        </Button>
+        {armed ? (
+          <div className="flex flex-col gap-2 rounded-2xl border border-danger p-3">
+            <p className="text-sm text-danger">Type SHRED. This forgets the vault forever.</p>
+            <Field
+              label="Confirm"
+              name="shred"
+              value={phrase}
+              autoComplete="off"
+              onChange={(event) => setPhrase(event.target.value)}
+            />
+            <Button
+              variant="danger"
+              disabled={phrase !== "SHRED"}
+              onClick={() => {
+                ghost.shred();
+              }}
+            >
+              Shred vault
+            </Button>
+          </div>
+        ) : (
+          <Button variant="danger" onClick={() => setArmed(true)}>
+            Shred vault
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}

@@ -1,0 +1,75 @@
+plugins {
+    id "com.android.application"
+}
+
+def signalingUrl = System.getenv("VITE_GHOSTCHAT_SIGNALING_URL") ?: project.findProperty("VITE_GHOSTCHAT_SIGNALING_URL") ?: ""
+def signalingHost = ""
+if (signalingUrl) {
+    def signalingUri = java.net.URI.create(signalingUrl)
+    if (signalingUri.scheme != "https" || !signalingUri.host || !(signalingUri.port == -1 || signalingUri.port == 443) || signalingUri.userInfo) {
+        throw new GradleException("VITE_GHOSTCHAT_SIGNALING_URL must be an HTTPS origin on the standard port.")
+    }
+    signalingHost = signalingUri.host
+}
+
+android {
+    buildFeatures {
+        buildConfig true
+    }
+    namespace "chat.ghost.app"
+    compileSdk 36
+
+    defaultConfig {
+        applicationId "chat.ghost.app"
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName "1.0.0"
+        buildConfigField "String", "SIGNALING_HOST", "\"${signalingHost}\""
+    }
+
+    signingConfigs {
+        release {
+            def keystoreProps = rootProject.file("keystore.properties")
+            if (!keystoreProps.exists()) {
+                throw new GradleException(
+                    "Missing android/keystore.properties. Run scripts/create-upload-key.sh first."
+                )
+            }
+            def props = new Properties()
+            keystoreProps.withInputStream { props.load(it) }
+            def keyFile = rootProject.file(props.getProperty("storeFile"))
+            if (!keyFile.exists()) {
+                throw new GradleException("Upload keystore not found: " + keyFile)
+            }
+            storeFile keyFile
+            storeType "PKCS12"
+            def uploadPassword = System.getenv("GHOSTCHAT_KEY_PASS") ?: project.findProperty("GHOSTCHAT_KEY_PASS")
+            if (!uploadPassword) {
+                throw new GradleException(
+                    "Set GHOSTCHAT_KEY_PASS in the environment before building the release."
+                )
+            }
+            storePassword uploadPassword
+            keyAlias props.getProperty("keyAlias")
+            keyPassword uploadPassword
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            shrinkResources false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation "androidx.webkit:webkit:1.12.1"
+}
