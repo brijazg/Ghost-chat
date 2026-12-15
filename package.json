@@ -20,7 +20,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "apk": "node scripts/with-app-env.mjs node scripts/build-apk.mjs",
-    "release": "node scripts/with-app-env.mjs node scripts/build-apk.mjs",
+    "release": "bash scripts/build-release.sh",
     "start": "node .output/server/index.mjs"
   },
   "dependencies": {
