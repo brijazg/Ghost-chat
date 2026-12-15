@@ -3,7 +3,9 @@ name: Android alpha 0.0.1 debug APK
 on:
   workflow_dispatch:
   push:
-    branches: [alpha-0.0.1]
+    branches: [main, alpha-0.0.1]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
@@ -21,7 +23,7 @@ jobs:
       - name: Check out source
         uses: actions/checkout@v4
         with:
-          ref: alpha-0.0.1
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
