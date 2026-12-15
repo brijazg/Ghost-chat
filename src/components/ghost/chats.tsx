@@ -43,7 +43,7 @@ export function Chats({ onOpen, onCreate }: { onOpen: (id: string) => void; onCr
             <h2 className="text-lg font-semibold">No ghosts yet</h2>
             <p className="max-w-xs text-sm leading-6 text-muted">
               A note stays on this device. For a live chat, both people must add each other’s ghost
-              id and keep Ghost Chat open. Messages are end-to-end encrypted.
+              id, then both people must keep Ghost Chat open at the same time. Messages are end-to-end encrypted.
             </p>
           </div>
         ) : shown.length === 0 ? (
