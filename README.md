@@ -1,10 +1,10 @@
-# Ghost Chat
+# Ghost Chat alpha 0.0.1
 
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging. Message bodies are not stored by the signaling server.
 
 ## Install for testing
 
-Build a fresh APK with `npm run release`, then install `dist/GhostChat.apk` on a test device. The old sample APK is not included in this updated source package.
+Build a debug APK with `npm run apk`, then install `dist/GhostChat-alpha-0.0.1-debug.apk` on a test device. For a signed Play release, use `bash scripts/build-release.sh` on the publisher’s trusted computer.
 
 The activity loads the app from inside the package over a local `https` origin so Web Crypto is available. It allows only the configured HTTPS signaling host at `/api/rtc`; other external web requests remain blocked. Messages are encrypted on the sender's device and sent directly to the recipient over WebRTC.
 
@@ -30,7 +30,7 @@ bash scripts/create-upload-key.sh
 VITE_GHOSTCHAT_SIGNALING_URL=https://your-deployed-host.example bash scripts/build-release.sh
 ```
 
-Replace the example host with the public HTTPS origin where this app is deployed. The release build writes `dist/GhostChat.aab` (for Google Play) and `dist/GhostChat.apk` (for direct testing). Create the upload key on the adult Play Console account owner's trusted computer. The build wrapper prompts for the password without echoing it or storing it in the Gradle properties file. Back up the `.jks` file and password separately.
+Replace the example host with the public HTTPS origin where this app is deployed. The default debug build writes `dist/GhostChat-alpha-0.0.1-debug.apk` (for direct testing). The signed release build writes `dist/GhostChat-alpha-0.0.1.aab` (for Google Play) and `dist/GhostChat-alpha-0.0.1.apk` (for direct testing). Create the upload key on the adult Play Console account owner's trusted computer. The build wrapper prompts for the password without echoing it or storing it in the Gradle properties file. Back up the `.jks` file and password separately.
 
 ## Live messaging setup
 

@@ -13,5 +13,5 @@ if [[ -z "$GHOSTCHAT_KEY_PASS" ]]; then
 fi
 export GHOSTCHAT_KEY_PASS
 cd "$ROOT"
-npm run release
+GHOSTCHAT_BUILD_TYPE=release npm run apk
 unset GHOSTCHAT_KEY_PASS

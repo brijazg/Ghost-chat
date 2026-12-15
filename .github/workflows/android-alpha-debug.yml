@@ -1,0 +1,51 @@
+name: Android alpha 0.0.1 debug APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [alpha-0.0.1]
+
+permissions:
+  contents: read
+
+env:
+  VITE_GHOSTCHAT_SIGNALING_URL: https://ghost-chat-3ndb.onrender.com
+  GHOSTCHAT_BUILD_TYPE: debug
+
+jobs:
+  build-debug-apk:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Configure Git for the repository SHA-256 object format
+        run: git config --global init.defaultObjectFormat sha256
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: alpha-0.0.1
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+      - name: Install dependencies
+        run: npm ci
+      - name: Build debug APK
+        run: npm run apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: GhostChat-alpha-0.0.1-debug
+          path: dist/GhostChat-alpha-0.0.1-debug.apk
+          if-no-files-found: error
+          retention-days: 14
