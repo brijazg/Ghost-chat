@@ -1,9 +1,9 @@
-name: Android alpha 0.0.2 debug APK
+name: Android alpha 0.0.3 debug APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, alpha-0.0.1, alpha-0.0.2]
+    branches: [main, alpha-0.0.1, alpha-0.0.2, alpha-0.0.3-release-prep]
   pull_request:
     branches: [main]
 
@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  VITE_GHOSTCHAT_SIGNALING_URL: https://ghost-chat-3ndb.onrender.com
+  VITE_GHOSTCHAT_SIGNALING_URL: https://ghost-chat-1-r8bj.onrender.com
   GHOSTCHAT_BUILD_TYPE: debug
 
 jobs:
@@ -56,7 +56,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GhostChat-alpha-0.0.2-debug
-          path: dist/GhostChat-alpha-0.0.2-debug.apk
+          name: GhostChat-alpha-0.0.3-debug
+          path: dist/GhostChat-alpha-0.0.3-debug.apk
           if-no-files-found: error
           retention-days: 14
