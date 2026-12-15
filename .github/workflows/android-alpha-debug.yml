@@ -11,7 +11,7 @@ permissions:
   contents: read
 
 env:
-  VITE_GHOSTCHAT_SIGNALING_URL: https://ghost-chat-1-r8bj.onrender.com
+  VITE_GHOSTCHAT_SIGNALING_URL: https://ghost-chat-3ndb.onrender.com
   GHOSTCHAT_BUILD_TYPE: debug
 
 jobs:
