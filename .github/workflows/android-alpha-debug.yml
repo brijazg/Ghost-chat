@@ -3,7 +3,9 @@ name: Android alpha 0.0.1 debug APK
 on:
   workflow_dispatch:
   push:
-    branches: [alpha-0.0.1]
+    branches: [main, alpha-0.0.1]
+  pull_request:
+    branches: [main]
 
 permissions:
   contents: read
