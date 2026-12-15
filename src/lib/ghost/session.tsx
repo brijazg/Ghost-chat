@@ -331,6 +331,12 @@ export function GhostProvider({ children }: { children: ReactNode }) {
           room: roomId,
           selfId: `p-${randomId()}`,
           name: current.codename,
+          onConnected: () => {
+            setError((existing) => existing?.startsWith("Live connection server:") ? null : existing);
+          },
+          onSignalingError: (message) => {
+            setError(`Live connection server: ${message}`);
+          },
           onPeersChanged: (peers) => {
             setConnectedThreads((existing) => {
               const connected = peers.some((peer) => peer.connectionState === "connected");
