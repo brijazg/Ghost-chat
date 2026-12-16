@@ -87,16 +87,20 @@ function toSql(run: Run): Sql {
 
 function createNeonSql(): Promise<Sql> {
   globalRef.__pgSqlPromise__ ??= (async () => {
-    // Hosted PostgreSQL providers require TLS. Make it explicit so deployments
-    // do not accidentally attempt a plaintext connection when DATABASE_URL
-    // omits sslmode=require. Keep certificate verification enabled.
+    // Render Postgres internal endpoints use self-signed TLS certificates.
+    // Keep TLS enabled for Render-managed Postgres, but allow its self-signed
+    // certificate. Other providers retain strict certificate verification.
     const { Pool, types } = await import("pg");
     types.setTypeParser(OID_INT8, Number);
     types.setTypeParser(OID_DATE, identity);
     types.setTypeParser(OID_INTERVAL, identity);
+    const databaseHost = new URL(databaseUrl!).hostname;
+    const isRenderPostgres = /^dpg-[a-z0-9-]+(?:\\.|$)/i.test(databaseHost);
     const pool = new Pool({
       connectionString: databaseUrl,
-      ssl: { rejectUnauthorized: true },
+      ssl: isRenderPostgres
+        ? { rejectUnauthorized: false }
+        : { rejectUnauthorized: true },
     });
     return toSql(async <T>(text: string, params: unknown[]) => {
       const res = await pool.query(text, params);
