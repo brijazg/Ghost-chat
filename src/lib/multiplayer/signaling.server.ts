@@ -123,7 +123,16 @@ async function handlePost(request: Request): Promise<Response> {
 
 function addCors(response: Response, request: Request): Response {
   const origin = request.headers.get("origin");
-  if (origin === "https://appassets.androidplatform.net") {
+  // Android WebView origins: the asset-loader origin is preferred; localhost
+  // variants are used by some WebView shells. Never use wildcard CORS.
+  const allowedOrigins = new Set([
+    "https://appassets.androidplatform.net",
+    "https://localhost",
+    "http://localhost",
+    "https://127.0.0.1",
+    "http://127.0.0.1",
+  ]);
+  if (origin && allowedOrigins.has(origin)) {
     response.headers.set("access-control-allow-origin", origin);
     response.headers.set("access-control-allow-methods", "GET, POST, OPTIONS");
     response.headers.set("access-control-allow-headers", "content-type");
