@@ -1,4 +1,4 @@
-name: Android alpha 0.0.3 debug APK
+name: Android alpha 0.0.4 debug APK
 
 on:
   workflow_dispatch:
@@ -56,7 +56,7 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
-          name: GhostChat-alpha-0.0.3-debug
-          path: dist/GhostChat-alpha-0.0.3-debug.apk
+          name: GhostChat-alpha-0.0.4-debug
+          path: dist/GhostChat-alpha-0.0.4-debug.apk
           if-no-files-found: error
           retention-days: 14
