@@ -1,8 +1,11 @@
-# Ghost Chat alpha 0.0.4
+# Ghost Chat alpha 0.0.5
 
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging. Message bodies are not stored by the signaling server.
 
-## Alpha 0.0.4 changes
+## Alpha 0.0.5 changes
+
+- Validates the recipient's public Ghost ID before creating a Drop, rejects the current device's own ID, and prevents accidental device-only Drops when the recipient ID is missing or invalid.
+- Clears stale Drop result and error state when the recipient or message is edited.
 
 - Shows the vault's existing public Ghost ID in the Vault tab.
 - Adds one-tap Copy ID and Share ID actions.
@@ -11,7 +14,7 @@ Android messenger with a passphrase-protected local vault and end-to-end encrypt
 
 ## Install for testing
 
-Build a debug APK with `npm run apk`, then install `dist/GhostChat-alpha-0.0.4-debug.apk` on a test device. For a signed Play release, use `bash scripts/build-release.sh` on the publisher's trusted computer.
+Build a debug APK with `npm run apk`, then install `dist/GhostChat-alpha-0.0.5-debug.apk` on a test device. For a signed Play release, use `bash scripts/build-release.sh` on the publisher's trusted computer.
 
 The activity loads the app from inside the package over a local `https` origin so Web Crypto is available. It allows only the configured HTTPS signaling host at `/api/rtc`; other external web requests remain blocked. Messages are encrypted on the sender's device and sent directly to the recipient over WebRTC.
 
@@ -37,13 +40,13 @@ bash scripts/create-upload-key.sh
 VITE_GHOSTCHAT_SIGNALING_URL=https://your-deployed-host.example bash scripts/build-release.sh
 ```
 
-Replace the example host with the public HTTPS origin where this app is deployed. The default debug build writes `dist/GhostChat-alpha-0.0.4-debug.apk`. The signed release build writes `dist/GhostChat-alpha-0.0.4.aab` (for Google Play) and `dist/GhostChat-alpha-0.0.4.apk` (for direct testing). Create the upload key on the publisher's trusted computer. The build wrapper prompts for the password without echoing it or storing it in the Gradle properties file. Back up the `.jks` file and password separately.
+Replace the example host with the public HTTPS origin where this app is deployed. The default debug build writes `dist/GhostChat-alpha-0.0.5-debug.apk`. The signed release build writes `dist/GhostChat-alpha-0.0.5.aab` (for Google Play) and `dist/GhostChat-alpha-0.0.5.apk` (for direct testing). Create the upload key on the publisher's trusted computer. The build wrapper prompts for the password without echoing it or storing it in the Gradle properties file. Back up the `.jks` file and password separately.
 
 ## Live messaging setup
 
 Deploy the web app to a public HTTPS origin with the provisioned shared PostgreSQL database. Browser clients use the same-origin `/api/rtc` endpoint. For Android builds, set `VITE_GHOSTCHAT_SIGNALING_URL` to that exact HTTPS origin (for example `https://your-deployed-host.example`) in the build environment. The APK allowlists only that host for `/api/rtc`; it will not connect if this value is missing or points to a different host.
 
-Both people must add each other's Ghost ID and keep Ghost Chat open to establish the direct WebRTC connection. Alpha 0.0.4 remains online-only: if either person is offline, automatic sending is unavailable. Durable offline message queue, Firebase push delivery, and delivered/read acknowledgements are not implemented in this build. WebRTC may expose the peers' public IP addresses to one another; the default STUN services are Google and Cloudflare. A TURN service is not configured, so some restrictive networks may not connect.
+Both people must add each other's Ghost ID and keep Ghost Chat open to establish the direct WebRTC connection. Alpha 0.0.5 remains online-only: if either person is offline, automatic sending is unavailable. Durable offline message queue, Firebase push delivery, and delivered/read acknowledgements are not implemented in this build. WebRTC may expose the peers' public IP addresses to one another; the default STUN services are Google and Cloudflare. A TURN service is not configured, so some restrictive networks may not connect.
 
 The web preview uses the local PGLite database and is suitable for testing on one server instance. Production must use the provisioned shared PostgreSQL database so signaling works across server instances.
 
