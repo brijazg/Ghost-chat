@@ -1,6 +1,7 @@
 name: GhostChat 0.1.0 release candidate checks
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - release/0.1.0-rc1
