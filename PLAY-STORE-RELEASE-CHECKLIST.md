@@ -12,7 +12,7 @@ Expected Play bundle: `dist/GhostChat-0.1.1.aab`
 - [x] Application ID and launcher label are set.
 - [x] compileSdk and targetSdk are 36.
 - [x] Signing material is excluded from the repository.
-- [x] Manual GitHub Actions workflow is configured to create 0.1.0 artifacts; workflow run and signed AAB remain unverified.
+- [x] Manual GitHub Actions workflows are configured for signed AAB generation and GitHub prerelease publishing; signed outputs still require the publisher's secrets.
 - [ ] Run and verify a new GitHub Actions build for this 0.1.1 migration candidate.
 - [x] Render reports the Ghost-chat service deployment for commit `0871c06` as live.
 
@@ -26,7 +26,7 @@ Expected Play bundle: `dist/GhostChat-0.1.1.aab`
 - [ ] Verify peer registration, WebRTC signaling, TURN credentials, message encryption/decryption, reconnects, and network failure cases on two physical devices.
 - [x] Add encrypted offline mailbox, signed sender verification, recipient contact allowlisting, FCM token registration, generic notification handling, reconnect sync, and acknowledgement code.
 - [ ] Configure Render secret `FIREBASE_SERVICE_ACCOUNT_JSON`; confirm Firebase Cloud Messaging API is enabled and service-account permission is correct.
-- [ ] Pass the new 0.1.0 TypeScript, unit-test, web-build, and Android debug-build CI checks.
+- [ ] Pass the 0.1.1 TypeScript, unit-test, web-build, and Android debug-build CI checks.
 - [ ] Verify on two physical devices: offline queue, app swiped away, screen locked, notification permission denied, token rotation, reconnect, deduplication, and acknowledgement.
 - [ ] Verify app behavior after Android Settings → Force stop; document that FCM is not delivered until the user launches the app again.
 - [ ] Review `PRIVACY-POLICY-DRAFT.md` against the exact release and all service-provider / SDK behaviour.
