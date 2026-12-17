@@ -324,7 +324,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
                 if (!response.ok) throw new Error(data.error || "Offline delivery was not accepted.");
                 const latest = vaultRef.current;
                 if (latest) replaceVault(markMessageQueued(latest, threadId, result.message.id, data.pushSent === true || data.delivered === true));
-                if (!data.pushSent) setNotice("Encrypted message queued. Push notification could not be confirmed; delivery will sync when the recipient opens Ghost Chat.");
+                if (!data.pushSent && !data.delivered) setNotice("Encrypted message queued. Push notification could not be confirmed; delivery will sync when the recipient opens Ghost Chat.");
               });
             } catch (queueError) {
               setError(queueError instanceof Error ? queueError.message : "Message is saved on this device, but offline delivery could not be confirmed.");
