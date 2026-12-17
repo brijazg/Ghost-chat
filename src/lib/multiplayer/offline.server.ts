@@ -22,6 +22,12 @@ function json(body: unknown, status = 200): Response {
   });
 }
 
+function asArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+  const copy = new Uint8Array(bytes.byteLength);
+  copy.set(bytes);
+  return copy.buffer;
+}
+
 function decodeB64(value: string): Uint8Array {
   if (!/^[A-Za-z0-9_-]+$/.test(value)) throw new Error("invalid base64");
   return new Uint8Array(Buffer.from(value, "base64url"));
@@ -45,7 +51,7 @@ function formatCard(card: PublicCard): string {
 }
 
 async function fingerprint(card: PublicCard): Promise<string> {
-  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(formatCard(card)));
+  const digest = await crypto.subtle.digest("SHA-256", asArrayBuffer(new TextEncoder().encode(formatCard(card))));
   return Buffer.from(digest).toString("hex");
 }
 
@@ -60,8 +66,8 @@ async function verifySignature(card: PublicCard, message: string, signature: str
   return crypto.subtle.verify(
     { name: "ECDSA", hash: "SHA-256" },
     key,
-    decodeB64(signature),
-    new TextEncoder().encode(message),
+    asArrayBuffer(decodeB64(signature)),
+    asArrayBuffer(new TextEncoder().encode(message)),
   );
 }
 
