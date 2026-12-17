@@ -1,0 +1,93 @@
+name: Publish GhostChat 0.1.1 GitHub prerelease
+
+on:
+  workflow_dispatch:
+    inputs:
+      source_ref:
+        description: Branch or commit to build
+        required: true
+        default: release/0.1.1-stable
+        type: string
+
+permissions:
+  contents: write
+
+env:
+  VITE_GHOSTCHAT_SIGNALING_URL: https://ghost-chat-1-r8bj.onrender.com
+  GHOSTCHAT_BUILD_TYPE: release
+  GHOSTCHAT_KEY_PASS: ${{ secrets.GHOSTCHAT_KEY_PASS }}
+  GHOSTCHAT_UPLOAD_KEY_BASE64: ${{ secrets.GHOSTCHAT_UPLOAD_KEY_BASE64 }}
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultObjectFormat
+  GIT_CONFIG_VALUE_0: sha256
+
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_ref }}
+
+      - name: Verify permanent signing secrets
+        shell: bash
+        run: |
+          test -n "$GHOSTCHAT_UPLOAD_KEY_BASE64" || { echo "Missing repository secret GHOSTCHAT_UPLOAD_KEY_BASE64"; exit 1; }
+          test -n "$GHOSTCHAT_KEY_PASS" || { echo "Missing repository secret GHOSTCHAT_KEY_PASS"; exit 1; }
+
+      - name: Restore upload key on temporary runner
+        shell: bash
+        run: |
+          printf '%s' "$GHOSTCHAT_UPLOAD_KEY_BASE64" | base64 --decode > android/ghostchat-upload.jks
+          printf 'storeFile=ghostchat-upload.jks\nstoreType=PKCS12\nkeyAlias=ghostchat-upload\n' > android/keystore.properties
+          chmod 600 android/ghostchat-upload.jks android/keystore.properties
+
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Install Android SDK 36
+        shell: bash
+        run: |
+          SDK_ROOT="/usr/local/lib/android/sdk"
+          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Install dependencies
+        run: npm install --no-audit --no-fund
+
+      - name: Build signed AAB and APK
+        run: npm run apk
+
+      - name: Publish GitHub prerelease v0.1.1
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v0.1.1
+          target_commitish: ${{ inputs.source_ref }}
+          name: GhostChat 0.1.1
+          body_path: RELEASE-0.1.1.md
+          prerelease: true
+          files: |
+            dist/GhostChat-0.1.1.aab
+            dist/GhostChat-0.1.1.apk
+          fail_on_unmatched_files: true
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f android/ghostchat-upload.jks android/keystore.properties
