@@ -46,7 +46,7 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.13'
+          gradle-version: '8.14.9'
       - name: Install dependencies and synchronize lockfile
         run: npm install --no-audit --no-fund
       - name: Build debug APK
