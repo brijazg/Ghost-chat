@@ -24,8 +24,8 @@ android {
         applicationId "chat.ghost.app"
         minSdk 26
         targetSdk 36
-        versionCode 5
-        versionName "alpha 0.0.5"
+        versionCode 6
+        versionName "alpha 0.0.6"
         buildConfigField "String", "SIGNALING_HOST", "\"\u0024{signalingHost}\""
     }
 
@@ -75,8 +75,7 @@ dependencies {
     implementation "com.google.firebase:firebase-messaging"
 }
 
-// Release artifacts must never be produced unsigned. Debug builds remain available
-// for device testing without asking developers to create or share a private key.
+// Release artifacts must never be produced unsigned.
 tasks.configureEach { task ->
     if (task.name in ["assembleRelease", "bundleRelease"] && !uploadKeyAvailable) {
         task.doFirst {
