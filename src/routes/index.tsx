@@ -42,6 +42,9 @@ function Home() {
           Alpha version — the app is still being tested. Make sure you are using the latest version
           before sharing sensitive information.
         </p>
+        <a className="mt-4 text-sm text-accent underline" href="/privacy">
+          Privacy policy
+        </a>
       </aside>
       <div className="mx-auto flex w-full md:max-w-[420px] md:py-8 lg:max-w-none lg:py-0">
         <GhostApp />
