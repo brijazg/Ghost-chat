@@ -46,6 +46,7 @@ The release-candidate branch adds an offline mailbox to the existing signaling A
 - FCM carries only a generic event. It never includes message text, sender name, Ghost ID, or ciphertext.
 - Android displays a generic notification while the app is in the background. After the user opens and unlocks the vault, the app downloads pending ciphertext, verifies and decrypts it locally, then acknowledges it.
 - Pending ciphertext expires after 30 days. The receiver syncs on unlock, when connectivity returns, when the app becomes visible, and periodically while foregrounded.
+- The service necessarily sees sender/recipient fingerprints, delivery timestamps, message sizes, and FCM device tokens. It does not receive message plaintext.
 - The server limits queued sends to 200 per sender per 24 hours. Inbox batches contain up to 100 messages.
 
 ### Required Render configuration
