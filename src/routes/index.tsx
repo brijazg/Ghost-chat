@@ -11,7 +11,7 @@ function Home() {
         <div className="flex items-center gap-3">
           <p className="text-sm font-semibold tracking-[0.24em] text-accent uppercase">Ghost Chat</p>
           <span className="rounded-full border border-accent/30 px-2.5 py-1 text-[10px] font-medium tracking-wider text-accent uppercase">
-            Alpha 0.0.5
+            Alpha 0.0.6
           </span>
         </div>
         <h1 className="mt-5 max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
