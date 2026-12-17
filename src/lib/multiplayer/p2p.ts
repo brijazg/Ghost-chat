@@ -422,17 +422,41 @@ export class P2PRoom {
     try {
       if (kind === "offer" || kind === "answer") {
         const description = payload as RTCSessionDescriptionInit;
+        if (!description || (description.type !== "offer" && description.type !== "answer") || typeof description.sdp !== "string") {
+          throw new Error(`Invalid remote ${kind} description.`);
+        }
+
+        // Poll retries and delayed relay rows can deliver the same SDP more
+        // than once. An answer is valid only while we have a local offer;
+        // applying a duplicate answer in "stable" makes WebView throw.
+        if (kind === "answer" && slot.pc.signalingState !== "have-local-offer") {
+          return;
+        }
+        // A duplicate offer can arrive while the previous offer is already
+        // being answered. Do not feed it into a state that cannot accept it.
+        if (kind === "offer" && slot.pc.signalingState === "have-remote-offer") {
+          return;
+        }
+
         const collision =
           kind === "offer" && (slot.makingOffer || slot.pc.signalingState !== "stable");
         slot.ignoreOffer = !polite && collision;
         if (slot.ignoreOffer) return;
         try {
-          await slot.pc.setRemoteDescription(description); // implicit rollback when polite
+          // Explicit rollback is more compatible with Android WebView builds
+          // than relying on implicit rollback inside setRemoteDescription.
+          if (kind === "offer" && collision && polite && slot.pc.signalingState === "have-local-offer") {
+            await slot.pc.setLocalDescription({ type: "rollback" });
+          }
+          await slot.pc.setRemoteDescription(description);
         } catch (err) {
           // A pc resumed from suspend can be unable to take any new remote
           // offer (stale DTLS fingerprint). Rebuild the pair once and apply
           // the same offer to the fresh pc before giving up.
-          if (kind !== "offer" || slot.recreatedForOffer) throw err;
+          if (kind !== "offer" || slot.recreatedForOffer) {
+            const detail = err instanceof Error ? err.message : String(err);
+            throw new Error(`setRemoteDescription(${kind}) in ${slot.pc.signalingState}: ${detail}`);
+          }
           const attempts = slot.recoveryAttempts;
           const name = slot.info.name;
           slot.pc.close();
