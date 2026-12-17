@@ -472,19 +472,21 @@ export function GhostProvider({ children }: { children: ReactNode }) {
         }
       } finally {
         syncing = false;
-        void retryOutgoing();
       }
     };
 
     const token = window.GhostAndroid?.getFcmToken?.() || null;
     void register(token);
     void sync();
+    void retryOutgoing();
     const onToken = (event: Event) => {
       const detail = (event as CustomEvent<string>).detail;
       if (typeof detail === "string" && detail.length > 0) void register(detail);
     };
-    const onOnline = () => void sync();
-    const onVisible = () => { if (document.visibilityState === "visible") void sync(); };
+    const onOnline = () => { void sync(); void retryOutgoing(); };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") { void sync(); void retryOutgoing(); }
+    };
     window.addEventListener("ghostchat:fcm-token", onToken);
     window.addEventListener("online", onOnline);
     document.addEventListener("visibilitychange", onVisible);
