@@ -95,26 +95,17 @@ function signalingEndpoint(): string {
 }
 
 export function defaultIceServers(): RTCIceServer[] {
-  const env = import.meta.env as Record<string, string | undefined>;
-  const stunUrls = env.VITE_STUN_URLS
-    ?.split(",").map((url) => url.trim()).filter(Boolean);
-  const turnUrls = env.VITE_TURN_URLS
-    ?.split(",").map((url) => url.trim()).filter(Boolean);
-  const servers: RTCIceServer[] = [{
-    urls: stunUrls?.length
-      ? stunUrls
-      : ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"],
-  }];
-  if (turnUrls?.length) {
-    const username = env.VITE_TURN_USERNAME?.trim();
-    const credential = env.VITE_TURN_CREDENTIAL;
-    if (!username || !credential) {
-      console.warn("[p2p] TURN URLs configured without both TURN username and credential; TURN omitted.");
-    } else {
-      servers.push({ urls: turnUrls, username, credential });
-    }
-  }
-  return servers;
+  const urls = (import.meta.env.VITE_STUN_URLS as string | undefined)
+    ?.split(",")
+    .map((u) => u.trim())
+    .filter(Boolean);
+  // TURN servers with short-lived credentials can be supplied through
+  // P2PRoomOptions. Do not bundle long-lived TURN credentials into the APK.
+  return [
+    {
+      urls: urls?.length ? urls : ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"],
+    },
+  ];
 }
 
 export class P2PRoom {
@@ -324,8 +315,8 @@ export class P2PRoom {
         slot.makingOffer = true;
         await pc.setLocalDescription();
         await this.sendSignal(peerId, "offer", pc.localDescription!.toJSON());
-      } catch {
-        // A failed offer is retried on the next negotiationneeded.
+      } catch (error) {
+        console.warn("[p2p] offer negotiation failed:", error);
       } finally {
         slot.makingOffer = false;
       }
@@ -456,9 +447,9 @@ export class P2PRoom {
           if (!slot.ignoreOffer) console.warn("[p2p] addIceCandidate failed:", err);
         }
       }
-    } catch {
-      // Negotiation errors resolve on the next offer cycle; state is visible
-      // to the app via connectionState.
+    } catch (error) {
+      console.warn("[p2p] incoming signal handling failed:", error);
+      this.opts.onSignalingError?.(error instanceof Error ? error.message : "Incoming signal handling failed");
     }
   }
 
