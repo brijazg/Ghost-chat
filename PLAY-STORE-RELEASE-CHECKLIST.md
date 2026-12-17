@@ -18,7 +18,8 @@ Expected Play bundle: `dist/GhostChat-0.1.1.aab`
 
 ## Still required before Play submission
 
-- [ ] Resolve the 0.1.0 CI-debug vault migration blocker; the old installed build has no backup export control and its signing key was not retained. Do not uninstall it before a recovery path is verified.\n- [ ] Adult publisher creates and securely backs up the permanent upload key.
+- [ ] Resolve the 0.1.0 CI-debug vault migration blocker; the old installed build has no backup export control and its signing key was not retained. Do not uninstall it before a recovery path is verified. 
+- [ ] Adult publisher creates and securely backs up the permanent upload key.
 - [ ] Adult publisher configures GitHub repository secrets `GHOSTCHAT_UPLOAD_KEY_BASE64` and `GHOSTCHAT_KEY_PASS`.
 - [ ] Run the manual **Google Play release AAB** workflow and confirm the signed AAB artifact exists.
 - [ ] Inspect the signed AAB and app details in Play Console.
