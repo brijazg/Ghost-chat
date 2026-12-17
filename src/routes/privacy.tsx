@@ -115,7 +115,7 @@ function PrivacyPolicy() {
         <section className="space-y-2">
           <h2 className="text-xl font-semibold">Contact</h2>
           <p className="leading-7">
-            Publisher support email: <strong>[ADD A MONITORED SUPPORT EMAIL BEFORE PUBLICATION]</strong>.
+            Publisher support email: <strong>brijalec@gmail.com</strong>.
             This placeholder must be replaced before this page is submitted as the app's official
             privacy policy.
           </p>
