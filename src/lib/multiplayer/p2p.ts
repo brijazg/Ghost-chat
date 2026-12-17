@@ -110,6 +110,7 @@ export function defaultIceServers(): RTCIceServer[] {
 
 export class P2PRoom {
   private readonly opts: P2PRoomOptions;
+  private iceServers: RTCIceServer[];
   private readonly peers = new Map<string, PeerSlot>();
   /** Per-remote-peer signal delivery chains (order-preserving). */
   private readonly signalQueues = new Map<string, Promise<void>>();
@@ -122,6 +123,7 @@ export class P2PRoom {
 
   constructor(opts: P2PRoomOptions) {
     this.opts = opts;
+    this.iceServers = opts.iceServers ?? defaultIceServers();
   }
 
   /**
@@ -130,6 +132,24 @@ export class P2PRoom {
    * room: the loop and timers start regardless and the next poll retries.
    */
   async join(): Promise<void> {
+    if (!this.opts.iceServers) {
+      try {
+        const response = await fetch(`${signalingEndpoint()}?op=ice-servers`, {
+          headers: { accept: "application/json" },
+        });
+        if (!response.ok) throw new Error(`TURN credentials unavailable: ${response.status}`);
+        const body = (await response.json()) as { iceServers?: RTCIceServer[] };
+        if (!Array.isArray(body.iceServers) || body.iceServers.length === 0) {
+          throw new Error("TURN credential response was empty");
+        }
+        this.iceServers = body.iceServers;
+      } catch (error) {
+        this.opts.onSignalingError?.(
+          error instanceof Error ? error.message : "TURN credentials unavailable; trying direct connection.",
+        );
+        // Preserve direct STUN connectivity if TURN is temporarily unavailable.
+      }
+    }
     try {
       await this.pollOnce();
     } catch {
@@ -268,7 +288,7 @@ export class P2PRoom {
   private connectTo(peerId: string, name: string, initiator: boolean): PeerSlot | null {
     if (this.closed) return null;
     const pc = new RTCPeerConnection({
-      iceServers: this.opts.iceServers ?? defaultIceServers(),
+      iceServers: this.iceServers,
     });
     const slot: PeerSlot = {
       pc,
