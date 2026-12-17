@@ -14,6 +14,7 @@ import { bytesToB64, randomId } from "./bytes";
 import {
   acceptDrop,
   clearPersisted,
+  importVaultBackup,
   createThread,
   createVault,
   loadPersisted,
@@ -54,6 +55,7 @@ type GhostApi = {
   shredMessage: (threadId: string, messageId: string) => void;
   armBurn: (threadId: string, messageId: string, ms: number) => void;
   isPeerConnected: (threadId: string) => boolean;
+  importBackup: (raw: string) => Promise<boolean>;
 };
 
 const GhostContext = createContext<GhostApi | null>(null);
@@ -189,6 +191,27 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       }
     },
     [replaceVault],
+  );
+
+  const importBackup = useCallback(
+    async (raw: string) => {
+      setBusy(true);
+      setError(null);
+      try {
+        const record = importVaultBackup(raw);
+        const fp = await fingerprintOf(record.card);
+        setFingerprint(fp);
+        setNotice("Encrypted backup imported. Unlock it with the original passphrase.");
+        setStatus("locked");
+        return true;
+      } catch (err) {
+        setError(messageOf(err));
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [],
   );
 
   const unlock = useCallback(
@@ -604,6 +627,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       shredMessage,
       armBurn,
       isPeerConnected,
+      importBackup,
     }),
     [
       status,
@@ -623,6 +647,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       shredMessage,
       armBurn,
       isPeerConnected,
+      importBackup,
     ],
   );
 

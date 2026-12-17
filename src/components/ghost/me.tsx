@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useGhost } from "@/lib/ghost/session";
-import { proveSeal } from "@/lib/ghost/vault";
+import { exportVaultBackup, proveSeal } from "@/lib/ghost/vault";
 import { copyText, shareText } from "@/lib/ghost/share";
 import { Button, ErrorNote, Field, FingerprintText } from "./ui";
 
@@ -31,6 +31,18 @@ export function Me() {
         : result === "copied"
           ? "Sharing is unavailable. Ghost ID copied instead."
           : "Sharing was cancelled or unavailable.",
+    );
+  }
+
+  async function exportBackup() {
+    if (!ghost.vault) return;
+    const result = await shareText("Ghost Chat encrypted vault backup", exportVaultBackup(ghost.vault));
+    setIdNotice(
+      result === "shared"
+        ? "Backup share sheet opened. Save the full text in a secure place."
+        : result === "copied"
+          ? "Backup copied. Save it in a secure place."
+          : "Backup export was cancelled or unavailable.",
     );
   }
 
@@ -81,6 +93,17 @@ export function Me() {
           not looking at the same ghost.
         </p>
       </div>
+
+      <section className="mt-6 rounded-2xl border border-border bg-surface p-3">
+        <h2 className="text-lg font-semibold">Move to a new installation</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          Export an encrypted copy of this vault before changing or reinstalling the app. The backup
+          still requires your original passphrase. Keep it private and do not send it to anyone.
+        </p>
+        <Button className="mt-3 w-full" variant="quiet" onClick={() => void exportBackup()}>
+          Export encrypted vault backup
+        </Button>
+      </section>
 
       <section className="mt-6 flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Prove the seal</h2>
