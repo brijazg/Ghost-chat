@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getSql, type Sql } from "@/lib/db";
 import type { PeerRow, RtcPollResponse, SignalRow } from "./p2p";
+import { handleOfflinePost } from "./offline.server";
 
 const ID = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
 const signalSchema = z.object({
@@ -180,6 +181,8 @@ async function handleGet(url: URL): Promise<Response> {
 async function handlePost(request: Request): Promise<Response> {
   let body: unknown;
   try { body = await request.json(); } catch { return json({ error: "invalid JSON" }, 400); }
+  const offlineResponse = await handleOfflinePost(body);
+  if (offlineResponse) return addCors(offlineResponse, request);
   const parsed = postSchema.safeParse(body);
   if (!parsed.success) return json({ error: "invalid request" }, 400);
   const message = parsed.data;
