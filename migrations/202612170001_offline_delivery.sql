@@ -30,3 +30,12 @@ CREATE TABLE IF NOT EXISTS ghostchat_offline_messages (
 
 CREATE INDEX IF NOT EXISTS ghostchat_offline_inbox
   ON ghostchat_offline_messages (recipient_fp, created_at);
+
+CREATE TABLE IF NOT EXISTS ghostchat_offline_send_log (
+  message_id TEXT PRIMARY KEY,
+  sender_fp TEXT NOT NULL,
+  sent_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX IF NOT EXISTS ghostchat_offline_send_log_rate
+  ON ghostchat_offline_send_log (sender_fp, sent_at);
