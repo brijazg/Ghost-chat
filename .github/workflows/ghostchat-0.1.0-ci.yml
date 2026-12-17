@@ -1,4 +1,4 @@
-name: GhostChat 0.1.0 release candidate checks
+name: GhostChat 0.1.1 release candidate checks
 
 on:
   workflow_dispatch:
@@ -79,7 +79,7 @@ jobs:
         run: npm run apk
       - uses: actions/upload-artifact@v4
         with:
-          name: GhostChat-0.1.0-debug
-          path: dist/GhostChat-0.1.0-debug.apk
+          name: GhostChat-0.1.1-debug
+          path: dist/GhostChat-0.1.1-debug.apk
           if-no-files-found: error
           retention-days: 7
