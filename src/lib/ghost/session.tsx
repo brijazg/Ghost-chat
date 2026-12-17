@@ -225,6 +225,8 @@ export function GhostProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const shred = useCallback(() => {
+    const current = vaultRef.current;
+    if (current) void signedOfflineRequest(current, "unregister", "offline-unregister").catch(() => {});
     clearBurns();
     clearPersisted();
     vaultRef.current = null;
