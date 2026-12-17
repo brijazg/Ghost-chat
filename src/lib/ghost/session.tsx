@@ -374,6 +374,12 @@ export function GhostProvider({ children }: { children: ReactNode }) {
   );
 
 
+  const peerThreadsKey = vault?.threads
+    .filter((thread) => thread.peerCard && thread.peerFp)
+    .map((thread) => `${thread.id}:${thread.peerFp}`)
+    .sort()
+    .join("|") ?? "";;
+
   useEffect(() => {
     if (status !== "open" || !vault) return;
     let active = true;
@@ -449,13 +455,6 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, [status, vault?.fingerprint, peerThreadsKey, replaceVault, runExclusive]);
-
-  const peerThreadsKey = vault?.threads
-    .filter((thread) => thread.peerCard && thread.peerFp)
-    .map((thread) => `${thread.id}:${thread.peerFp}`)
-    .sort()
-    .join("|") ?? "";
-
   useEffect(() => {
     if (status !== "open" || !vaultRef.current) return;
     const current = vaultRef.current;
