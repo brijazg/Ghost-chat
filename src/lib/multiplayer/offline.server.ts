@@ -279,10 +279,11 @@ async function handleEnqueue(body: unknown): Promise<Response> {
   const allowed = Array.isArray(recipient[0].allowed_senders) ? recipient[0].allowed_senders : [];
   if (!allowed.includes(verified.senderFp)) return json({ error: "recipient has not added this Ghost ID" }, 403);
   await sql.query("DELETE FROM ghostchat_offline_send_log WHERE sent_at < now() - interval '24 hours'");
-  const priorSend = await sql.query<{ message_id: string }>(
-    "SELECT message_id FROM ghostchat_offline_send_log WHERE message_id = $1 AND sender_fp = $2",
+  const priorSend = await sql.query<{ message_id: string; delivered_at: string | null }>(
+    "SELECT message_id, delivered_at FROM ghostchat_offline_send_log WHERE message_id = $1 AND sender_fp = $2",
     [parsed.data.messageId, verified.senderFp],
   );
+  if (priorSend[0]?.delivered_at) return json({ ok: true, queued: false, delivered: true, pushSent: false });
   const count = await sql.query<{ count: number }>(
     "SELECT count(*)::int AS count FROM ghostchat_offline_send_log WHERE sender_fp = $1 AND sent_at > now() - interval '24 hours'",
     [verified.senderFp],
@@ -358,6 +359,12 @@ async function handleAck(body: unknown): Promise<Response> {
     "DELETE FROM ghostchat_offline_messages WHERE recipient_fp = $1 AND id = ANY($2::text[]) RETURNING id",
     [proof.fp, parsed.data.ids],
   );
+  if (result.length) {
+    await sql.query(
+      "UPDATE ghostchat_offline_send_log SET delivered_at = now() WHERE message_id = ANY($1::text[])",
+      [result.map((row) => row.id)],
+    );
+  }
   return json({ ok: true, acknowledged: result.length });
 }
 
