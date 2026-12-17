@@ -12,12 +12,15 @@ on:
 permissions:
   contents: read
 
+env:
+  GIT_CONFIG_COUNT: '1'
+  GIT_CONFIG_KEY_0: init.defaultObjectFormat
+  GIT_CONFIG_VALUE_0: sha256
+
 jobs:
   web-and-server:
     runs-on: ubuntu-latest
     steps:
-      - name: Configure Git object format for SHA-256 repository
-        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
           ref: release/0.1.0-rc1
