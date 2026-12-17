@@ -8,12 +8,12 @@ Expected Play bundle: `dist/GhostChat-0.1.0.aab`
 
 ## Verified in repository / CI
 
-- [x] Android versionName and versionCode are set to 0.1.0 / 8.
+- [x] Android versionName and versionCode are set to 0.1.0 / 10 on the release candidate branch.
 - [x] Application ID and launcher label are set.
 - [x] compileSdk and targetSdk are 36.
 - [x] Signing material is excluded from the repository.
 - [x] Manual GitHub Actions workflow is configured to create 0.1.0 artifacts; workflow run and signed AAB remain unverified.
-- [x] GitHub Actions debug APK build passed on 17 December 2026: [run 49999070974](https://github.com/brijazg/Ghost-chat/actions/runs/49999070974).
+- [ ] Run and verify a new GitHub Actions build for this 0.1.0 candidate; the earlier successful run was for 0.0.8.
 - [x] Render reports the Ghost-chat service deployment for commit `0871c06` as live.
 
 ## Still required before Play submission
