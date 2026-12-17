@@ -1,40 +1,22 @@
-# GhostChat — Google Play Store listing draft
+# Ghost Chat — Google Play listing status
 
-## App name
-GhostChat
+The current bilingual store-listing copy is maintained in [PLAY-STORE-LISTING-DRAFT.md](PLAY-STORE-LISTING-DRAFT.md).
 
-## Short description
-A passphrase-protected vault for locally encrypted conversations.
+**Status: draft only.** Do not submit this listing until it has been checked against the exact signed release build and the privacy policy has been reviewed and published.
 
-## Full description
-GhostChat is a privacy-focused app for creating a passphrase-protected vault and sharing encrypted message drops.
+Current technical candidate:
+- App ID: `chat.ghost.app`
+- Version: alpha 0.0.8
+- Version code: 8
+- Target SDK: 36
 
-### Features
-- Create a private vault protected by your passphrase.
-- Store conversation content encrypted on your device.
-- Send messages directly between online devices over WebRTC.
-- Use public-key cryptography and authenticated encryption to protect message content.
-- Keep an encrypted local vault protected by your passphrase.
-- No GhostChat account is required.
+The listing must accurately disclose that live messaging requires both users to be online, and that offline message queueing, push delivery, and delivered/read receipts are not implemented. Do not claim Signal protocol compatibility, independent security auditing, guaranteed delivery, or zero data sharing.
 
-### Important
-Both people must add each other's ghost id and keep Ghost Chat open for live messaging. Connection availability depends on their networks; some restrictive networks may not connect. An encrypted drop can still be shared manually as a fallback. The signaling server handles temporary connection metadata only, not message content. A direct peer connection may expose public IP addresses to the other person. If you forget your passphrase, the developer cannot recover your vault.
+The publisher must complete the Play Console category, pricing, target audience, ads, Data safety, content rating, app access, and country availability declarations based on the actual release and current Play Console requirements.
 
-Use a strong, unique passphrase and keep your device secure. Do not treat GhostChat as a substitute for an independently audited secure-messaging service.
+Required listing graphics:
+- 512 × 512 PNG app icon.
+- 1024 × 500 feature graphic.
+- Current screenshots captured from the final release candidate on physical devices.
 
-## Suggested category
-Communication (confirm the best fit in Play Console).
-
-## Pricing
-Paid app. Set the exact price and country availability in Google Play Console; no price has been chosen in this draft.
-
-## Contact
-Replace with the adult publisher's monitored support email before submission.
-
-## Listing asset checklist
-- App icon: 512 × 512 PNG, no alpha.
-- Feature graphic: 1024 × 500.
-- At least two phone screenshots showing real app screens.
-- Store listing screenshots must be captured from the final release candidate.
-- Capture screenshots only after validating live message delivery between two physical devices.
-- Verify the deployed HTTPS signaling host and shared database before making live-chat claims.
+See [PLAY-STORE-RELEASE-CHECKLIST.md](PLAY-STORE-RELEASE-CHECKLIST.md) for the remaining release gates.

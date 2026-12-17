@@ -1,89 +1,92 @@
-# Ghost Chat alpha 0.0.6
+# Ghost Chat alpha 0.0.8
 
-Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging. Message bodies are not stored by the signaling server.
+Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.
 
-## Alpha 0.0.6 release preparation
+## Current build
 
-- Android versionCode is 6 and versionName is alpha 0.0.6.
-- App launcher label is normalized to Ghost Chat.
-- Android targets API 36 and uses compileSdk 36.
-- GitHub Actions builds a debug APK; a separate manual Play AAB workflow requires the publisher's upload-key and password secrets.
-- The release upload key must be generated and controlled by the adult publisher on a trusted computer. Never commit the keystore or password.
+- Android version: **alpha 0.0.8** (`versionCode` 8).
+- Application ID: `chat.ghost.app`.
+- Android compile/target SDK: 36 (Android 16); minimum SDK: 26.
+- The latest GitHub Actions debug APK build completed successfully on 17 December 2026.
+- [Open the successful Android build and download its artifact](https://github.com/brijazg/Ghost-chat/actions/runs/49999070974). Artifact: `GhostChat-alpha-0.0.8-debug`.
+- The debug APK is for testing only. It is not a Play Store release bundle.
 
-## Alpha 0.0.5 changes
+## Build locally
 
-- Validates the recipient's public Ghost ID before creating a Drop, rejects the current device's own ID, and prevents accidental device-only Drops when the recipient ID is missing or invalid.
-- Clears stale Drop result and error state when the recipient or message is edited.
-- Shows the vault's existing public Ghost ID in the Vault tab.
-- Adds one-tap Copy ID and Share ID actions.
-- The ID is the stable public encryption-key card created when the vault is first created. It is not a password or private key. It remains unchanged for that vault; do not regenerate it casually because existing contacts would no longer recognize the new identity.
-- Existing safety-code verification and message encryption formats are unchanged.
+Requirements: Node.js 22, JDK 17+, Android SDK 36 (including build-tools 36.0.0), and Gradle 8.13.
 
-## Install for testing
-
-Build a debug APK with `npm run apk`, then install `dist/GhostChat-alpha-0.0.6-debug.apk` on a test device. A debug APK is for testing only, not for Google Play production.
-
-## Play Store release build
-
-The signed release build writes `dist/GhostChat-alpha-0.0.6.aab` (Google Play upload) and `dist/GhostChat-alpha-0.0.6.apk` (direct device testing).
-
-Requirements: JDK 17+, Android SDK 36 (including build-tools 36.0.0), Gradle 8.13, and Node.js 22.
-
-On the adult publisher's trusted computer:
+Set the deployed HTTPS signaling origin, then build:
 
 ```bash
 npm ci
-bash scripts/create-upload-key.sh
-VITE_GHOSTCHAT_SIGNALING_URL=https://ghost-chat-1-r8bj.onrender.com bash scripts/build-release.sh
+VITE_GHOSTCHAT_SIGNALING_URL=https://ghost-chat-1-r8bj.onrender.com npm run apk
 ```
 
-The upload-key generator prompts for a unique password without echoing it. Back up the `.jks` file and password separately. Never commit either file to GitHub or share them in chat. The release build refuses to produce unsigned release artifacts.
+The debug APK is written to `dist/GhostChat-alpha-0.0.8-debug.apk`.
 
-For GitHub Actions AAB builds, configure repository secrets `GHOSTCHAT_UPLOAD_KEY_BASE64` and `GHOSTCHAT_KEY_PASS`. The manual workflow decodes the upload keystore only on its temporary runner and does not commit it to the repository.
+## Google Play signed build
 
-## Live messaging setup and known limitations
+The repository includes a manual GitHub Actions workflow named **Google Play release AAB**. It builds:
 
-The Android build uses `VITE_GHOSTCHAT_SIGNALING_URL=https://ghost-chat-1-r8bj.onrender.com`. It allows only that HTTPS host for `/api/rtc`; it will not connect if the build-time host differs.
+- `dist/GhostChat-alpha-0.0.8.aab` — Google Play upload bundle.
+- `dist/GhostChat-alpha-0.0.8.apk` — signed APK for controlled testing.
 
-Both people must add each other's Ghost ID and keep Ghost Chat open to establish the direct WebRTC connection. Alpha 0.0.6 remains online-only: if either person is offline, automatic sending is unavailable. Durable offline message queue, Firebase push delivery, and delivered/read acknowledgements are not implemented. WebRTC may expose the peers' public IP addresses to one another; the default STUN services are Google and Cloudflare. A TURN service is not configured, so some restrictive networks may not connect.
+The adult publisher must create and securely back up the upload key, then configure the repository secrets `GHOSTCHAT_UPLOAD_KEY_BASE64` and `GHOSTCHAT_KEY_PASS`. The manual workflow will fail clearly if either secret is missing. The upload key and password must never be committed to Git or shared in chat. Google Play submission and account declarations must be completed by the responsible adult publisher.
 
-The web preview uses the local PGLite database and is suitable for testing on one server instance. Production must use the provisioned shared PostgreSQL database so signaling works across server instances.
+For a local signed build, create the upload key on a trusted computer and run `npm run release`; the script prompts for the password without echoing it.
 
-## Before Google Play submission
+## Live messaging and server
 
-- Replace the support-email placeholder in `PRIVACY-POLICY-DRAFT.md`.
-- Publish a complete privacy policy at a public HTTPS webpage and link it both in the Play listing and inside the app.
-- Complete Play Console Data safety, content rating, app access, target audience, ads, pricing, and country availability declarations accurately.
-- Confirm all data collection and third-party SDK behaviour against the final release.
-- Verify live message exchange on two physical Android devices and test failure/offline/network edge cases.
-- Prepare the 512 × 512 icon, 1024 × 500 feature graphic, and real-device screenshots.
-- Test the signed AAB through Play internal/closed testing before production.
-- New personal developer accounts created after 13 November 2023 may need a closed test with at least 12 opted-in testers continuously for 14 days before applying for production access; check the current Play Console requirements for the account type.
+The Render web service is configured at [https://ghost-chat-1-r8bj.onrender.com](https://ghost-chat-1-r8bj.onrender.com). Its latest deployment for commit `0871c06` was reported live on 17 December 2026.
 
-## What “sealed” means
+The Android client uses `VITE_GHOSTCHAT_SIGNALING_URL` at build time and permits only the configured HTTPS host for `/api/rtc`.
+
+Cloudflare TURN credential generation is implemented at `/api/rtc?op=ice-servers`. The long-lived credentials must remain server-side in Render as `TURN_KEY_ID` and `TURN_KEY_API_TOKEN`; the server returns short-lived ICE credentials. If either variable is missing, the endpoint responds that TURN is not configured. A successful build or live web-service deployment does not prove that TURN or peer-to-peer messaging works on every network.
+
+The signaling server exchanges temporary peer presence and WebRTC offer/answer/ICE data. Message bodies are encrypted on the sender's device and sent over the peer-to-peer data channel, not stored as chat messages by the signaling server.
+
+## Current limitations — disclose these accurately
+
+- Both participants must be online at the same time and have each other's public Ghost ID added for live messaging.
+- Durable offline message queue and offline delivery are not implemented.
+- Firebase Cloud Messaging / push delivery while the app is closed is not implemented.
+- Delivered/read acknowledgements are not implemented.
+- A restrictive network may still prevent a peer-to-peer connection; test with two physical devices and different networks.
+- WebRTC may expose participants' public IP addresses to one another.
+- This is not the Signal app and does not implement the Signal double-ratchet protocol.
+- The app has not had an independent security audit. Do not describe it as unhackable or as a substitute for an audited secure-messaging service.
+
+## Play Store readiness
+
+Android 16 / API 36 is the target level required for new apps and app updates submitted from 31 August 2026. See [Google Play's target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878).
+
+A successful debug build is only one release gate. Before submission, the publisher still needs to build and inspect the signed AAB, test it on physical devices, publish a complete privacy policy, complete the Data safety and other Play Console declarations, and prepare the store graphics and screenshots. See [PLAY-STORE-RELEASE-CHECKLIST.md](PLAY-STORE-RELEASE-CHECKLIST.md) and [PLAY-STORE-LISTING-DRAFT.md](PLAY-STORE-LISTING-DRAFT.md).
+
+The privacy policy in [PRIVACY-POLICY-DRAFT.md](PRIVACY-POLICY-DRAFT.md) is a draft and must not be presented as a published policy until it has been reviewed and hosted at a public HTTPS URL.
+
+## Security model
 
 - Passphrase → PBKDF2-SHA-256, 600,000 rounds → two AES-256-GCM keys.
 - One key wraps the P-256 private keys. The other seals thread titles.
 - Each message uses a fresh P-256 key, HKDF-SHA-256, then AES-256-GCM (ECIES).
-- A real-time message is that ciphertext plus an ECDSA P-256 signature, sent over a reliable WebRTC data channel.
-- The signaling server stores only short-lived peer presence and WebRTC offer/answer/ICE data. Message bodies do not pass through or get stored by that server.
-- This is not the Signal double ratchet. Someone who later learns the passphrase can open what is still stored. Burn timers delete ciphertext after you unseal it.
+- A real-time message is ciphertext plus an ECDSA P-256 signature, sent over a reliable WebRTC data channel.
+- The signaling server stores temporary peer presence and WebRTC signaling data, not message bodies.
+- This is not the Signal double ratchet. Someone who later learns the passphrase may be able to open ciphertext that remains stored.
 
 Do not treat a hosted web copy as private from the host: whoever serves the JavaScript can change it. The APK is the fixed client. See [SECURITY.md](SECURITY.md) for the threat model.
 
 ## Deploy to Render
 
-This source package is configured for Render's Node web service (Nitro `node-server` output).
+The source package is configured for Render's Node web service (Nitro `node-server` output).
 
-1. Push the complete project contents to the GitHub repository.
-2. In Render, provision the shared PostgreSQL database and connect it to the Ohio web service.
-3. Set build command `npm ci && npm run build`; start command `npm start`.
-4. Add `DATABASE_URL` using the database's internal connection string and set `NODE_VERSION=22`.
-5. Add Render environment variables `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` using the Cloudflare TURN key ID and its one-time secret. Keep the secret server-side; never add it to the Android build.
-6. Deploy and wait for the service to become live. The signaling and temporary TURN credential endpoint is `/api/rtc` (`?op=ice-servers` for ICE server configuration).
-7. Use the deployed HTTPS origin as `VITE_GHOSTCHAT_SIGNALING_URL` when building the Android APK/AAB.
+1. Provision and connect the shared PostgreSQL database.
+2. Use build command `npm install && npm run build` and start command `npm run start`.
+3. Set `DATABASE_URL` and `NODE_VERSION=22`.
+4. Keep `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` server-side in Render; never add the TURN API token to the Android build.
+5. Deploy and wait for the service to become live.
+6. Build Android with the exact deployed HTTPS origin in `VITE_GHOSTCHAT_SIGNALING_URL`.
 
-Real-time messaging is not proven until two physical devices are online, have each other's Ghost IDs added, and successfully exchange messages over the deployed service. A TURN server is not configured, so some networks may still prevent direct WebRTC connectivity.
+The service being live does not replace two-device verification of registration, signaling, TURN negotiation, message encryption/decryption, and reconnect behaviour.
 
 ## License
 

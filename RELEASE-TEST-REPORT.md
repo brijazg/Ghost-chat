@@ -1,52 +1,43 @@
-# Ghost Chat alpha 0.0.1 — release preparation test report
+# Ghost Chat alpha 0.0.8 — build and release verification report
 
-Date: 2026-12-15
+Date: 2026-12-17  
+Repository: `brijazg/Ghost-chat`  
+Verified source commit: `0871c06c36f0dc6b50a6a715a458cd93d06f9d22c00f597f03034ecb13fe76f9`
 
-## Changes made
-- Updated Android Gradle Plugin to 8.13.2.
-- Updated Android compileSdk and targetSdk to 36.
-- Pinned Gradle distribution to 8.13.
-- Reworked release build script to create both `GhostChat.aab` and `GhostChat.apk`.
-- Removed the sample release keystore and its published password from the project package.
-- Added a local upload-key generator and secure build wrapper. The password is prompted without echo and is not written to `keystore.properties`.
-- Added a privacy policy draft and a Google Play listing draft.
-- Corrected Open Graph/PWA title resolution and isolated tests from the workspace's actual `site.json`/custom card.
-- Added a database-backed `/api/rtc` WebRTC signaling endpoint and temporary peer/signal cleanup.
-- Connected chat threads to private WebRTC rooms derived from the peers' ECDH shared secret; message capsules travel over the reliable data channel.
-- Added visible signaling-server errors so a backend failure is not shown only as an offline contact.
-- Clarified that both people must add each other and keep the app open simultaneously.
-- Set Android versionName and app branding to alpha 0.0.1; added a debug APK build path that does not require the private Play upload key.
-- Incoming messages are verified/decrypted by the recipient and stored locally as ciphertext; burn timers start when a message is opened.
-- Added an HTTPS signaling-origin setting for Android, an exact host/path allowlist in WebView, and CORS support for the packaged app origin.
-- Enabled database provisioning for deployment and updated privacy/security/store-listing drafts to describe signaling metadata and peer-to-peer IP exposure.
+## Automated build verification
 
-## Tests completed
-- JavaScript syntax checks: passed.
-- Shell syntax checks: passed.
-- `node --test scripts/**/*.test.mjs`: 197 passed, 0 failed.
-- TypeScript/TSX syntax transpilation for all changed source files: passed.
-- ECDH shared-room derivation agreement between two independently generated peer keys: passed.
-- Upload-key generation tested in a disposable temporary project: passed.
-- Generated test keystore verified with `keytool`: passed.
-- Confirmed the test password is not stored in `keystore.properties`: passed.
-- Confirmed no demo signing password remains in the release build configuration: passed.
+- GitHub Actions workflow: **Android alpha 0.0.8 debug APK**.
+- Run: [49999070974](https://github.com/brijazg/Ghost-chat/actions/runs/49999070974).
+- Result: **success**.
+- The job completed checkout, Node.js setup, Java setup, Android SDK package installation, Gradle setup, dependency installation, debug APK build, and artifact upload successfully.
+- Artifact: `GhostChat-alpha-0.0.8-debug` (3,367,356 bytes at time of inspection; retained until 31 December 2026).
+- This confirms that the CI runner produced and uploaded the debug APK. It does not confirm that the app was installed or exercised on a physical device.
 
-## Tests blocked by this environment
-- Full `npm test` could not complete its TypeScript test phase because npm dependencies could not be fully installed; `@tanstack/react-start` and `jose` are missing.
-- `tsc --noEmit` is blocked because `@types/node` and `vite/client` type definitions are missing.
-- Real-time message exchange has not yet been verified between two physical devices; it requires deployment to a public HTTPS origin with the shared PostgreSQL database provisioned, plus `VITE_GHOSTCHAT_SIGNALING_URL` for the APK.
-- TypeScript typecheck and ESLint could not run because their dependencies are missing.
-- Android APK/AAB compilation and emulator/device testing could not run because Android SDK 36 and Gradle are not installed in this environment. A debug APK can be built by GitHub Actions on a configured runner; no APK is claimed as built here.
+## Backend deployment check
 
-## Not ready for Play submission until
-1. Deploy the app with its shared PostgreSQL database enabled; confirm the public HTTPS `/api/rtc` endpoint works.
-2. Set `VITE_GHOSTCHAT_SIGNALING_URL` to that exact deployed HTTPS origin for Android builds.
-3. Install dependencies successfully with `npm install`.
-4. Build on a machine with JDK 17+, Android SDK 36/build-tools 36.0.0, and Gradle 8.13.
-5. Generate the publisher's real upload key on their trusted computer and back it up.
-6. Review the privacy policy against the final app, replace the support-email placeholder, and publish it at a public HTTPS URL.
-7. Capture real screenshots and prepare the 512 × 512 icon and 1024 × 500 feature graphic.
-8. Complete Play Console Data safety, content rating, paid-app, payments, tax, and testing requirements.
-9. Test the final signed AAB on real Android devices before production rollout.
+- Render service: `Ghost-chat`.
+- Deployment for the verified commit was reported as **live** on 17 December 2026.
+- Render logs show a successful build, the Node server starting, and the service becoming live.
+- The Cloudflare TURN credential endpoint is implemented in `src/lib/multiplayer/signaling.server.ts`; it requires the server-side `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` variables.
+- No request logs for `/api/rtc` were available in the inspected Render log window, so the TURN endpoint response and live peer signaling were not independently verified in this check.
 
-This report does not claim that a Play-ready AAB has been built or that Google Play has approved the app.
+## Release workflow correction
+
+- Updated `.github/workflows/android-play-aab.yml` to use the current 0.0.8 AAB/APK filenames rather than the obsolete 0.0.6 artifact path.
+- The signed release workflow remains manual and requires the publisher's upload-key secrets.
+- No signed AAB is claimed as built in this report.
+
+## Not verified yet
+
+- Full automated unit/type/lint suite on the current commit.
+- Signed release AAB generation and signature inspection.
+- Installation and regression testing on physical Android devices.
+- Two-device live message exchange, TURN negotiation, network switching, and reconnect behaviour.
+- Offline delivery, push notifications while the app is closed, and delivered/read receipts; these features are not implemented in this alpha.
+- Final privacy policy publication, Play Console Data safety declarations, listing assets, and Play review.
+
+## Release decision
+
+**Status: debug build verified; not yet ready for Play submission.**
+
+The next release gate is for the responsible adult publisher to configure the signing secrets and run the manual signed-AAB workflow. Physical-device testing and all Play Console/privacy requirements must also be completed before submission.
