@@ -18,7 +18,7 @@ Requirements: Node.js 22, JDK 17+, Android SDK 36 (including build-tools 36.0.0)
 Set the deployed HTTPS signaling origin, then build:
 
 ```bash
-npm ci
+npm install
 VITE_GHOSTCHAT_SIGNALING_URL=https://ghost-chat-1-r8bj.onrender.com npm run apk
 ```
 
@@ -39,7 +39,7 @@ If the old app cannot be opened or the backup cannot be exported, stop: uninstal
 
 ## Google Play signed build
 
-The repository includes a manual GitHub Actions workflow named **Google Play release AAB**. It builds:
+The repository includes a manual GitHub Actions workflow named **Google Play release AAB** and a **Publish GhostChat 0.1.1 GitHub prerelease** workflow. The signed release workflow requires the permanent upload-key secrets. It builds:
 
 - `dist/GhostChat-0.1.1.aab` — Google Play upload bundle.
 - `dist/GhostChat-0.1.1.apk` — signed APK for controlled testing.
@@ -81,7 +81,7 @@ The database migration `migrations/202612170001_offline_delivery.sql` is applied
 
 ## Live messaging and server
 
-The Render web service is configured at [https://ghost-chat-1-r8bj.onrender.com](https://ghost-chat-1-r8bj.onrender.com). Its latest deployment for commit `0871c06` was reported live on 17 December 2026.
+The Render web service is configured at [https://ghost-chat-1-r8bj.onrender.com](https://ghost-chat-1-r8bj.onrender.com). The deployed service must be checked in Render before publishing; the source branch build does not itself deploy or verify the production service.
 
 The Android client uses `VITE_GHOSTCHAT_SIGNALING_URL` at build time and permits only the configured HTTPS host for `/api/rtc`.
 
@@ -91,7 +91,7 @@ The signaling server exchanges temporary peer presence and WebRTC offer/answer/I
 
 ## Current limitations — disclose these accurately
 
-- Both participants must be online at the same time and have each other's public Ghost ID added for live messaging.
+- Live peer-to-peer messaging requires both participants to be online and have each other's public Ghost ID added. The encrypted offline mailbox is a separate best-effort path that depends on the configured production service.
 - The 0.1.1 candidate now contains an encrypted server-side offline mailbox, signed device registration, FCM token handling, generic background notifications, reconnect sync, and delivery acknowledgements. These features still require the Render service-account secret and real-device verification before release.
 - Notifications require Android notification permission and a valid Firebase Cloud Messaging configuration. Android force-stop (Settings → Force stop) prevents background delivery until the app is launched again; ordinary app closure/swiping away is the intended test case.
 - A restrictive network may still prevent a peer-to-peer connection; test with two physical devices and different networks.
