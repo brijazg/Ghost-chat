@@ -118,6 +118,14 @@ export function Me() {
         <p>Drops are signed with ECDSA P-256. A changed byte fails closed.</p>
       </section>
 
+      <div className="mt-6 border-t border-border pt-4">
+        <a
+          className="text-sm text-accent underline"
+          href="https://ghost-chat-1-r8bj.onrender.com/privacy"
+        >
+          Privacy policy
+        </a>
+      </div>
       <div className="mt-6 flex flex-col gap-2">
         <Button variant="quiet" onClick={ghost.lock}>
           Lock
