@@ -79,7 +79,7 @@ Odaberite snažnu, jedinstvenu zaporku i zaštitite svoj uređaj.
 - App access: provide reviewer instructions if any part of the app requires credentials or special access.
 - Content rating: complete the questionnaire in Play Console.
 - Countries and regions: publisher decision.
-- Support email and website: add verified publisher contact details.
+- Support email: brijalec@gmail.com (confirm this mailbox is monitored by the adult publisher).
 
 ## Graphics still required
 - App icon: 512 × 512 PNG.
