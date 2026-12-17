@@ -100,7 +100,7 @@ public class MainActivity extends Activity {
                     if (webView != null) {
                         String detail = JSONObject.quote(token);
                         webView.post(() -> webView.evaluateJavascript(
-                                "window.dispatchEvent(new CustomEvent(\\\"ghostchat:fcm-token\\\",{detail:" + detail + "}))",
+                                "window.dispatchEvent(new CustomEvent(\"ghostchat:fcm-token\",{detail:" + detail + "}))",
                                 null));
                     }
                 })
