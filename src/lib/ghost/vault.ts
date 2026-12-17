@@ -37,6 +37,7 @@ export type StoredMessage = {
   remoteId?: string;
   /** False means the sender must retry server mailbox upload after reconnect. */
   remoteQueued?: boolean;
+  remotePushSent?: boolean;
 };
 
 export type PersistedThread = {
@@ -267,7 +268,12 @@ export async function sendMessage(
   return { vault: commit(vault, record, threads), capsule, message, payload };
 }
 
-export function markMessageQueued(vault: Unlocked, threadId: string, messageId: string): Unlocked {
+export function markMessageQueued(
+  vault: Unlocked,
+  threadId: string,
+  messageId: string,
+  pushSent: boolean,
+): Unlocked {
   const record: Persisted = {
     ...vault.record,
     threads: vault.record.threads.map((thread) =>
@@ -275,7 +281,7 @@ export function markMessageQueued(vault: Unlocked, threadId: string, messageId: 
         ? {
             ...thread,
             messages: thread.messages.map((message) =>
-              message.id === messageId ? { ...message, remoteQueued: true } : message,
+              message.id === messageId ? { ...message, remoteQueued: true, remotePushSent: pushSent } : message,
             ),
           }
         : thread,
