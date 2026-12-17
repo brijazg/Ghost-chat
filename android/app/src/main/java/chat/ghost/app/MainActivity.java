@@ -55,8 +55,21 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                String host = request.getUrl().getHost();
-                return host == null || !"appassets.androidplatform.net".equals(host);
+                Uri uri = request.getUrl();
+                String host = uri.getHost();
+                if ("appassets.androidplatform.net".equals(host)) return false;
+
+                // Only the app's own HTTPS privacy page may be opened externally.
+                if ("https".equalsIgnoreCase(uri.getScheme())
+                        && BuildConfig.SIGNALING_HOST.equalsIgnoreCase(host)
+                        && "/privacy".equals(uri.getPath())) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (Exception ignored) {
+                        // Keep the WebView locked down if no browser can handle the link.
+                    }
+                }
+                return true;
             }
         });
 
