@@ -320,10 +320,10 @@ export function GhostProvider({ children }: { children: ReactNode }) {
                   capsule: result.capsule,
                 }),
               }).then(async (response) => {
-                const data = await response.json() as { error?: string; pushSent?: boolean };
+                const data = await response.json() as { error?: string; pushSent?: boolean; delivered?: boolean };
                 if (!response.ok) throw new Error(data.error || "Offline delivery was not accepted.");
                 const latest = vaultRef.current;
-                if (latest) replaceVault(markMessageQueued(latest, threadId, result.message.id));
+                if (latest) replaceVault(markMessageQueued(latest, threadId, result.message.id, data.pushSent === true || data.delivered === true));
                 if (!data.pushSent) setNotice("Encrypted message queued. Push notification could not be confirmed; delivery will sync when the recipient opens Ghost Chat.");
               });
             } catch (queueError) {
@@ -408,7 +408,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
         for (const thread of current.threads) {
           if (!thread.peerFp) continue;
           for (const message of thread.messages) {
-            if (message.dir !== "out" || !message.capsule || message.remoteQueued !== false) continue;
+            if (message.dir !== "out" || !message.capsule || (message.remoteQueued !== false && message.remotePushSent !== false)) continue;
             try {
               const response = await fetch(offlineEndpoint(), {
                 method: "POST",
@@ -421,9 +421,10 @@ export function GhostProvider({ children }: { children: ReactNode }) {
                 }),
               });
               if (!response.ok) continue;
+              const result = await response.json() as { pushSent?: boolean; delivered?: boolean };
               await runExclusive(async () => {
                 const latest = vaultRef.current;
-                if (latest) replaceVault(markMessageQueued(latest, thread.id, message.id));
+                if (latest) replaceVault(markMessageQueued(latest, thread.id, message.id, result.pushSent === true || result.delivered === true));
               });
             } catch {
               // Keep the locally sealed message pending; retry on the next online/foreground pass.
