@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { useGhost } from "@/lib/ghost/session";
 import { Button, ErrorNote, Field, FingerprintText, Mark, SecretField } from "./ui";
 
+const PRIVACY_URL = "https://ghost-chat-1-r8bj.onrender.com/privacy";
+
 export function Gate() {
   const ghost = useGhost();
   if (ghost.status === "boot") return <Splash label="Sealed messenger" />;
@@ -86,10 +88,16 @@ function Create() {
           {ghost.busy ? "Stretching passphrase…" : "Seal this device"}
         </Button>
       </div>
-      <p className="mt-auto pt-8 text-xs leading-5 text-muted">
-        Forgotten passphrases cannot be reset. Messages are sealed with AES-256-GCM before they
-        touch storage. Nothing is uploaded.
-      </p>
+      <div className="mt-auto pt-8 text-xs leading-5 text-muted">
+        <p>
+          Your passphrase and private keys stay on this device. Temporary connection details are sent
+          to the signaling server to find another online device. Message content is encrypted before
+          it is sent.
+        </p>
+        <a className="mt-3 inline-block text-accent underline" href={PRIVACY_URL}>
+          Privacy policy
+        </a>
+      </div>
     </form>
   );
 }
@@ -125,6 +133,9 @@ function Unlock() {
         <Button type="submit" disabled={ghost.busy || passphrase.length === 0} className="w-full">
           {ghost.busy ? "Stretching passphrase…" : "Unseal"}
         </Button>
+        <a className="text-center text-xs text-accent underline" href={PRIVACY_URL}>
+          Privacy policy
+        </a>
       </div>
     </form>
   );
@@ -143,6 +154,9 @@ function Broken() {
       <Button variant="danger" onClick={ghost.shred}>
         Erase damaged vault
       </Button>
+      <a className="text-center text-xs text-accent underline" href={PRIVACY_URL}>
+        Privacy policy
+      </a>
     </div>
   );
 }
