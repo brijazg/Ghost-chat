@@ -25,16 +25,16 @@ HOW IT WORKS
 Your passphrase is used on your device to derive encryption keys. Private-key material is stored in encrypted form in the local vault. Message contents are encrypted before they are sent. A signaling server exchanges temporary connection information so two online devices can find one another; it is not intended to store chat message bodies.
 
 IMPORTANT LIMITATIONS
-- This is an alpha release and is still being tested.
+- This release is a beta candidate and must be tested on supported devices before public rollout.
 - Both participants need to be online at the same time for live peer-to-peer messaging.
-- Offline message delivery, push notifications, and delivered/read receipts are not available.
+- Encrypted offline mailbox and generic push-notification code are included, but availability depends on server configuration, Android notification permission, and network conditions. Delivery is not guaranteed. There are no read receipts.
 - Some networks may prevent a direct connection.
 - WebRTC may reveal participants' public IP addresses to one another.
 - Ghost Chat is not the Signal app and does not implement the Signal double-ratchet protocol.
 - The app has not undergone an independent security audit. Do not rely on it for emergency communications or as a guarantee of absolute security.
 - If you forget your passphrase, the developer cannot recover your vault.
 
-Create a strong, unique passphrase and keep your device secure.
+Create a strong, unique passphrase and keep your device secure. You can export an encrypted vault backup for migration; the original passphrase is required to unlock it.
 
 ## Croatian (hr)
 
@@ -61,14 +61,14 @@ Zaporka se koristi na vašem uređaju za izvođenje ključeva za šifriranje. Pr
 VAŽNA OGRANIČENJA
 - Ovo je alfa-verzija koja se još testira.
 - Oba sudionika moraju istodobno biti na mreži za razgovor uživo.
-- Slanje poruka kada je primatelj izvan mreže, push obavijesti i potvrde dostave/pročitavanja nisu dostupni.
+- Uključeni su šifrirani offline pretinac i generičke push obavijesti, ali ovise o konfiguraciji poslužitelja, dopuštenju Android obavijesti i mrežnim uvjetima. Dostava nije zajamčena. Nema potvrda čitanja.
 - Neke mreže mogu onemogućiti izravno povezivanje.
 - WebRTC može otkriti javne IP adrese sudionika jedno drugome.
 - Ghost Chat nije aplikacija Signal i ne koristi Signalov double-ratchet protokol.
 - Aplikacija nije prošla neovisnu sigurnosnu reviziju. Nemojte je koristiti za hitne komunikacije niti smatrati da jamči apsolutnu sigurnost.
 - Ako zaboravite zaporku, razvojni tim ne može vratiti vaš trezor.
 
-Odaberite snažnu, jedinstvenu zaporku i zaštitite svoj uređaj.
+Odaberite snažnu, jedinstvenu zaporku i zaštitite svoj uređaj. Možete izvesti šifriranu sigurnosnu kopiju trezora za migraciju; za otključavanje je potrebna izvorna zaporka.
 
 ## Play Console metadata to complete
 - App category: Communication (confirm with publisher).
