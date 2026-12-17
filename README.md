@@ -1,15 +1,15 @@
-# Ghost Chat 0.1.0
+# Ghost Chat 0.1.1
 
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.
 
 ## Current build
 
-- Android version: **0.1.0** (`versionCode` 10).
+- Android version: **0.1.1** (`versionCode` 11).
 - Application ID: `chat.ghost.app`.
 - Android compile/target SDK: 36 (Android 16); minimum SDK: 26.
-- 0.1.0 is a release candidate branch; its build and device tests are pending.
-- The previous 0.0.8 debug APK build passed; it is not a 0.1.0 artifact. A new 0.1.0 build is still required.
-- The debug APK is for testing only. It is not a Play Store release bundle. Version 0.1.0 must not be submitted until offline delivery and push notification tests pass.
+- 0.1.1 is the stable-signing migration candidate on `release/0.1.1-stable`; physical-device validation and signed release build are still required.
+- Debug APKs are test-only and are not suitable for Play Store submission.
+- The previously distributed CI debug APK was signed with an ephemeral runner key. It cannot be updated in place by a newly signed APK unless that original private key is recovered; it was not retained.
 
 ## Build locally
 
@@ -18,25 +18,37 @@ Requirements: Node.js 22, JDK 17+, Android SDK 36 (including build-tools 36.0.0)
 Set the deployed HTTPS signaling origin, then build:
 
 ```bash
-npm ci
+npm install
 VITE_GHOSTCHAT_SIGNALING_URL=https://ghost-chat-1-r8bj.onrender.com npm run apk
 ```
 
-The debug APK is written to `dist/GhostChat-0.1.0-debug.apk`.
+The debug APK is written to `dist/GhostChat-0.1.1-debug.apk`.
+
+## Migration from the earlier CI debug APK
+
+**Important: do not uninstall the existing 0.1.0 CI-debug installation yet.** The previous CI APK was signed with an automatically generated debug key on a temporary GitHub runner. Its private key was not retained, so Android cannot install a differently signed APK over it.
+
+Version 0.1.0 does not contain the encrypted vault export control. The export/restore controls added in 0.1.1 support future migrations, but they cannot be used from the already-installed 0.1.0 app. Therefore, a lossless migration from that specific installation is not yet verified or available through the app UI.
+
+- Keep the existing app installed and its data intact.
+- Do not install a differently signed APK over it; Android will reject the package signature.
+- Do not uninstall or clear app storage: the local vault is not stored on the server.
+- A separate, carefully tested recovery path for the existing 0.1.0 local WebView vault must be completed before replacing that installation.
+- The 0.1.1 export/restore feature requires the original vault passphrase and should be used for future upgrades once the 0.1.1 build is installed.
 
 ## Google Play signed build
 
-The repository includes a manual GitHub Actions workflow named **Google Play release AAB**. It builds:
+The repository includes a manual GitHub Actions workflow named **Google Play release AAB** and a **Publish GhostChat 0.1.1 GitHub prerelease** workflow. The signed release workflow requires the permanent upload-key secrets. It builds:
 
-- `dist/GhostChat-0.1.0.aab` — Google Play upload bundle.
-- `dist/GhostChat-0.1.0.apk` — signed APK for controlled testing.
+- `dist/GhostChat-0.1.1.aab` — Google Play upload bundle.
+- `dist/GhostChat-0.1.1.apk` — signed APK for controlled testing.
 
 The adult publisher must create and securely back up the upload key, then configure the repository secrets `GHOSTCHAT_UPLOAD_KEY_BASE64` and `GHOSTCHAT_KEY_PASS`. The manual workflow will fail clearly if either secret is missing. The upload key and password must never be committed to Git or shared in chat. Google Play submission and account declarations must be completed by the responsible adult publisher.
 
 For a local signed build, create the upload key on a trusted computer and run `npm run release`; the script prompts for the password without echoing it.
 
 
-## Encrypted offline delivery and push notifications (0.1.0 candidate)
+## Encrypted offline delivery and push notifications (0.1.1 candidate)
 
 The release-candidate branch adds an offline mailbox to the existing signaling API:
 
@@ -68,7 +80,7 @@ The database migration `migrations/202612170001_offline_delivery.sql` is applied
 
 ## Live messaging and server
 
-The Render web service is configured at [https://ghost-chat-1-r8bj.onrender.com](https://ghost-chat-1-r8bj.onrender.com). Its latest deployment for commit `0871c06` was reported live on 17 December 2026.
+The Render web service is configured at [https://ghost-chat-1-r8bj.onrender.com](https://ghost-chat-1-r8bj.onrender.com). The deployed service must be checked in Render before publishing; the source branch build does not itself deploy or verify the production service.
 
 The Android client uses `VITE_GHOSTCHAT_SIGNALING_URL` at build time and permits only the configured HTTPS host for `/api/rtc`.
 
@@ -78,8 +90,8 @@ The signaling server exchanges temporary peer presence and WebRTC offer/answer/I
 
 ## Current limitations — disclose these accurately
 
-- Both participants must be online at the same time and have each other's public Ghost ID added for live messaging.
-- The 0.1.0 candidate now contains an encrypted server-side offline mailbox, signed device registration, FCM token handling, generic background notifications, reconnect sync, and delivery acknowledgements. These features still require the Render service-account secret and real-device verification before release.
+- Live peer-to-peer messaging requires both participants to be online and have each other's public Ghost ID added. The encrypted offline mailbox is a separate best-effort path that depends on the configured production service.
+- The 0.1.1 candidate now contains an encrypted server-side offline mailbox, signed device registration, FCM token handling, generic background notifications, reconnect sync, and delivery acknowledgements. These features still require the Render service-account secret and real-device verification before release.
 - Notifications require Android notification permission and a valid Firebase Cloud Messaging configuration. Android force-stop (Settings → Force stop) prevents background delivery until the app is launched again; ordinary app closure/swiping away is the intended test case.
 - A restrictive network may still prevent a peer-to-peer connection; test with two physical devices and different networks.
 - WebRTC may expose participants' public IP addresses to one another.

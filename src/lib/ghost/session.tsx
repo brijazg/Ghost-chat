@@ -14,6 +14,7 @@ import { bytesToB64, randomId } from "./bytes";
 import {
   acceptDrop,
   clearPersisted,
+  importVaultBackup,
   createThread,
   createVault,
   loadPersisted,
@@ -54,6 +55,7 @@ type GhostApi = {
   shredMessage: (threadId: string, messageId: string) => void;
   armBurn: (threadId: string, messageId: string, ms: number) => void;
   isPeerConnected: (threadId: string) => boolean;
+  importBackup: (raw: string) => Promise<boolean>;
 };
 
 const GhostContext = createContext<GhostApi | null>(null);
@@ -191,6 +193,27 @@ export function GhostProvider({ children }: { children: ReactNode }) {
     [replaceVault],
   );
 
+  const importBackup = useCallback(
+    async (raw: string) => {
+      setBusy(true);
+      setError(null);
+      try {
+        const record = importVaultBackup(raw);
+        const fp = await fingerprintOf(record.card);
+        setFingerprint(fp);
+        setNotice("Encrypted backup imported. Unlock it with the original passphrase.");
+        setStatus("locked");
+        return true;
+      } catch (err) {
+        setError(messageOf(err));
+        return false;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [],
+  );
+
   const unlock = useCallback(
     async (passphrase: string) => {
       setBusy(true);
@@ -309,10 +332,14 @@ export function GhostProvider({ children }: { children: ReactNode }) {
           replaceVault(result.vault);
           if (result.capsule && thread.peerFp) {
             if (room && peer) {
+              // A live P2P delivery is sufficient. Do not enqueue a duplicate
+              // offline copy, which can fail when the recipient has not
+              // registered an offline mailbox yet and show a false fallback.
               room.send({ type: "ghost-capsule", capsule: result.capsule, messageId: result.message.id }, peer.id);
-            }
-            try {
-              await fetch(offlineEndpoint(), {
+            } else {
+              // No live peer: store the signed encrypted capsule for later sync.
+              try {
+                await fetch(offlineEndpoint(), {
                 method: "POST",
                 headers: { "content-type": "application/json" },
                 body: JSON.stringify({
@@ -327,9 +354,10 @@ export function GhostProvider({ children }: { children: ReactNode }) {
                 const latest = vaultRef.current;
                 if (latest) replaceVault(markMessageQueued(latest, threadId, result.message.id, data.pushSent === true || data.delivered === true));
                 if (!data.pushSent && !data.delivered) setNotice("Encrypted message queued. Push notification could not be confirmed; delivery will sync when the recipient opens Ghost Chat.");
-              });
-            } catch (queueError) {
-              setError(queueError instanceof Error ? queueError.message : "Message is saved on this device, but offline delivery could not be confirmed.");
+                });
+              } catch (queueError) {
+                setError(queueError instanceof Error ? queueError.message : "Message is saved on this device, but offline delivery could not be confirmed.");
+              }
             }
           }
           return { capsule: result.capsule, messageId: result.message.id, payload: result.payload, cipher: result.message.seal.ct };
@@ -599,6 +627,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       shredMessage,
       armBurn,
       isPeerConnected,
+      importBackup,
     }),
     [
       status,
@@ -618,6 +647,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       shredMessage,
       armBurn,
       isPeerConnected,
+      importBackup,
     ],
   );
 
