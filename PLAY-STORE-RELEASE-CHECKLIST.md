@@ -14,7 +14,7 @@ Expected Play bundle: `dist/GhostChat-0.1.1.aab`
 - [x] Signing material is excluded from the repository.
 - [x] Manual GitHub Actions workflows are configured for signed AAB generation and GitHub prerelease publishing; signed outputs still require the publisher's secrets.
 - [ ] Run and verify a new GitHub Actions build for this 0.1.1 migration candidate.
-- [x] Render reports the Ghost-chat service deployment for commit `0871c06` as live.
+- [ ] Verify the current Render production deployment and confirm the offline-mailbox migration is applied.
 
 ## Still required before Play submission
 
