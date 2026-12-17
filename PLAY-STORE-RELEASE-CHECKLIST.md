@@ -1,24 +1,24 @@
 # Ghost Chat — Google Play release checklist
 
-Current candidate: **0.1.0**  
+Current candidate: **0.1.1**  
 Application ID: `chat.ghost.app`  
-Version code: `10`  
+Version code: `11`  
 Target SDK: `36` (Android 16)  
-Expected Play bundle: `dist/GhostChat-0.1.0.aab`
+Expected Play bundle: `dist/GhostChat-0.1.1.aab`
 
 ## Verified in repository / CI
 
-- [x] Android versionName and versionCode are set to 0.1.0 / 10 on the release candidate branch.
+- [x] Android versionName and versionCode are set to 0.1.1 / 11 on the release candidate branch.
 - [x] Application ID and launcher label are set.
 - [x] compileSdk and targetSdk are 36.
 - [x] Signing material is excluded from the repository.
 - [x] Manual GitHub Actions workflow is configured to create 0.1.0 artifacts; workflow run and signed AAB remain unverified.
-- [ ] Run and verify a new GitHub Actions build for this 0.1.0 candidate; the earlier successful run was for 0.0.8.
+- [ ] Run and verify a new GitHub Actions build for this 0.1.1 migration candidate.
 - [x] Render reports the Ghost-chat service deployment for commit `0871c06` as live.
 
 ## Still required before Play submission
 
-- [ ] Adult publisher creates and securely backs up the upload key.
+- [ ] Export the encrypted vault backup from any existing 0.1.0 CI-debug installation and verify it is saved before uninstalling that app.\n- [ ] Adult publisher creates and securely backs up the permanent upload key.
 - [ ] Adult publisher configures GitHub repository secrets `GHOSTCHAT_UPLOAD_KEY_BASE64` and `GHOSTCHAT_KEY_PASS`.
 - [ ] Run the manual **Google Play release AAB** workflow and confirm the signed AAB artifact exists.
 - [ ] Inspect the signed AAB and app details in Play Console.
@@ -39,7 +39,7 @@ Expected Play bundle: `dist/GhostChat-0.1.0.aab`
 ## Product limitations to disclose
 
 - Both users need to be online and have each other's Ghost ID added for live messaging.
-- No durable offline queue, push delivery, or delivered/read acknowledgements until implementation and device tests are complete.
+- Encrypted offline mailbox and generic FCM notification code are present; do not claim dependable delivery until Render setup and two-device tests pass.
 - WebRTC may expose peers' public IP addresses to each other.
 - Cloudflare TURN credential generation is implemented, but real-device TURN connectivity still needs verification.
 - This is not the Signal double ratchet and has not been independently security-audited.
