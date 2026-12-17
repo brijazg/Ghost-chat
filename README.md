@@ -26,16 +26,15 @@ The debug APK is written to `dist/GhostChat-0.1.1-debug.apk`.
 
 ## Migration from the earlier CI debug APK
 
-The earlier CI debug APK used Android's automatically generated debug signing key on a temporary GitHub runner. That private key was not persisted, so Android cannot install a differently signed APK over that installation.
+**Important: do not uninstall the existing 0.1.0 CI-debug installation yet.** The previous CI APK was signed with an automatically generated debug key on a temporary GitHub runner. Its private key was not retained, so Android cannot install a differently signed APK over it.
 
-1. On the old Ghost Chat installation, unlock the vault and use **This device → Export encrypted vault backup**.
-2. Save the complete exported JSON privately. The backup contains encrypted vault data, but it still requires the original passphrase. Do not send it to support or commit it to Git.
-3. Build and verify the new signed 0.1.1 APK using the permanent upload key described below.
-4. Only after verifying the backup is saved, uninstall the old debug app and install the new signed APK.
-5. On first launch choose **Restore an encrypted backup**, paste the complete JSON, import it, then unlock using the original passphrase.
-6. Verify the Ghost ID, conversations, and message history before continuing. Keep the backup until both devices have been checked.
+Version 0.1.0 does not contain the encrypted vault export control. The export/restore controls added in 0.1.1 support future migrations, but they cannot be used from the already-installed 0.1.0 app. Therefore, a lossless migration from that specific installation is not yet verified or available through the app UI.
 
-If the old app cannot be opened or the backup cannot be exported, stop: uninstalling will remove its local vault. The app does not have a server-side copy of the complete vault.
+- Keep the existing app installed and its data intact.
+- Do not install a differently signed APK over it; Android will reject the package signature.
+- Do not uninstall or clear app storage: the local vault is not stored on the server.
+- A separate, carefully tested recovery path for the existing 0.1.0 local WebView vault must be completed before replacing that installation.
+- The 0.1.1 export/restore feature requires the original vault passphrase and should be used for future upgrades once the 0.1.1 build is installed.
 
 ## Google Play signed build
 
