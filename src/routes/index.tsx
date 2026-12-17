@@ -15,32 +15,32 @@ function Home() {
           </span>
         </div>
         <h1 className="mt-5 max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
-          Privatne poruke. Ključevi ostaju na uređaju.
+          Private messages. Your keys stay on your device.
         </h1>
         <p className="mt-4 max-w-lg text-base leading-7 text-muted sm:text-lg">
-          Ghost Chat je messenger napravljen s naglaskom na privatnost. Poruke se šifriraju na
-          uređaju, a poslužitelj služi za razmjenu šifriranih podataka.
+          Ghost Chat is a messenger designed with privacy in mind. Messages are encrypted on your
+          device, while the server is used to exchange encrypted data.
         </p>
         <ul className="mt-7 grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
           <Fact
             icon={LockKeyhole}
             title="AES-256-GCM"
-            body="Sadržaj poruke šifrira se prije slanja."
+            body="Message content is encrypted before it is sent."
           />
           <Fact
             icon={ShieldCheck}
-            title="Ključevi na uređaju"
-            body="Tajna fraza ne šalje se poslužitelju."
+            title="Keys stay on your device"
+            body="Your passphrase is never sent to the server."
           />
           <Fact
             icon={Smartphone}
             title="Ghost ID"
-            body="Drop je namijenjen određenom Ghost ID-u."
+            body="Each Drop is addressed to a specific Ghost ID."
           />
         </ul>
         <p className="mt-6 text-xs leading-5 text-muted">
-          Alpha verzija — aplikacija je u testiranju. Prije slanja osjetljivih podataka provjerite
-          da koristite najnoviju verziju.
+          Alpha version — the app is still being tested. Make sure you are using the latest version
+          before sharing sensitive information.
         </p>
       </aside>
       <div className="mx-auto flex w-full md:max-w-[420px] md:py-8 lg:max-w-none lg:py-0">
