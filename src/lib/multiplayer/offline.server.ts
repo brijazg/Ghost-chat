@@ -223,7 +223,7 @@ async function sendPush(projectId: string, token: string): Promise<boolean> {
       signal: AbortSignal.timeout(10_000),
     },
   );
-  if (response.status === 404 || response.status === 400) return false;
+  if (response.status === 404) return false;
   if (!response.ok) throw new Error("FCM send failed: " + response.status);
   return true;
 }
@@ -272,22 +272,40 @@ async function handleEnqueue(body: unknown): Promise<Response> {
   if (!recipient.length) return json({ error: "recipient has not enabled offline delivery on a device yet" }, 409);
   const allowed = Array.isArray(recipient[0].allowed_senders) ? recipient[0].allowed_senders : [];
   if (!allowed.includes(verified.senderFp)) return json({ error: "recipient has not added this Ghost ID" }, 403);
+  await sql.query("DELETE FROM ghostchat_offline_send_log WHERE sent_at < now() - interval '24 hours'");
+  const priorSend = await sql.query<{ message_id: string }>(
+    "SELECT message_id FROM ghostchat_offline_send_log WHERE message_id = $1 AND sender_fp = $2",
+    [parsed.data.messageId, verified.senderFp],
+  );
   const count = await sql.query<{ count: number }>(
-    "SELECT count(*)::int AS count FROM ghostchat_offline_messages WHERE sender_fp = $1 AND created_at > now() - interval '24 hours'",
+    "SELECT count(*)::int AS count FROM ghostchat_offline_send_log WHERE sender_fp = $1 AND sent_at > now() - interval '24 hours'",
     [verified.senderFp],
   );
-  if ((count[0]?.count ?? 0) >= 200) return json({ error: "daily offline delivery limit reached" }, 429);
+  if (!priorSend.length && (count[0]?.count ?? 0) >= 200) return json({ error: "daily offline delivery limit reached" }, 429);
   const inboxCount = await sql.query<{ count: number }>(
     "SELECT count(*)::int AS count FROM ghostchat_offline_messages WHERE recipient_fp = $1",
     [parsed.data.recipientFp],
   );
   if ((inboxCount[0]?.count ?? 0) >= 5000) return json({ error: "recipient offline inbox is full" }, 429);
+  const existingMessage = await sql.query<{ id: string; sender_fp: string; recipient_fp: string }>(
+    "SELECT id, sender_fp, recipient_fp FROM ghostchat_offline_messages WHERE id = $1",
+    [parsed.data.messageId],
+  );
+  if (existingMessage.length && (existingMessage[0].sender_fp !== verified.senderFp || existingMessage[0].recipient_fp !== parsed.data.recipientFp)) {
+    return json({ error: "message identifier conflict" }, 409);
+  }
   await sql.query(
     `INSERT INTO ghostchat_offline_messages (id, recipient_fp, sender_fp, capsule, expires_at)
      VALUES ($1, $2, $3, $4, now() + make_interval(days => $5))
      ON CONFLICT (id) DO NOTHING`,
     [parsed.data.messageId, parsed.data.recipientFp, verified.senderFp, parsed.data.capsule, MESSAGE_TTL_DAYS],
   );
+  if (!priorSend.length) {
+    await sql.query(
+      "INSERT INTO ghostchat_offline_send_log (message_id, sender_fp) VALUES ($1, $2) ON CONFLICT (message_id) DO NOTHING",
+      [parsed.data.messageId, verified.senderFp],
+    );
+  }
   let pushSent = false;
   const token = recipient[0].fcm_token;
   if (token) {
