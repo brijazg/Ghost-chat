@@ -89,8 +89,8 @@ if (buildType === "debug") {
     console.error("Gradle completed but the debug APK was not found.");
     process.exit(1);
   }
-  copyFileSync(apk, resolve(dist, "GhostChat-alpha-0.0.7-debug.apk"));
-  console.log("Debug APK created: dist/GhostChat-alpha-0.0.7-debug.apk");
+  copyFileSync(apk, resolve(dist, "GhostChat-alpha-0.0.8-debug.apk"));
+  console.log("Debug APK created: dist/GhostChat-alpha-0.0.8-debug.apk");
 } else {
   const aab = resolve(root, "android/app/build/outputs/bundle/release/app-release.aab");
   const apk = resolve(root, "android/app/build/outputs/apk/release/app-release.apk");
@@ -98,7 +98,7 @@ if (buildType === "debug") {
     console.error("Gradle completed but expected AAB/APK outputs were not found.");
     process.exit(1);
   }
-  copyFileSync(aab, resolve(dist, "GhostChat-alpha-0.0.7.aab"));
-  copyFileSync(apk, resolve(dist, "GhostChat-alpha-0.0.7.apk"));
-  console.log("Release files created: dist/GhostChat-alpha-0.0.7.aab and dist/GhostChat-alpha-0.0.7.apk");
+  copyFileSync(aab, resolve(dist, "GhostChat-alpha-0.0.8.aab"));
+  copyFileSync(apk, resolve(dist, "GhostChat-alpha-0.0.8.apk"));
+  console.log("Release files created: dist/GhostChat-alpha-0.0.8.aab and dist/GhostChat-alpha-0.0.8.apk");
 }
