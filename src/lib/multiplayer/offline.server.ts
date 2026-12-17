@@ -242,7 +242,7 @@ async function handleRegister(body: unknown): Promise<Response> {
   if (!parsed.success) return json({ error: "invalid device registration" }, 400);
   if (parsed.data.fcmToken) {
     await sql.query(
-      "UPDATE ghostchat_push_devices SET fcm_token = NULL, updated_at = now() WHERE fcm_token = $1 AND fingerprint <> $2",
+      "DELETE FROM ghostchat_push_devices WHERE fcm_token = $1 AND fingerprint <> $2",
       [parsed.data.fcmToken, proof.fp],
     );
   }
@@ -372,6 +372,8 @@ async function handleUnregister(body: unknown): Promise<Response> {
   const sql = await getSql();
   const proof = await consumeProof(sql, body, "unregister");
   if (proof instanceof Response) return proof;
+  await sql.query("DELETE FROM ghostchat_offline_messages WHERE recipient_fp = $1 OR sender_fp = $1", [proof.fp]);
+  await sql.query("DELETE FROM ghostchat_offline_send_log WHERE sender_fp = $1", [proof.fp]);
   await sql.query("DELETE FROM ghostchat_push_devices WHERE fingerprint = $1", [proof.fp]);
   return json({ ok: true });
 }
