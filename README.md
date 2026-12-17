@@ -8,7 +8,7 @@ Android messenger with a passphrase-protected local vault and end-to-end encrypt
 - Application ID: `chat.ghost.app`.
 - Android compile/target SDK: 36 (Android 16); minimum SDK: 26.
 - 0.1.0 is a release candidate branch; its build and device tests are pending.
-- [Open the successful Android build and download its artifact](https://github.com/brijazg/Ghost-chat/actions/runs/49999070974). Artifact: `GhostChat-0.1.0-debug`.
+- The previous 0.0.8 debug APK build passed; it is not a 0.1.0 artifact. A new 0.1.0 build is still required.
 - The debug APK is for testing only. It is not a Play Store release bundle. Version 0.1.0 must not be submitted until offline delivery and push notification tests pass.
 
 ## Build locally
