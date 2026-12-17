@@ -1,15 +1,15 @@
-# Ghost Chat alpha 0.0.8
+# Ghost Chat 0.1.0
 
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.
 
 ## Current build
 
-- Android version: **alpha 0.0.8** (`versionCode` 8).
+- Android version: **0.1.0** (`versionCode` 10).
 - Application ID: `chat.ghost.app`.
 - Android compile/target SDK: 36 (Android 16); minimum SDK: 26.
-- The latest GitHub Actions debug APK build completed successfully on 17 December 2026.
-- [Open the successful Android build and download its artifact](https://github.com/brijazg/Ghost-chat/actions/runs/49999070974). Artifact: `GhostChat-alpha-0.0.8-debug`.
-- The debug APK is for testing only. It is not a Play Store release bundle.
+- 0.1.0 is a release candidate branch; its build and device tests are pending.
+- [Open the successful Android build and download its artifact](https://github.com/brijazg/Ghost-chat/actions/runs/49999070974). Artifact: `GhostChat-0.1.0-debug`.
+- The debug APK is for testing only. It is not a Play Store release bundle. Version 0.1.0 must not be submitted until offline delivery and push notification tests pass.
 
 ## Build locally
 
@@ -22,14 +22,14 @@ npm ci
 VITE_GHOSTCHAT_SIGNALING_URL=https://ghost-chat-1-r8bj.onrender.com npm run apk
 ```
 
-The debug APK is written to `dist/GhostChat-alpha-0.0.8-debug.apk`.
+The debug APK is written to `dist/GhostChat-0.1.0-debug.apk`.
 
 ## Google Play signed build
 
 The repository includes a manual GitHub Actions workflow named **Google Play release AAB**. It builds:
 
-- `dist/GhostChat-alpha-0.0.8.aab` — Google Play upload bundle.
-- `dist/GhostChat-alpha-0.0.8.apk` — signed APK for controlled testing.
+- `dist/GhostChat-0.1.0.aab` — Google Play upload bundle.
+- `dist/GhostChat-0.1.0.apk` — signed APK for controlled testing.
 
 The adult publisher must create and securely back up the upload key, then configure the repository secrets `GHOSTCHAT_UPLOAD_KEY_BASE64` and `GHOSTCHAT_KEY_PASS`. The manual workflow will fail clearly if either secret is missing. The upload key and password must never be committed to Git or shared in chat. Google Play submission and account declarations must be completed by the responsible adult publisher.
 
