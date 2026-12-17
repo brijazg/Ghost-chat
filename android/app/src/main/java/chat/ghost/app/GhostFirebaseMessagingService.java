@@ -43,7 +43,7 @@ public final class GhostFirebaseMessagingService extends FirebaseMessagingServic
             NotificationChannel channel = new NotificationChannel(
                     CHANNEL_ID,
                     "New messages",
-                    NotificationManager.IMPORTANCE_DEFAULT
+                    NotificationManager.IMPORTANCE_HIGH
             );
             channel.setDescription("Alerts that a new encrypted Ghost Chat message is waiting.");
             manager.createNotificationChannel(channel);
@@ -66,6 +66,8 @@ public final class GhostFirebaseMessagingService extends FirebaseMessagingServic
                 .setContentTitle("Ghost Chat")
                 .setContentText("You have a new encrypted message.")
                 .setAutoCancel(true)
+                .setCategory(Notification.CATEGORY_MESSAGE)
+                .setPriority(Notification.PRIORITY_HIGH)
                 .setContentIntent(pending)
                 .build();
         manager.notify(4103, notification);
