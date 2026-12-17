@@ -145,7 +145,7 @@ export class P2PRoom {
         this.iceServers = body.iceServers;
       } catch (error) {
         this.opts.onSignalingError?.(
-          error instanceof Error ? error.message : "TURN credentials unavailable; trying direct connection.",
+          `Live connection server: ${error instanceof Error ? error.message : "TURN credentials unavailable; trying direct connection."}`,
         );
         // Preserve direct STUN connectivity if TURN is temporarily unavailable.
       }
