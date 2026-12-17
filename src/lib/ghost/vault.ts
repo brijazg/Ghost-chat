@@ -292,7 +292,7 @@ export function markMessageQueued(
       ? {
           ...thread,
           messages: thread.messages.map((message) =>
-            message.id === messageId ? { ...message, remoteQueued: true } : message,
+            message.id === messageId ? { ...message, remoteQueued: true, remotePushSent: pushSent } : message,
           ),
         }
       : thread,
