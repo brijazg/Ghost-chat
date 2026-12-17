@@ -23,8 +23,8 @@ function json(body: unknown, status = 200): Response {
 }
 
 function decodeB64(value: string): Uint8Array {
-  if (!/^[A-Za-z0-9+/]+={0,2}$/.test(value)) throw new Error("invalid base64");
-  return new Uint8Array(Buffer.from(value, "base64"));
+  if (!/^[A-Za-z0-9_-]+$/.test(value)) throw new Error("invalid base64");
+  return new Uint8Array(Buffer.from(value, "base64url"));
 }
 
 function parseCard(text: string): PublicCard {
@@ -41,7 +41,7 @@ function parseCard(text: string): PublicCard {
 }
 
 function formatCard(card: PublicCard): string {
-  return "ghost1." + Buffer.from(JSON.stringify(card)).toString("base64");
+  return "ghost1." + Buffer.from(JSON.stringify(card)).toString("base64url");
 }
 
 async function fingerprint(card: PublicCard): Promise<string> {
