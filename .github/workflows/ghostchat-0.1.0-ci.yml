@@ -1,10 +1,10 @@
-name: GhostChat 0.1.1 release candidate checks
+name: GhostChat 0.1.1 stable migration checks
 
 on:
   workflow_dispatch:
   push:
     branches:
-      - release/0.1.0-rc1
+      - release/0.1.1-stable
   pull_request:
     branches:
       - main
@@ -23,7 +23,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: release/0.1.0-rc1
+          ref: release/0.1.1-stable
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -48,7 +48,7 @@ jobs:
         run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
-          ref: release/0.1.0-rc1
+          ref: release/0.1.1-stable
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -73,7 +73,7 @@ jobs:
           gradle-version: '8.13'
       - name: Install dependencies and reconcile lockfile
         run: npm install --no-audit --no-fund
-      - name: Build Android 0.1.0 debug APK
+      - name: Build Android 0.1.1 debug APK
         env:
           VITE_GHOSTCHAT_SIGNALING_URL: https://ghost-chat-1-r8bj.onrender.com
         run: npm run apk
