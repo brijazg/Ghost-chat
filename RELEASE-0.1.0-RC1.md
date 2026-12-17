@@ -1,8 +1,8 @@
-# GhostChat 0.1.0 — release candidate 1
+# GhostChat 0.1.1 — stable migration candidate
 
 Status: RELEASE CANDIDATE — NOT READY FOR GOOGLE PLAY SUBMISSION
 
-This branch updates the Android version metadata and artifact naming from alpha 0.0.8 to 0.1.0 (versionCode 10).
+This branch updates the Android version metadata and artifact naming from alpha 0.0.8 to 0.1.1 (versionCode 11).
 
 ## Release gates still open
 
