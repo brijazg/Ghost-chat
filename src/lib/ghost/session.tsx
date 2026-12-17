@@ -378,7 +378,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
     .filter((thread) => thread.peerCard && thread.peerFp)
     .map((thread) => `${thread.id}:${thread.peerFp}`)
     .sort()
-    .join("|") ?? "";;
+    .join("|") ?? "";
 
   useEffect(() => {
     if (status !== "open" || !vault) return;
