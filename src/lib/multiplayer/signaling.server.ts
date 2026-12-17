@@ -182,7 +182,7 @@ async function handlePost(request: Request): Promise<Response> {
   let body: unknown;
   try { body = await request.json(); } catch { return json({ error: "invalid JSON" }, 400); }
   const offlineResponse = await handleOfflinePost(body);
-  if (offlineResponse) return addCors(offlineResponse, request);
+  if (offlineResponse) return offlineResponse;
   const parsed = postSchema.safeParse(body);
   if (!parsed.success) return json({ error: "invalid request" }, 400);
   const message = parsed.data;
