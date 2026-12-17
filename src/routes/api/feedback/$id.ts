@@ -5,23 +5,28 @@ import { requireUserId } from "@/lib/auth/verify.server";
 const json = (body: unknown, status = 200) =>
   Response.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
-async function saveFeedback({ request }: { request: Request }) {
-  if (request.method !== "POST") {
-    return json({ error: "Method not allowed" }, 405);
+function getReferenceId(request: Request): string | null {
+  try {
+    const id = decodeURIComponent(new URL(request.url).pathname.split("/").pop() ?? "");
+    return /^[a-zA-Z0-9_-]{1,80}$/.test(id) ? id : null;
+  } catch {
+    return null;
   }
+}
+
+// Safe browser/uptime probe. It never reads or writes feedback data.
+async function checkFeedbackRoute({ request }: { request: Request }) {
+  const referenceId = getReferenceId(request);
+  if (!referenceId) return json({ ok: false, error: "Invalid feedback reference" }, 400);
+  return json({ ok: true, endpoint: "feedback", referenceId, methods: ["GET", "POST", "OPTIONS"] });
+}
+
+async function saveFeedback({ request }: { request: Request }) {
+  const referenceId = getReferenceId(request);
+  if (!referenceId) return json({ error: "Invalid feedback reference" }, 400);
 
   if (!(request.headers.get("content-type") ?? "").toLowerCase().includes("application/json")) {
     return json({ error: "Content-Type must be application/json" }, 415);
-  }
-
-  let referenceId = "";
-  try {
-    referenceId = decodeURIComponent(new URL(request.url).pathname.split("/").pop() ?? "");
-  } catch {
-    return json({ error: "Invalid feedback reference" }, 400);
-  }
-  if (!/^[a-zA-Z0-9_-]{1,80}$/.test(referenceId)) {
-    return json({ error: "Invalid feedback reference" }, 400);
   }
 
   let payload: unknown;
@@ -40,7 +45,7 @@ async function saveFeedback({ request }: { request: Request }) {
   }
 
   try {
-    const bearerToken = request.headers.get("authorization")?.match(/^Bearer\s+(.+)$/i)?.[1];
+    const bearerToken = request.headers.get("authorization")?.match(/^Bearer\\s+(.+)$/i)?.[1];
     const userId = await requireUserId(bearerToken);
     const sql = await getSql();
     const rows = await sql.query<{ id: number; created_at: string }>(
@@ -51,7 +56,10 @@ async function saveFeedback({ request }: { request: Request }) {
     );
     return json({ ok: true, feedback: rows[0] }, 201);
   } catch (error) {
-    if (error instanceof Error && (error.message === "Unauthorized" || ("status" in error && error.status === 401))) {
+    if (
+      error instanceof Error &&
+      (error.message === "Unauthorized" || ("status" in error && error.status === 401))
+    ) {
       return json({ error: "Unauthorized" }, 401);
     }
     console.error("[feedback] Failed to save feedback:", error);
@@ -59,6 +67,16 @@ async function saveFeedback({ request }: { request: Request }) {
   }
 }
 
+async function optionsFeedback() {
+  return new Response(null, {
+    status: 204,
+    headers: {
+      "Allow": "GET, POST, OPTIONS",
+      "Cache-Control": "no-store",
+    },
+  });
+}
+
 export const Route = createFileRoute("/api/feedback/$id")({
-  server: { handlers: { POST: saveFeedback } },
+  server: { handlers: { GET: checkFeedbackRoute, POST: saveFeedback, OPTIONS: optionsFeedback } },
 });
