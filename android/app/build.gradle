@@ -26,7 +26,7 @@ android {
         targetSdk 36
         versionCode 8
         versionName "alpha 0.0.8"
-        buildConfigField "String", "SIGNALING_HOST", "\\\"${signalingHost}\\\""
+        buildConfigField "String", "SIGNALING_HOST", "\"${signalingHost}\""
     }
 
     def keystorePropsFile = rootProject.file("keystore.properties")
