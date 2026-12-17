@@ -95,6 +95,48 @@ export function savePersisted(record: Persisted): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
 }
 
+const BACKUP_FORMAT = "ghostchat-vault-backup";
+
+export function exportVaultBackup(vault: Unlocked): string {
+  return JSON.stringify({
+    format: BACKUP_FORMAT,
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    record: vault.record,
+  });
+}
+
+/** Import an encrypted-at-rest vault backup only into an empty app profile. */
+export function importVaultBackup(raw: string): Persisted {
+  if (loadPersisted()) throw new SealError("A vault already exists on this device. Lock and export it before replacing anything.");
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new SealError("This backup is not valid JSON.");
+  }
+  if (!parsed || typeof parsed !== "object") throw new SealError("This is not a Ghost Chat backup.");
+  const backup = parsed as { format?: unknown; version?: unknown; record?: unknown };
+  if (backup.format !== BACKUP_FORMAT || backup.version !== 1 || !backup.record || typeof backup.record !== "object") {
+    throw new SealError("Unsupported or invalid Ghost Chat backup.");
+  }
+  const record = backup.record as Persisted;
+  if (
+    record.v !== 1 ||
+    !Number.isInteger(record.iters) ||
+    typeof record.salt !== "string" ||
+    typeof record.card !== "string" ||
+    !record.wrap?.ct ||
+    !record.codename?.ct ||
+    !Array.isArray(record.threads) ||
+    record.threads.some((thread) => !thread || typeof thread.id !== "string" || !thread.meta?.ct || !Array.isArray(thread.messages))
+  ) {
+    throw new SealError("The backup structure is incomplete or damaged.");
+  }
+  savePersisted(record);
+  return record;
+}
+
 export function clearPersisted(): void {
   localStorage.removeItem(STORAGE_KEY);
 }
