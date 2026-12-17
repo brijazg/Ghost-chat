@@ -278,6 +278,9 @@ async function handleEnqueue(body: unknown): Promise<Response> {
     try {
       const account = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON ?? "{}") as { project_id?: string };
       if (account.project_id) pushSent = await sendPush(account.project_id, token);
+      if (!pushSent) {
+        await sql.query("UPDATE ghostchat_push_devices SET fcm_token = NULL, updated_at = now() WHERE fingerprint = $1 AND fcm_token = $2", [parsed.data.recipientFp, token]);
+      }
     } catch (error) {
       console.error("[offline] push notification could not be sent:", error instanceof Error ? error.message : "unknown error");
     }
