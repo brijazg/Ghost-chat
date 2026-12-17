@@ -277,8 +277,9 @@ async function handleEnqueue(body: unknown): Promise<Response> {
   if (token) {
     try {
       const account = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON ?? "{}") as { project_id?: string };
+      const attempted = Boolean(account.project_id);
       if (account.project_id) pushSent = await sendPush(account.project_id, token);
-      if (!pushSent) {
+      if (attempted && !pushSent) {
         await sql.query("UPDATE ghostchat_push_devices SET fcm_token = NULL, updated_at = now() WHERE fingerprint = $1 AND fcm_token = $2", [parsed.data.recipientFp, token]);
       }
     } catch (error) {
