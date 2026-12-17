@@ -278,7 +278,7 @@ async function handleEnqueue(body: unknown): Promise<Response> {
   if (!recipient.length) return json({ error: "recipient has not enabled offline delivery on a device yet" }, 409);
   const allowed = Array.isArray(recipient[0].allowed_senders) ? recipient[0].allowed_senders : [];
   if (!allowed.includes(verified.senderFp)) return json({ error: "recipient has not added this Ghost ID" }, 403);
-  await sql.query("DELETE FROM ghostchat_offline_send_log WHERE sent_at < now() - interval '24 hours'");
+  await sql.query("DELETE FROM ghostchat_offline_send_log WHERE sent_at < now() - interval '30 days'");
   const priorSend = await sql.query<{ message_id: string; delivered_at: string | null }>(
     "SELECT message_id, delivered_at FROM ghostchat_offline_send_log WHERE message_id = $1 AND sender_fp = $2",
     [parsed.data.messageId, verified.senderFp],
