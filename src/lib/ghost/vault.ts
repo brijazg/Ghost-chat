@@ -35,6 +35,8 @@ export type StoredMessage = {
   capsule: string | null;
   /** Stable server mailbox id used to deduplicate retries after reconnect. */
   remoteId?: string;
+  /** False means the sender must retry server mailbox upload after reconnect. */
+  remoteQueued?: boolean;
 };
 
 export type PersistedThread = {
@@ -246,7 +248,13 @@ export async function sendMessage(
   };
   const peer = thread.peerCard ? parseCard(thread.peerCard) : null;
   const { selfSeal, capsule } = await sealPayload(vault, peer, payload);
-  const message: StoredMessage = { id: randomId(), dir: "out", seal: selfSeal, capsule };
+  const message: StoredMessage = {
+    id: randomId(),
+    dir: "out",
+    seal: selfSeal,
+    capsule,
+    ...(capsule ? { remoteQueued: false } : {}),
+  };
   const threads = vault.threads.map((item) =>
     item.id === threadId ? { ...item, messages: [...item.messages, message] } : item,
   );
@@ -257,6 +265,33 @@ export async function sendMessage(
     ),
   };
   return { vault: commit(vault, record, threads), capsule, message, payload };
+}
+
+export function markMessageQueued(vault: Unlocked, threadId: string, messageId: string): Unlocked {
+  const record: Persisted = {
+    ...vault.record,
+    threads: vault.record.threads.map((thread) =>
+      thread.id === threadId
+        ? {
+            ...thread,
+            messages: thread.messages.map((message) =>
+              message.id === messageId ? { ...message, remoteQueued: true } : message,
+            ),
+          }
+        : thread,
+    ),
+  };
+  const threads = vault.threads.map((thread) =>
+    thread.id === threadId
+      ? {
+          ...thread,
+          messages: thread.messages.map((message) =>
+            message.id === messageId ? { ...message, remoteQueued: true } : message,
+          ),
+        }
+      : thread,
+  );
+  return commit(vault, record, threads);
 }
 
 export async function acceptDrop(
