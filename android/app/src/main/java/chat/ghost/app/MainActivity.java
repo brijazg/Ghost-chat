@@ -1,6 +1,9 @@
 package chat.ghost.app;
 
 import android.app.Activity;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
@@ -14,6 +17,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.net.Uri;
 import androidx.webkit.WebViewAssetLoader;
+import com.google.firebase.messaging.FirebaseMessaging;
+import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
 import java.util.HashMap;
 
@@ -78,6 +83,34 @@ public class MainActivity extends Activity {
 
         webView.loadUrl("https://" + BuildConfig.SIGNALING_HOST + "/assets/index.html");
         setContentView(webView);
+        requestNotificationPermission();
+        refreshFcmToken();
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 4101);
+        }
+    }
+
+    private void refreshFcmToken() {
+        FirebaseMessaging.getInstance().getToken()
+                .addOnSuccessListener(token -> {
+                    getSharedPreferences("ghostchat-fcm", MODE_PRIVATE).edit().putString("token", token).apply();
+                    if (webView != null) {
+                        String detail = JSONObject.quote(token);
+                        webView.post(() -> webView.evaluateJavascript(
+                                "window.dispatchEvent(new CustomEvent(\\\"ghostchat:fcm-token\\\",{detail:" + detail + "}))",
+                                null));
+                    }
+                })
+                .addOnFailureListener(error -> android.util.Log.w("GhostChat", "FCM token unavailable", error));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshFcmToken();
     }
 
     private boolean isAllowedSignalingRequest(Uri uri) {
@@ -109,6 +142,11 @@ public class MainActivity extends Activity {
                 send.putExtra(Intent.EXTRA_TEXT, text);
                 startActivity(Intent.createChooser(send, title));
             });
+        }
+
+        @JavascriptInterface
+        public String getFcmToken() {
+            return getSharedPreferences("ghostchat-fcm", MODE_PRIVATE).getString("token", "");
         }
 
         @JavascriptInterface
