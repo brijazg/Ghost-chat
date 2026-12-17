@@ -25,7 +25,8 @@ jobs:
         with:
           node-version: 22
           cache: npm
-      - run: npm ci
+      - name: Install dependencies and reconcile lockfile
+        run: npm install --no-audit --no-fund
       - name: TypeScript
         run: npm run typecheck
       - name: Unit tests
@@ -38,6 +39,8 @@ jobs:
   android-debug:
     runs-on: ubuntu-latest
     steps:
+      - name: Configure Git object format for SHA-256 repository
+        run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v4
         with:
           ref: release/0.1.0-rc1
@@ -57,7 +60,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.13'
-      - run: npm ci
+      - name: Install dependencies and reconcile lockfile
+        run: npm install --no-audit --no-fund
       - name: Build Android 0.1.0 debug APK
         env:
           VITE_GHOSTCHAT_SIGNALING_URL: https://ghost-chat-1-r8bj.onrender.com
