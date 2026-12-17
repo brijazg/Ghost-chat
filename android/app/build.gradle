@@ -3,7 +3,7 @@ plugins {
     id "com.google.gms.google-services"
 }
 
-def signalingUrl = System.getenv("VITE_GHOSTCHAT_SIGNALING_URL") ?: project.findProperty("VITE_GHOSTCHAT_SIGNALING_URL") ?: ""
+def signalingUrl = System.getenv("VITE_GHOSTCHAT_SIGNALING_URL") ?: project.findProperty("VITE_GHOSTCHAT_SIGNALING_URL") ?: "https://ghost-chat-1-r8bj.onrender.com"
 def signalingHost = ""
 if (signalingUrl) {
     def signalingUri = java.net.URI.create(signalingUrl)
