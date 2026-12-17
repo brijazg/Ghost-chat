@@ -10,7 +10,7 @@ This is a prerelease for controlled migration and device testing. It supersedes 
 - Signed release APK and Android App Bundle when the publisher's permanent upload-key secrets are configured.
 
 ## Migration warning
-The earlier CI debug APK was signed with an ephemeral runner-generated debug key. Android cannot install this signed release over that APK. In the old app, export the encrypted vault backup first. Save it securely and keep the original passphrase. Only then uninstall the old debug APK, install this release, import the backup, and unlock with the original passphrase. Do not uninstall if export has not been verified.
+The earlier CI debug APK was signed with an ephemeral runner-generated debug key. Android cannot install this signed release over that APK. The existing 0.1.0 CI-debug app does not contain the new backup-export control, and its temporary signing key was not retained. Do not uninstall that installation. A recovery path for its local vault is still required. The 0.1.1 export/restore controls are intended for future migrations after this build is installed.
 
 ## Not yet verified
 - Two-device WebRTC and offline delivery on physical devices.
