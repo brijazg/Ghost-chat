@@ -24,7 +24,11 @@ Expected Play bundle: `dist/GhostChat-0.1.0.aab`
 - [ ] Inspect the signed AAB and app details in Play Console.
 - [ ] Install the release candidate on physical Android devices and complete functional/regression testing.
 - [ ] Verify peer registration, WebRTC signaling, TURN credentials, message encryption/decryption, reconnects, and network failure cases on two physical devices.
-- [ ] Implement and verify encrypted offline queue, FCM push notifications when the app is closed, reconnect delivery, and delivered acknowledgements on two physical devices.
+- [x] Add encrypted offline mailbox, signed sender verification, recipient contact allowlisting, FCM token registration, generic notification handling, reconnect sync, and acknowledgement code.
+- [ ] Configure Render secret `FIREBASE_SERVICE_ACCOUNT_JSON`; confirm Firebase Cloud Messaging API is enabled and service-account permission is correct.
+- [ ] Pass the new 0.1.0 TypeScript, unit-test, web-build, and Android debug-build CI checks.
+- [ ] Verify on two physical devices: offline queue, app swiped away, screen locked, notification permission denied, token rotation, reconnect, deduplication, and acknowledgement.
+- [ ] Verify app behavior after Android Settings → Force stop; document that FCM is not delivered until the user launches the app again.
 - [ ] Review `PRIVACY-POLICY-DRAFT.md` against the exact release and all service-provider / SDK behaviour.
 - [ ] Publish the final privacy policy at a public HTTPS URL and link it in Play Console and inside the app.
 - [ ] Complete the Play Console Data safety form accurately.
