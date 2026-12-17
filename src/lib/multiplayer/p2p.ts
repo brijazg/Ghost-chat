@@ -99,8 +99,8 @@ export function defaultIceServers(): RTCIceServer[] {
     ?.split(",")
     .map((u) => u.trim())
     .filter(Boolean);
-  // Two independent providers: ICE queries all of them in parallel during
-  // gathering, so either one being unreachable costs nothing.
+  // TURN servers with short-lived credentials can be supplied through
+  // P2PRoomOptions. Do not bundle long-lived TURN credentials into the APK.
   return [
     {
       urls: urls?.length ? urls : ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"],
@@ -335,8 +335,8 @@ export class P2PRoom {
         slot.makingOffer = true;
         await pc.setLocalDescription();
         await this.sendSignal(peerId, "offer", pc.localDescription!.toJSON());
-      } catch {
-        // A failed offer is retried on the next negotiationneeded.
+      } catch (error) {
+        console.warn("[p2p] offer negotiation failed:", error);
       } finally {
         slot.makingOffer = false;
       }
@@ -467,9 +467,9 @@ export class P2PRoom {
           if (!slot.ignoreOffer) console.warn("[p2p] addIceCandidate failed:", err);
         }
       }
-    } catch {
-      // Negotiation errors resolve on the next offer cycle; state is visible
-      // to the app via connectionState.
+    } catch (error) {
+      console.warn("[p2p] incoming signal handling failed:", error);
+      this.opts.onSignalingError?.(error instanceof Error ? error.message : "Incoming signal handling failed");
     }
   }
 
@@ -510,6 +510,7 @@ export class P2PRoom {
           // Delivery gave up; the pair converges on the next offer cycle (or
           // the watchdog rebuilds it). Logged once so failures are visible.
           console.warn(`[p2p] signal ${kind} to ${to} failed after retries`, err);
+          this.opts.onSignalingError?.(err instanceof Error ? err.message : "Signal delivery failed after retries");
           return;
         }
         await new Promise((r) => setTimeout(r, SIGNAL_RETRY_DELAYS_MS[attempt]));
