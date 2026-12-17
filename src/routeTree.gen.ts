@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ApiRtcRouteImport } from './routes/api/rtc'
+import { Route as ApiFeedbackIdRouteImport } from './routes/api/feedback/$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -24,30 +25,40 @@ const ApiRtcRoute = ApiRtcRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 
+const ApiFeedbackIdRoute = ApiFeedbackIdRouteImport.update({
+  id: '/api/feedback/$id',
+  path: '/api/feedback/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
+
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/api/rtc': typeof ApiRtcRoute
+  '/api/feedback/$id': typeof ApiFeedbackIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/api/rtc': typeof ApiRtcRoute
+  '/api/feedback/$id': typeof ApiFeedbackIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/api/rtc': typeof ApiRtcRoute
+  '/api/feedback/$id': typeof ApiFeedbackIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/rtc'
+  fullPaths: '/' | '/api/rtc' | '/api/feedback/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/rtc'
-  id: '__root__' | '/' | '/api/rtc'
+  to: '/' | '/api/rtc' | '/api/feedback/$id'
+  id: '__root__' | '/' | '/api/rtc' | '/api/feedback/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   ApiRtcRoute: typeof ApiRtcRoute
+  ApiFeedbackIdRoute: typeof ApiFeedbackIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -57,6 +68,13 @@ declare module '@tanstack/react-router' {
       path: '/api/rtc'
       fullPath: '/api/rtc'
       preLoaderRoute: typeof ApiRtcRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/feedback/$id': {
+      id: '/api/feedback/$id'
+      path: '/api/feedback/$id'
+      fullPath: '/api/feedback/$id'
+      preLoaderRoute: typeof ApiFeedbackIdRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/': {
@@ -72,6 +90,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   ApiRtcRoute: ApiRtcRoute,
+  ApiFeedbackIdRoute: ApiFeedbackIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
