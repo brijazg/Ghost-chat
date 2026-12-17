@@ -33,6 +33,8 @@ export type StoredMessage = {
   dir: "in" | "out";
   seal: Seal;
   capsule: string | null;
+  /** Stable server mailbox id used to deduplicate retries after reconnect. */
+  remoteId?: string;
 };
 
 export type PersistedThread = {
@@ -261,8 +263,13 @@ export async function acceptDrop(
   vault: Unlocked,
   capsuleText: string,
   persistBurn = false,
+  remoteId?: string,
 ): Promise<{ vault: Unlocked; payload: Payload; threadId: string; kept: boolean }> {
   const opened = await openCapsule(capsuleText, vault.ecdhPrivate);
+  if (remoteId) {
+    const duplicate = vault.threads.find((item) => item.messages.some((message) => message.remoteId === remoteId));
+    if (duplicate) return { vault, payload: opened.payload, threadId: duplicate.id, kept: false };
+  }
   const burn = opened.payload.burnSec;
   if (typeof burn === "number" && !persistBurn) {
     const existing = vault.threads.find((item) => item.peerFp === opened.senderFp);
@@ -288,6 +295,7 @@ export async function acceptDrop(
     dir: "in",
     seal: selfSeal,
     capsule: null,
+    ...(remoteId ? { remoteId } : {}),
   };
   const threads = next.threads.map((item) =>
     item.id === thread.id ? { ...item, messages: [...item.messages, message] } : item,
