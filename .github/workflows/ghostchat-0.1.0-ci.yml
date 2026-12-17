@@ -28,7 +28,7 @@ jobs:
       - name: Install dependencies and reconcile lockfile
         run: npm install --no-audit --no-fund
       - name: Generate TanStack route tree
-        run: npx vite build
+        run: npx tsr generate
       - name: TypeScript
         run: npm run typecheck
       - name: Unit tests
