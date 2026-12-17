@@ -116,6 +116,11 @@ async function issueChallenge(body: z.infer<typeof challengeSchema>): Promise<Re
   const fp = await fingerprint(card);
   const nonce = randomBytes(32).toString("base64url");
   const sql = await getSql();
+  const activeChallenges = await sql.query<{ count: number }>(
+    "SELECT count(*)::int AS count FROM ghostchat_push_challenges WHERE fingerprint = $1 AND expires_at > now()",
+    [fp],
+  );
+  if ((activeChallenges[0]?.count ?? 0) >= 10) return json({ error: "too many active device challenges; retry shortly" }, 429);
   await sql.query(
     "DELETE FROM ghostchat_push_challenges WHERE expires_at < now()",
   );
@@ -272,6 +277,11 @@ async function handleEnqueue(body: unknown): Promise<Response> {
     [verified.senderFp],
   );
   if ((count[0]?.count ?? 0) >= 200) return json({ error: "daily offline delivery limit reached" }, 429);
+  const inboxCount = await sql.query<{ count: number }>(
+    "SELECT count(*)::int AS count FROM ghostchat_offline_messages WHERE recipient_fp = $1",
+    [parsed.data.recipientFp],
+  );
+  if ((inboxCount[0]?.count ?? 0) >= 5000) return json({ error: "recipient offline inbox is full" }, 429);
   await sql.query(
     `INSERT INTO ghostchat_offline_messages (id, recipient_fp, sender_fp, capsule, expires_at)
      VALUES ($1, $2, $3, $4, now() + make_interval(days => $5))
