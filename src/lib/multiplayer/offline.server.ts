@@ -240,6 +240,12 @@ async function handleRegister(body: unknown): Promise<Response> {
     allowedSenders: z.array(FP).max(128),
   }).safeParse(body);
   if (!parsed.success) return json({ error: "invalid device registration" }, 400);
+  if (parsed.data.fcmToken) {
+    await sql.query(
+      "UPDATE ghostchat_push_devices SET fcm_token = NULL, updated_at = now() WHERE fcm_token = $1 AND fingerprint <> $2",
+      [parsed.data.fcmToken, proof.fp],
+    );
+  }
   await sql.query(
     `INSERT INTO ghostchat_push_devices (fingerprint, public_card, fcm_token, allowed_senders, updated_at)
      VALUES ($1, $2, $3, $4::jsonb, now())
