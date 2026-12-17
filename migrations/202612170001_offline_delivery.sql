@@ -39,3 +39,5 @@ CREATE TABLE IF NOT EXISTS ghostchat_offline_send_log (
 
 CREATE INDEX IF NOT EXISTS ghostchat_offline_send_log_rate
   ON ghostchat_offline_send_log (sender_fp, sent_at);
+
+ALTER TABLE ghostchat_offline_send_log ADD COLUMN IF NOT EXISTS delivered_at TIMESTAMPTZ;
