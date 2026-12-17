@@ -1,6 +1,6 @@
 # Ghost Chat — Privacy Policy draft
 
-**Status: NOT FINAL — do not submit to Google Play until the support email and service-provider details are verified.**
+**Status: NOT FINAL — do not submit to Google Play until the support email, Render/Firebase configuration, retention behaviour, and service-provider details are verified against production.**
 
 Last updated: 17 December 2026
 
@@ -21,6 +21,15 @@ Message contents are encrypted on the sending device before they are transferred
 ## Service providers and network information
 The signaling service is hosted by Render. The app uses public STUN services operated by Google and Cloudflare by default to help devices discover a direct network path. These infrastructure and network providers may process connection metadata, such as IP addresses, as part of delivering their services. Their own privacy terms also apply.
 
+
+## Encrypted offline delivery and notifications
+
+When the offline mailbox feature is enabled, the app may send an encrypted message capsule to the Ghost Chat signaling service for later delivery. The capsule contains ciphertext, not the message text. The service validates a sender signature and checks the recipient's registered contact allowlist before storing it. Pending ciphertext is retained for up to 30 days, subject to cleanup and delivery acknowledgement. The service may process sender and recipient fingerprints, message identifiers, timestamps, message sizes, and delivery status to operate the mailbox and prevent duplicate delivery.
+
+For background notifications, the Android app obtains a Firebase Cloud Messaging (FCM) registration token and registers it with the Ghost Chat service. The service may send a generic notification event through Firebase. The notification does not contain message text, sender name, Ghost ID, or message ciphertext. Firebase/Google may process the FCM token and delivery metadata under Google's terms. Android notification permission is required. Android's explicit Force stop prevents background FCM delivery until the app is launched again.
+
+The Render-hosted service stores the encrypted capsule and necessary delivery metadata. The Firebase service-account credential is held server-side and must never be embedded in the Android app or exposed to users. The publisher must confirm the actual Render, Firebase, database, and retention configuration before publishing this policy.
+
 ## Sharing and exports
 If you choose to copy or share a Ghost Chat Drop or Ghost ID, Android's system share interface passes the selected text to the app you choose. That app or service processes the information under its own privacy policy. Share only with people and services you trust.
 
@@ -28,7 +37,7 @@ If you choose to copy or share a Ghost Chat Drop or Ghost ID, Android's system s
 Vault data remains on your device until you erase it or remove the app's local storage. Temporary signaling data is intended to expire as described above. If you send a copy of a Drop or Ghost ID to another app or person, Ghost Chat cannot delete that external copy.
 
 ## Security and limitations
-Ghost Chat uses client-side encryption, but no software or network can guarantee absolute security. This alpha release is not an independently audited security product. It does not implement the Signal double-ratchet protocol, durable offline delivery, push notifications, or delivered/read receipts. Some networks may prevent a direct peer-to-peer connection because a TURN relay is not configured.
+Ghost Chat uses client-side encryption, but no software or network can guarantee absolute security. This release candidate is not an independently audited security product. It does not implement the Signal double-ratchet protocol. Offline delivery and notifications depend on server configuration, Android notification permission, and network conditions and are not guaranteed. Some networks may prevent a direct peer-to-peer connection.
 
 ## Children's privacy
 Ghost Chat is not designed for children under 13. The publisher must set the intended age group accurately in Google Play Console and comply with the applicable child-safety and privacy requirements.
