@@ -10,13 +10,14 @@ import {
 } from "react";
 import { fingerprintOf, privateRoomId, SealError, type Payload } from "./crypto";
 import { P2PRoom } from "@/lib/multiplayer";
-import { randomId } from "./bytes";
+import { bytesToB64, randomId } from "./bytes";
 import {
   acceptDrop,
   clearPersisted,
   createThread,
   createVault,
   loadPersisted,
+  markMessageQueued,
   removeMessage,
   removeThread,
   savePersisted,
@@ -62,6 +63,63 @@ const burnTimers = new Map<string, number>();
 function clearBurns() {
   for (const handle of burnTimers.values()) window.clearTimeout(handle);
   burnTimers.clear();
+}
+
+
+type GhostAndroidBridge = { getFcmToken?: () => string };
+declare global {
+  interface Window { GhostAndroid?: GhostAndroidBridge }
+}
+
+function offlineEndpoint(): string {
+  const configured = (import.meta.env.VITE_GHOSTCHAT_SIGNALING_URL as string | undefined)?.trim();
+  return configured ? new URL("/api/rtc", configured).toString() : "/api/rtc";
+}
+
+async function signedOfflineRequest(
+  vault: Unlocked,
+  purpose: "register" | "sync" | "ack" | "unregister",
+  op: "offline-register" | "offline-sync" | "offline-ack" | "offline-unregister",
+  extra: Record<string, unknown> = {},
+): Promise<Record<string, unknown>> {
+  const endpoint = offlineEndpoint();
+  const challengeResponse = await fetch(endpoint, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ op: "offline-challenge", card: vault.card, purpose }),
+  });
+  const challengeBody = await challengeResponse.json() as { challenge?: string; error?: string };
+  if (!challengeResponse.ok || !challengeBody.challenge) {
+    throw new Error(challengeBody.error || "Could not prepare secure offline delivery.");
+  }
+  const signed = new TextEncoder().encode(`${purpose}:${challengeBody.challenge}:${vault.fingerprint}`);
+  const rawSignature = new Uint8Array(await crypto.subtle.sign(
+    { name: "ECDSA", hash: "SHA-256" },
+    vault.ecdsaPrivate,
+    signed,
+  ));
+  const response = await fetch(endpoint, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      op,
+      card: vault.card,
+      challenge: challengeBody.challenge,
+      signature: bytesToB64(rawSignature),
+      ...extra,
+    }),
+  });
+  const data = await response.json() as Record<string, unknown>;
+  if (!response.ok) throw new Error(typeof data.error === "string" ? data.error : "Offline delivery request failed.");
+  return data;
+}
+
+async function registerOfflineDevice(vault: Unlocked, token: string | null): Promise<void> {
+  const allowedSenders = [...new Set(vault.threads.map((thread) => thread.peerFp).filter((fp): fp is string => !!fp))];
+  await signedOfflineRequest(vault, "register", "offline-register", {
+    fcmToken: token,
+    allowedSenders,
+  });
 }
 
 function messageOf(error: unknown): string {
@@ -167,6 +225,8 @@ export function GhostProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const shred = useCallback(() => {
+    const current = vaultRef.current;
+    if (current) void signedOfflineRequest(current, "unregister", "offline-unregister").catch(() => {});
     clearBurns();
     clearPersisted();
     vaultRef.current = null;
@@ -235,7 +295,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
   );
 
   const send = useCallback(
-    async (threadId: string, body: string, allowOffline = false) => {
+    async (threadId: string, body: string, _allowOffline = false) => {
       setError(null);
       try {
         return await runExclusive(async () => {
@@ -245,16 +305,31 @@ export function GhostProvider({ children }: { children: ReactNode }) {
           if (!thread) return null;
           const room = rooms.current.get(threadId);
           const peer = room?.peerList().find((item) => item.connectionState === "connected");
-          if (thread.peerFp && !peer && !allowOffline) {
-            setError("Your contact is offline. Ask them to open Ghost Chat, then try again.");
-            return null;
-          }
           const result = await sendMessage(current, threadId, body);
           replaceVault(result.vault);
-          if (result.capsule && room && peer) {
-            const delivered = room.send({ type: "ghost-capsule", capsule: result.capsule }, peer.id);
-            if (delivered === 0) {
-              setError("Connection dropped before delivery. Your encrypted message is saved here; reconnect and send it again.");
+          if (result.capsule && thread.peerFp) {
+            if (room && peer) {
+              room.send({ type: "ghost-capsule", capsule: result.capsule, messageId: result.message.id }, peer.id);
+            }
+            try {
+              await fetch(offlineEndpoint(), {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                  op: "offline-enqueue",
+                  recipientFp: thread.peerFp,
+                  messageId: result.message.id,
+                  capsule: result.capsule,
+                }),
+              }).then(async (response) => {
+                const data = await response.json() as { error?: string; pushSent?: boolean; delivered?: boolean };
+                if (!response.ok) throw new Error(data.error || "Offline delivery was not accepted.");
+                const latest = vaultRef.current;
+                if (latest) replaceVault(markMessageQueued(latest, threadId, result.message.id, data.pushSent === true || data.delivered === true));
+                if (!data.pushSent && !data.delivered) setNotice("Encrypted message queued. Push notification could not be confirmed; delivery will sync when the recipient opens Ghost Chat.");
+              });
+            } catch (queueError) {
+              setError(queueError instanceof Error ? queueError.message : "Message is saved on this device, but offline delivery could not be confirmed.");
             }
           }
           return { capsule: result.capsule, messageId: result.message.id, payload: result.payload, cipher: result.message.seal.ct };
@@ -287,12 +362,12 @@ export function GhostProvider({ children }: { children: ReactNode }) {
   );
 
   const receiveCapsule = useCallback(
-    async (capsule: string) => {
+    async (capsule: string, remoteId?: string) => {
       try {
         await runExclusive(async () => {
           const current = vaultRef.current;
           if (!current) return;
-          const result = await acceptDrop(current, capsule, true);
+          const result = await acceptDrop(current, capsule, true, remoteId);
           replaceVault(result.vault);
           setNotice(`New message from ${result.payload.fromName}.`);
         });
@@ -303,12 +378,131 @@ export function GhostProvider({ children }: { children: ReactNode }) {
     [replaceVault, runExclusive],
   );
 
+
   const peerThreadsKey = vault?.threads
     .filter((thread) => thread.peerCard && thread.peerFp)
     .map((thread) => `${thread.id}:${thread.peerFp}`)
     .sort()
     .join("|") ?? "";
 
+  useEffect(() => {
+    if (status !== "open" || !vault) return;
+    let active = true;
+    let syncing = false;
+    let retryingOutgoing = false;
+
+    const register = async (token: string | null) => {
+      const current = vaultRef.current;
+      if (!current || !active) return;
+      try {
+        await registerOfflineDevice(current, token);
+      } catch (err) {
+        setError(`Offline notification setup: ${messageOf(err)}`);
+      }
+    };
+
+    const retryOutgoing = async () => {
+      if (retryingOutgoing || !navigator.onLine || !active) return;
+      retryingOutgoing = true;
+      try {
+        const current = vaultRef.current;
+        if (!current) return;
+        for (const thread of current.threads) {
+          if (!thread.peerFp) continue;
+          for (const message of thread.messages) {
+            if (message.dir !== "out" || !message.capsule || (message.remoteQueued !== false && message.remotePushSent !== false)) continue;
+            try {
+              const response = await fetch(offlineEndpoint(), {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                  op: "offline-enqueue",
+                  recipientFp: thread.peerFp,
+                  messageId: message.id,
+                  capsule: message.capsule,
+                }),
+              });
+              if (!response.ok) continue;
+              const result = await response.json() as { pushSent?: boolean; delivered?: boolean };
+              await runExclusive(async () => {
+                const latest = vaultRef.current;
+                if (latest) replaceVault(markMessageQueued(latest, thread.id, message.id, result.pushSent === true || result.delivered === true));
+              });
+            } catch {
+              // Keep the locally sealed message pending; retry on the next online/foreground pass.
+            }
+          }
+        }
+      } finally {
+        retryingOutgoing = false;
+      }
+    };
+
+    const sync = async () => {
+      if (syncing || !navigator.onLine) return;
+      const current = vaultRef.current;
+      if (!current || !active) return;
+      syncing = true;
+      try {
+        const response = await signedOfflineRequest(current, "sync", "offline-sync");
+        const messages = Array.isArray(response.messages) ? response.messages as Array<{ id: string; capsule: string }> : [];
+        const acknowledged: string[] = [];
+        for (const item of messages) {
+          if (!active || typeof item.id !== "string" || typeof item.capsule !== "string") continue;
+          try {
+            await runExclusive(async () => {
+              const latest = vaultRef.current;
+              if (!latest) return;
+              const received = await acceptDrop(latest, item.capsule, true, item.id);
+              if (received.kept || received.threadId) {
+                replaceVault(received.vault);
+                acknowledged.push(item.id);
+                if (received.kept) setNotice(`New encrypted message from ${received.payload.fromName}.`);
+              }
+            });
+          } catch (err) {
+            setError(`Could not open an offline message: ${messageOf(err)}`);
+          }
+        }
+        if (acknowledged.length) {
+          await signedOfflineRequest(current, "ack", "offline-ack", { ids: acknowledged });
+        }
+      } catch (err) {
+        const message = messageOf(err);
+        if (!message.toLowerCase().includes("recipient has not")) {
+          setError(`Offline sync: ${message}`);
+        }
+      } finally {
+        syncing = false;
+      }
+    };
+
+    const token = window.GhostAndroid?.getFcmToken?.() || null;
+    void register(token);
+    void sync();
+    void retryOutgoing();
+    const onToken = (event: Event) => {
+      const detail = (event as CustomEvent<string>).detail;
+      if (typeof detail === "string" && detail.length > 0) void register(detail);
+    };
+    const onOnline = () => { void sync(); void retryOutgoing(); };
+    const onVisible = () => {
+      if (document.visibilityState === "visible") { void sync(); void retryOutgoing(); }
+    };
+    window.addEventListener("ghostchat:fcm-token", onToken);
+    window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisible);
+    const timer = window.setInterval(() => void sync(), 20_000);
+    const retryTimer = window.setInterval(() => void retryOutgoing(), 60_000);
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+      window.clearInterval(retryTimer);
+      window.removeEventListener("ghostchat:fcm-token", onToken);
+      window.removeEventListener("online", onOnline);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [status, vault?.fingerprint, peerThreadsKey, replaceVault, runExclusive]);
   useEffect(() => {
     if (status !== "open" || !vaultRef.current) return;
     const current = vaultRef.current;
@@ -350,9 +544,9 @@ export function GhostProvider({ children }: { children: ReactNode }) {
           },
           onMessage: (_from, data, channel) => {
             if (channel !== "reliable" || !data || typeof data !== "object") return;
-            const packet = data as { type?: unknown; capsule?: unknown };
+            const packet = data as { type?: unknown; capsule?: unknown; messageId?: unknown };
             if (packet.type === "ghost-capsule" && typeof packet.capsule === "string") {
-              void receiveCapsule(packet.capsule);
+              void receiveCapsule(packet.capsule, typeof packet.messageId === "string" ? packet.messageId : undefined);
             }
           },
         });

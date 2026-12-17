@@ -1,15 +1,15 @@
-# Ghost Chat alpha 0.0.8
+# Ghost Chat 0.1.0
 
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.
 
 ## Current build
 
-- Android version: **alpha 0.0.8** (`versionCode` 8).
+- Android version: **0.1.0** (`versionCode` 10).
 - Application ID: `chat.ghost.app`.
 - Android compile/target SDK: 36 (Android 16); minimum SDK: 26.
-- The latest GitHub Actions debug APK build completed successfully on 17 December 2026.
-- [Open the successful Android build and download its artifact](https://github.com/brijazg/Ghost-chat/actions/runs/49999070974). Artifact: `GhostChat-alpha-0.0.8-debug`.
-- The debug APK is for testing only. It is not a Play Store release bundle.
+- 0.1.0 is a release candidate branch; its build and device tests are pending.
+- The previous 0.0.8 debug APK build passed; it is not a 0.1.0 artifact. A new 0.1.0 build is still required.
+- The debug APK is for testing only. It is not a Play Store release bundle. Version 0.1.0 must not be submitted until offline delivery and push notification tests pass.
 
 ## Build locally
 
@@ -22,18 +22,49 @@ npm ci
 VITE_GHOSTCHAT_SIGNALING_URL=https://ghost-chat-1-r8bj.onrender.com npm run apk
 ```
 
-The debug APK is written to `dist/GhostChat-alpha-0.0.8-debug.apk`.
+The debug APK is written to `dist/GhostChat-0.1.0-debug.apk`.
 
 ## Google Play signed build
 
 The repository includes a manual GitHub Actions workflow named **Google Play release AAB**. It builds:
 
-- `dist/GhostChat-alpha-0.0.8.aab` — Google Play upload bundle.
-- `dist/GhostChat-alpha-0.0.8.apk` — signed APK for controlled testing.
+- `dist/GhostChat-0.1.0.aab` — Google Play upload bundle.
+- `dist/GhostChat-0.1.0.apk` — signed APK for controlled testing.
 
 The adult publisher must create and securely back up the upload key, then configure the repository secrets `GHOSTCHAT_UPLOAD_KEY_BASE64` and `GHOSTCHAT_KEY_PASS`. The manual workflow will fail clearly if either secret is missing. The upload key and password must never be committed to Git or shared in chat. Google Play submission and account declarations must be completed by the responsible adult publisher.
 
 For a local signed build, create the upload key on a trusted computer and run `npm run release`; the script prompts for the password without echoing it.
+
+
+## Encrypted offline delivery and push notifications (0.1.0 candidate)
+
+The release-candidate branch adds an offline mailbox to the existing signaling API:
+
+- Messages are encrypted to the recipient's ECDH public key before upload. The server validates the sender's ECDSA signature and stores only the encrypted Ghost Chat capsule.
+- A signed challenge binds device registration, inbox sync, and delivery acknowledgements to the device's existing ECDSA identity.
+- The receiver registers its FCM token and the fingerprints of contacts it has added. The server accepts queued messages only from those registered contacts.
+- FCM carries only a generic event. It never includes message text, sender name, Ghost ID, or ciphertext.
+- Android displays a generic notification while the app is in the background. After the user opens and unlocks the vault, the app downloads pending ciphertext, verifies and decrypts it locally, then acknowledges it.
+- Pending ciphertext expires after 30 days. The receiver syncs on unlock, when connectivity returns, when the app becomes visible, and periodically while foregrounded. Messages saved locally while the sender is offline are retried to the server after connectivity returns; push delivery is retried until FCM accepts it or the receiver acknowledges delivery.
+- The service necessarily sees sender/recipient fingerprints, delivery timestamps, message sizes, and FCM device tokens. It does not receive message plaintext.
+- The server limits queued sends to 200 per sender per 24 hours. Inbox batches contain up to 100 messages.
+
+### Required Render configuration
+
+Set the Render environment variable `FIREBASE_SERVICE_ACCOUNT_JSON` to the complete Firebase service-account JSON (one-line JSON is fine). Create the service account in Firebase / Google Cloud with permission to send Firebase Cloud Messaging messages. Keep this private key only in Render's encrypted environment settings; never commit it, put it in the Android app, or paste it into chat.
+
+The Android Firebase client configuration is `android/app/google-services.json` and is already configured for application ID `chat.ghost.app`. The service-account JSON is separate and server-only.
+
+The database migration `migrations/202612170001_offline_delivery.sql` is applied by the existing Render build command through `npm run build`. Confirm the Render deployment completes the migration before testing the inbox.
+
+### Release validation still required
+
+- Confirm `FIREBASE_SERVICE_ACCOUNT_JSON` is present in Render and its project ID matches `android/app/google-services.json`.
+- Test on two physical Android devices: receiver online, offline, app swiped away, screen locked, notification permission denied, and reconnect.
+- Verify a notification appears without message content, then unlock and confirm exactly one copy of the message appears.
+- Android's explicit Force stop blocks FCM delivery until the user launches the app again; do not claim delivery while force-stopped.
+- Verify expiry, duplicate retry, invalid sender, untrusted sender, token rotation, and delivery acknowledgement.
+- Review database retention and privacy disclosures before Play submission.
 
 ## Live messaging and server
 
@@ -48,9 +79,8 @@ The signaling server exchanges temporary peer presence and WebRTC offer/answer/I
 ## Current limitations — disclose these accurately
 
 - Both participants must be online at the same time and have each other's public Ghost ID added for live messaging.
-- Durable offline message queue and offline delivery are not implemented.
-- Firebase Cloud Messaging / push delivery while the app is closed is not implemented.
-- Delivered/read acknowledgements are not implemented.
+- The 0.1.0 candidate now contains an encrypted server-side offline mailbox, signed device registration, FCM token handling, generic background notifications, reconnect sync, and delivery acknowledgements. These features still require the Render service-account secret and real-device verification before release.
+- Notifications require Android notification permission and a valid Firebase Cloud Messaging configuration. Android force-stop (Settings → Force stop) prevents background delivery until the app is launched again; ordinary app closure/swiping away is the intended test case.
 - A restrictive network may still prevent a peer-to-peer connection; test with two physical devices and different networks.
 - WebRTC may expose participants' public IP addresses to one another.
 - This is not the Signal app and does not implement the Signal double-ratchet protocol.

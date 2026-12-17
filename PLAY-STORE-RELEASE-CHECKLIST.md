@@ -1,19 +1,19 @@
 # Ghost Chat — Google Play release checklist
 
-Current candidate: **alpha 0.0.8**  
+Current candidate: **0.1.0**  
 Application ID: `chat.ghost.app`  
-Version code: `8`  
+Version code: `10`  
 Target SDK: `36` (Android 16)  
-Expected Play bundle: `dist/GhostChat-alpha-0.0.8.aab`
+Expected Play bundle: `dist/GhostChat-0.1.0.aab`
 
 ## Verified in repository / CI
 
-- [x] Android versionName and versionCode are set to alpha 0.0.8 / 8.
+- [x] Android versionName and versionCode are set to 0.1.0 / 10 on the release candidate branch.
 - [x] Application ID and launcher label are set.
 - [x] compileSdk and targetSdk are 36.
 - [x] Signing material is excluded from the repository.
-- [x] Manual GitHub Actions workflow exists for signed AAB creation and now uses the 0.0.8 artifact names.
-- [x] GitHub Actions debug APK build passed on 17 December 2026: [run 49999070974](https://github.com/brijazg/Ghost-chat/actions/runs/49999070974).
+- [x] Manual GitHub Actions workflow is configured to create 0.1.0 artifacts; workflow run and signed AAB remain unverified.
+- [ ] Run and verify a new GitHub Actions build for this 0.1.0 candidate; the earlier successful run was for 0.0.8.
 - [x] Render reports the Ghost-chat service deployment for commit `0871c06` as live.
 
 ## Still required before Play submission
@@ -24,7 +24,11 @@ Expected Play bundle: `dist/GhostChat-alpha-0.0.8.aab`
 - [ ] Inspect the signed AAB and app details in Play Console.
 - [ ] Install the release candidate on physical Android devices and complete functional/regression testing.
 - [ ] Verify peer registration, WebRTC signaling, TURN credentials, message encryption/decryption, reconnects, and network failure cases on two physical devices.
-- [ ] Verify and accurately disclose that offline queue, push notifications, and delivered/read receipts are not available in this alpha.
+- [x] Add encrypted offline mailbox, signed sender verification, recipient contact allowlisting, FCM token registration, generic notification handling, reconnect sync, and acknowledgement code.
+- [ ] Configure Render secret `FIREBASE_SERVICE_ACCOUNT_JSON`; confirm Firebase Cloud Messaging API is enabled and service-account permission is correct.
+- [ ] Pass the new 0.1.0 TypeScript, unit-test, web-build, and Android debug-build CI checks.
+- [ ] Verify on two physical devices: offline queue, app swiped away, screen locked, notification permission denied, token rotation, reconnect, deduplication, and acknowledgement.
+- [ ] Verify app behavior after Android Settings → Force stop; document that FCM is not delivered until the user launches the app again.
 - [ ] Review `PRIVACY-POLICY-DRAFT.md` against the exact release and all service-provider / SDK behaviour.
 - [ ] Publish the final privacy policy at a public HTTPS URL and link it in Play Console and inside the app.
 - [ ] Complete the Play Console Data safety form accurately.
@@ -35,7 +39,7 @@ Expected Play bundle: `dist/GhostChat-alpha-0.0.8.aab`
 ## Product limitations to disclose
 
 - Both users need to be online and have each other's Ghost ID added for live messaging.
-- No durable offline queue, push delivery, or delivered/read acknowledgements in this alpha.
+- No durable offline queue, push delivery, or delivered/read acknowledgements until implementation and device tests are complete.
 - WebRTC may expose peers' public IP addresses to each other.
 - Cloudflare TURN credential generation is implemented, but real-device TURN connectivity still needs verification.
 - This is not the Signal double ratchet and has not been independently security-audited.
