@@ -95,17 +95,26 @@ function signalingEndpoint(): string {
 }
 
 export function defaultIceServers(): RTCIceServer[] {
-  const urls = (import.meta.env.VITE_STUN_URLS as string | undefined)
-    ?.split(",")
-    .map((u) => u.trim())
-    .filter(Boolean);
-  // Two independent providers: ICE queries all of them in parallel during
-  // gathering, so either one being unreachable costs nothing.
-  return [
-    {
-      urls: urls?.length ? urls : ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"],
-    },
-  ];
+  const env = import.meta.env as Record<string, string | undefined>;
+  const stunUrls = env.VITE_STUN_URLS
+    ?.split(",").map((url) => url.trim()).filter(Boolean);
+  const turnUrls = env.VITE_TURN_URLS
+    ?.split(",").map((url) => url.trim()).filter(Boolean);
+  const servers: RTCIceServer[] = [{
+    urls: stunUrls?.length
+      ? stunUrls
+      : ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"],
+  }];
+  if (turnUrls?.length) {
+    const username = env.VITE_TURN_USERNAME?.trim();
+    const credential = env.VITE_TURN_CREDENTIAL;
+    if (!username || !credential) {
+      console.warn("[p2p] TURN URLs configured without both TURN username and credential; TURN omitted.");
+    } else {
+      servers.push({ urls: turnUrls, username, credential });
+    }
+  }
+  return servers;
 }
 
 export class P2PRoom {
@@ -490,6 +499,7 @@ export class P2PRoom {
           // Delivery gave up; the pair converges on the next offer cycle (or
           // the watchdog rebuilds it). Logged once so failures are visible.
           console.warn(`[p2p] signal ${kind} to ${to} failed after retries`, err);
+          this.opts.onSignalingError?.(err instanceof Error ? err.message : "Signal delivery failed after retries");
           return;
         }
         await new Promise((r) => setTimeout(r, SIGNAL_RETRY_DELAYS_MS[attempt]));
