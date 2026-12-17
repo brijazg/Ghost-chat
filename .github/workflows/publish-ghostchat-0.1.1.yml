@@ -26,7 +26,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
         with:
           ref: ${{ inputs.source_ref }}
 
@@ -43,7 +43,7 @@ jobs:
           printf 'storeFile=ghostchat-upload.jks\nstoreType=PKCS12\nkeyAlias=ghostchat-upload\n' > android/keystore.properties
           chmod 600 android/ghostchat-upload.jks android/keystore.properties
 
-      - uses: actions/setup-node@v5
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
@@ -65,7 +65,7 @@ jobs:
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.13'
 
@@ -76,7 +76,7 @@ jobs:
         run: npm run apk
 
       - name: Publish GitHub prerelease v0.1.1
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v0.1.1
           target_commitish: ${{ inputs.source_ref }}
