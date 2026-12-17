@@ -33,7 +33,10 @@ public class MainActivity extends Activity {
         webView.setBackgroundColor(Color.parseColor("#0C0F0D"));
         webView.addJavascriptInterface(new Bridge(), "GhostAndroid");
 
+        // Serve bundled app assets on the same HTTPS origin as the signaling API.
+        // This avoids cross-origin fetch/CORS failures in Android WebView.
         WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
+                .setDomain(BuildConfig.SIGNALING_HOST)
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
 
@@ -73,7 +76,7 @@ public class MainActivity extends Activity {
             }
         });
 
-        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+        webView.loadUrl("https://" + BuildConfig.SIGNALING_HOST + "/assets/index.html");
         setContentView(webView);
     }
 
