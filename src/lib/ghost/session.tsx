@@ -309,10 +309,14 @@ export function GhostProvider({ children }: { children: ReactNode }) {
           replaceVault(result.vault);
           if (result.capsule && thread.peerFp) {
             if (room && peer) {
+              // A live P2P delivery is sufficient. Do not enqueue a duplicate
+              // offline copy, which can fail when the recipient has not
+              // registered an offline mailbox yet and show a false fallback.
               room.send({ type: "ghost-capsule", capsule: result.capsule, messageId: result.message.id }, peer.id);
-            }
-            try {
-              await fetch(offlineEndpoint(), {
+            } else {
+              // No live peer: store the signed encrypted capsule for later sync.
+              try {
+                await fetch(offlineEndpoint(), {
                 method: "POST",
                 headers: { "content-type": "application/json" },
                 body: JSON.stringify({
@@ -327,9 +331,10 @@ export function GhostProvider({ children }: { children: ReactNode }) {
                 const latest = vaultRef.current;
                 if (latest) replaceVault(markMessageQueued(latest, threadId, result.message.id, data.pushSent === true || data.delivered === true));
                 if (!data.pushSent && !data.delivered) setNotice("Encrypted message queued. Push notification could not be confirmed; delivery will sync when the recipient opens Ghost Chat.");
-              });
-            } catch (queueError) {
-              setError(queueError instanceof Error ? queueError.message : "Message is saved on this device, but offline delivery could not be confirmed.");
+                });
+              } catch (queueError) {
+                setError(queueError instanceof Error ? queueError.message : "Message is saved on this device, but offline delivery could not be confirmed.");
+              }
             }
           }
           return { capsule: result.capsule, messageId: result.message.id, payload: result.payload, cipher: result.message.seal.ct };
