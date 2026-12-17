@@ -387,6 +387,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
     if (status !== "open" || !vault) return;
     let active = true;
     let syncing = false;
+    let retryingOutgoing = false;
 
     const register = async (token: string | null) => {
       const current = vaultRef.current;
@@ -399,33 +400,38 @@ export function GhostProvider({ children }: { children: ReactNode }) {
     };
 
     const retryOutgoing = async () => {
-      if (!navigator.onLine || !active) return;
-      const current = vaultRef.current;
-      if (!current) return;
-      for (const thread of current.threads) {
-        if (!thread.peerFp) continue;
-        for (const message of thread.messages) {
-          if (message.dir !== "out" || !message.capsule || message.remoteQueued !== false) continue;
-          try {
-            const response = await fetch(offlineEndpoint(), {
-              method: "POST",
-              headers: { "content-type": "application/json" },
-              body: JSON.stringify({
-                op: "offline-enqueue",
-                recipientFp: thread.peerFp,
-                messageId: message.id,
-                capsule: message.capsule,
-              }),
-            });
-            if (!response.ok) continue;
-            await runExclusive(async () => {
-              const latest = vaultRef.current;
-              if (latest) replaceVault(markMessageQueued(latest, thread.id, message.id));
-            });
-          } catch {
-            // Keep the locally sealed message pending; retry on the next online/foreground pass.
+      if (retryingOutgoing || !navigator.onLine || !active) return;
+      retryingOutgoing = true;
+      try {
+        const current = vaultRef.current;
+        if (!current) return;
+        for (const thread of current.threads) {
+          if (!thread.peerFp) continue;
+          for (const message of thread.messages) {
+            if (message.dir !== "out" || !message.capsule || message.remoteQueued !== false) continue;
+            try {
+              const response = await fetch(offlineEndpoint(), {
+                method: "POST",
+                headers: { "content-type": "application/json" },
+                body: JSON.stringify({
+                  op: "offline-enqueue",
+                  recipientFp: thread.peerFp,
+                  messageId: message.id,
+                  capsule: message.capsule,
+                }),
+              });
+              if (!response.ok) continue;
+              await runExclusive(async () => {
+                const latest = vaultRef.current;
+                if (latest) replaceVault(markMessageQueued(latest, thread.id, message.id));
+              });
+            } catch {
+              // Keep the locally sealed message pending; retry on the next online/foreground pass.
+            }
           }
         }
+      } finally {
+        retryingOutgoing = false;
       }
     };
 
