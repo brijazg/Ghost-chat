@@ -79,8 +79,9 @@ This source package is configured for Render's Node web service (Nitro `node-ser
 2. In Render, provision the shared PostgreSQL database and connect it to the Ohio web service.
 3. Set build command `npm ci && npm run build`; start command `npm start`.
 4. Add `DATABASE_URL` using the database's internal connection string and set `NODE_VERSION=22`.
-5. Deploy and wait for the service to become live. The signaling endpoint is `/api/rtc`.
-6. Use the deployed HTTPS origin as `VITE_GHOSTCHAT_SIGNALING_URL` when building the Android APK/AAB.
+5. Add Render environment variables `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` using the Cloudflare TURN key ID and its one-time secret. Keep the secret server-side; never add it to the Android build.
+6. Deploy and wait for the service to become live. The signaling and temporary TURN credential endpoint is `/api/rtc` (`?op=ice-servers` for ICE server configuration).
+7. Use the deployed HTTPS origin as `VITE_GHOSTCHAT_SIGNALING_URL` when building the Android APK/AAB.
 
 Real-time messaging is not proven until two physical devices are online, have each other's Ghost IDs added, and successfully exchange messages over the deployed service. A TURN server is not configured, so some networks may still prevent direct WebRTC connectivity.
 
