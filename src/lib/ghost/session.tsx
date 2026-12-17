@@ -17,6 +17,7 @@ import {
   createThread,
   createVault,
   loadPersisted,
+  markMessageQueued,
   removeMessage,
   removeThread,
   savePersisted,
@@ -321,6 +322,8 @@ export function GhostProvider({ children }: { children: ReactNode }) {
               }).then(async (response) => {
                 const data = await response.json() as { error?: string; pushSent?: boolean };
                 if (!response.ok) throw new Error(data.error || "Offline delivery was not accepted.");
+                const latest = vaultRef.current;
+                if (latest) replaceVault(markMessageQueued(latest, threadId, result.message.id));
                 if (!data.pushSent) setNotice("Encrypted message queued. Push notification could not be confirmed; delivery will sync when the recipient opens Ghost Chat.");
               });
             } catch (queueError) {
@@ -395,6 +398,37 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       }
     };
 
+    const retryOutgoing = async () => {
+      if (!navigator.onLine || !active) return;
+      const current = vaultRef.current;
+      if (!current) return;
+      for (const thread of current.threads) {
+        if (!thread.peerFp) continue;
+        for (const message of thread.messages) {
+          if (message.dir !== "out" || !message.capsule || message.remoteQueued !== false) continue;
+          try {
+            const response = await fetch(offlineEndpoint(), {
+              method: "POST",
+              headers: { "content-type": "application/json" },
+              body: JSON.stringify({
+                op: "offline-enqueue",
+                recipientFp: thread.peerFp,
+                messageId: message.id,
+                capsule: message.capsule,
+              }),
+            });
+            if (!response.ok) continue;
+            await runExclusive(async () => {
+              const latest = vaultRef.current;
+              if (latest) replaceVault(markMessageQueued(latest, thread.id, message.id));
+            });
+          } catch {
+            // Keep the locally sealed message pending; retry on the next online/foreground pass.
+          }
+        }
+      }
+    };
+
     const sync = async () => {
       if (syncing || !navigator.onLine) return;
       const current = vaultRef.current;
@@ -431,6 +465,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
         }
       } finally {
         syncing = false;
+        void retryOutgoing();
       }
     };
 
@@ -447,9 +482,11 @@ export function GhostProvider({ children }: { children: ReactNode }) {
     window.addEventListener("online", onOnline);
     document.addEventListener("visibilitychange", onVisible);
     const timer = window.setInterval(() => void sync(), 20_000);
+    const retryTimer = window.setInterval(() => void retryOutgoing(), 60_000);
     return () => {
       active = false;
       window.clearInterval(timer);
+      window.clearInterval(retryTimer);
       window.removeEventListener("ghostchat:fcm-token", onToken);
       window.removeEventListener("online", onOnline);
       document.removeEventListener("visibilitychange", onVisible);
