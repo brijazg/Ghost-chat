@@ -170,7 +170,7 @@ export function ThreadView({ threadId, onBack }: { threadId: string; onBack: () 
         />
         <Button
           type="submit"
-          disabled={busy || body.trim().length === 0 || (!!thread.peerCard && !peerConnected)}
+          disabled={busy || body.trim().length === 0}
           className="h-12 shrink-0 px-4"
         >
           {thread.peerCard ? "Send" : "Seal"}
