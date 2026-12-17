@@ -75,7 +75,7 @@ async function handleTurnCredentials(request: Request): Promise<Response> {
     "https://127.0.0.1",
     "http://127.0.0.1",
   ]);
-  if (!origin || !allowedOrigins.has(origin)) {
+  if (origin && !allowedOrigins.has(origin)) {
     return json({ error: "origin not allowed" }, 403);
   }
 
