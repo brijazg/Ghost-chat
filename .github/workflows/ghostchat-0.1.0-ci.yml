@@ -70,7 +70,7 @@ jobs:
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.13'
+          gradle-version: '8.14.9'
       - name: Install dependencies and reconcile lockfile
         run: npm install --no-audit --no-fund
       - name: Build Android 0.1.1 debug APK
