@@ -9,9 +9,8 @@ function PrivacyPolicy() {
         <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">Ghost Chat</p>
         <h1 className="text-3xl font-semibold">Privacy Policy</h1>
         <p className="rounded-xl border border-amber-500/40 bg-surface p-4 text-sm leading-6">
-          Publication draft. The publisher must add a monitored support email and verify this policy
-          against the final release, Play Console declarations, and all service-provider settings
-          before submitting the app to Google Play.
+          Pre-publication review. The publisher must verify this policy against the final release,
+          Play Console declarations, and all service-provider settings before submitting the app to Google Play.
         </p>
         <p className="text-sm text-muted">Last updated: 17 December 2026</p>
 
@@ -115,9 +114,7 @@ function PrivacyPolicy() {
         <section className="space-y-2">
           <h2 className="text-xl font-semibold">Contact</h2>
           <p className="leading-7">
-            Publisher support email: <strong>brijalec@gmail.com</strong>.
-            This placeholder must be replaced before this page is submitted as the app's official
-            privacy policy.
+            For privacy questions or support, contact the publisher at <strong>brijalec@gmail.com</strong>.
           </p>
         </section>
       </article>
