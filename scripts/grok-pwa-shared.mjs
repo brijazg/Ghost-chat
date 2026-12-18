@@ -386,10 +386,16 @@ export function grokOgHeadTags({
 }
 
 function stripGrokExtensionsScript(html) {
-  return String(html).replace(
-    /<script\b[^>]*\bsrc\s*=\s*["'][^"']*\/grok-app-builder\/extensions\.js[^"']*["'][^>]*>\s*<\/script>/gi,
-    "",
-  );
+  let input = String(html);
+  let next = input;
+  do {
+    input = next;
+    next = input.replace(
+      /<script\b[^>]*\bsrc\s*=\s*["'][^"']*\/grok-app-builder\/extensions\.js[^"']*["'][^>]*>\s*<\/script>/gi,
+      "",
+    );
+  } while (next !== input);
+  return next;
 }
 
 export function stripShareMetaTags(html) {
