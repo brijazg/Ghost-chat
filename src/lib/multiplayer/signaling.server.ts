@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { getSql, type Sql } from "@/lib/db";
 import type { PeerRow, RtcPollResponse, SignalRow } from "./p2p";
+import { handleOfflinePost } from "./offline.server";
 
 const ID = z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/);
 const signalSchema = z.object({
@@ -19,7 +20,15 @@ const postSchema = z.discriminatedUnion("op", [signalSchema, leaveSchema]);
 
 const PEER_TTL_SECONDS = 30;
 const SIGNAL_TTL_SECONDS = 60;
-const globalRef = globalThis as typeof globalThis & { __rtcSchemaPromise__?: Promise<void> };
+const TURN_TTL_SECONDS = 86_400;
+const TURN_CACHE_MS = 12 * 60 * 60 * 1000;
+const TURN_RETRY_MS = 60_000;
+type TurnCacheEntry = { expiresAt: number; iceServers: unknown[] };
+const globalRef = globalThis as typeof globalThis & {
+  __rtcSchemaPromise__?: Promise<void>;
+  __turnCredentialsCache__?: Map<string, TurnCacheEntry>;
+  __turnCredentialsLastIssued__?: Map<string, number>;
+};
 
 function ensureSchema(sql: Sql): Promise<void> {
   globalRef.__rtcSchemaPromise__ ??= (async () => {
@@ -45,6 +54,86 @@ function json(body: unknown, status = 200): Response {
     status,
     headers: { "content-type": "application/json", "cache-control": "no-store" },
   });
+}
+
+/**
+ * Return short-lived Cloudflare TURN credentials to the app. The long-lived
+ * TURN key never leaves this server. Because Ghost Chat alpha has no user
+ * accounts, credentials are cached per client IP and issuance is throttled.
+ */
+async function handleTurnCredentials(request: Request): Promise<Response> {
+  const keyId = process.env.TURN_KEY_ID?.trim();
+  const keySecret = process.env.TURN_KEY_API_TOKEN?.trim();
+  if (!keyId || !keySecret) return json({ error: "TURN is not configured" }, 503);
+
+  const origin = request.headers.get("origin");
+  const requestOrigin = new URL(request.url).origin;
+  const allowedOrigins = new Set([
+    requestOrigin,
+    "https://appassets.androidplatform.net",
+    "https://localhost",
+    "http://localhost",
+    "https://127.0.0.1",
+    "http://127.0.0.1",
+  ]);
+  if (origin && !allowedOrigins.has(origin)) {
+    return json({ error: "origin not allowed" }, 403);
+  }
+
+  const forwardedFor = request.headers.get("x-forwarded-for");
+  const clientIp =
+    request.headers.get("cf-connecting-ip")?.trim() ||
+    forwardedFor?.split(",")[0]?.trim() ||
+    "unknown";
+  const now = Date.now();
+  const cache = (globalRef.__turnCredentialsCache__ ??= new Map());
+  const cached = cache.get(clientIp);
+  if (cached && cached.expiresAt > now) return json({ iceServers: cached.iceServers });
+
+  const lastIssued = (globalRef.__turnCredentialsLastIssued__ ??= new Map());
+  const last = lastIssued.get(clientIp) ?? 0;
+  if (now - last < TURN_RETRY_MS) {
+    return json({ error: "TURN credentials are being refreshed; retry shortly" }, 429);
+  }
+  lastIssued.set(clientIp, now);
+
+  try {
+    const response = await fetch(
+      `https://rtc.live.cloudflare.com/v1/turn/keys/${encodeURIComponent(keyId)}/credentials/generate-ice-servers`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${keySecret}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ ttl: TURN_TTL_SECONDS }),
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+    if (!response.ok) {
+      console.error("[rtc] Cloudflare TURN credential request failed:", response.status);
+      return json({ error: "TURN credential generation failed" }, 502);
+    }
+    const data = (await response.json()) as { iceServers?: unknown };
+    if (!Array.isArray(data.iceServers) || data.iceServers.length === 0) {
+      console.error("[rtc] Cloudflare returned an invalid TURN response");
+      return json({ error: "Invalid TURN response" }, 502);
+    }
+    const iceServers = data.iceServers as unknown[];
+    cache.set(clientIp, { expiresAt: now + TURN_CACHE_MS, iceServers });
+    // Keep the in-memory maps bounded on long-lived instances.
+    if (cache.size > 2_000) {
+      for (const [ip, entry] of cache) if (entry.expiresAt <= now) cache.delete(ip);
+      while (cache.size > 2_000) cache.delete(cache.keys().next().value as string);
+    }
+    if (lastIssued.size > 2_000) {
+      for (const [ip, issuedAt] of lastIssued) if (now - issuedAt > TURN_RETRY_MS) lastIssued.delete(ip);
+    }
+    return json({ iceServers });
+  } catch (error) {
+    console.error("[rtc] TURN credential request error:", error);
+    return json({ error: "TURN credential service unavailable" }, 502);
+  }
 }
 
 async function handleGet(url: URL): Promise<Response> {
@@ -92,6 +181,8 @@ async function handleGet(url: URL): Promise<Response> {
 async function handlePost(request: Request): Promise<Response> {
   let body: unknown;
   try { body = await request.json(); } catch { return json({ error: "invalid JSON" }, 400); }
+  const offlineResponse = await handleOfflinePost(body);
+  if (offlineResponse) return offlineResponse;
   const parsed = postSchema.safeParse(body);
   if (!parsed.success) return json({ error: "invalid request" }, 400);
   const message = parsed.data;
@@ -123,7 +214,16 @@ async function handlePost(request: Request): Promise<Response> {
 
 function addCors(response: Response, request: Request): Response {
   const origin = request.headers.get("origin");
-  if (origin === "https://appassets.androidplatform.net") {
+  // Android WebView origins: the asset-loader origin is preferred; localhost
+  // variants are used by some WebView shells. Never use wildcard CORS.
+  const allowedOrigins = new Set([
+    "https://appassets.androidplatform.net",
+    "https://localhost",
+    "http://localhost",
+    "https://127.0.0.1",
+    "http://127.0.0.1",
+  ]);
+  if (origin && allowedOrigins.has(origin)) {
     response.headers.set("access-control-allow-origin", origin);
     response.headers.set("access-control-allow-methods", "GET, POST, OPTIONS");
     response.headers.set("access-control-allow-headers", "content-type");
@@ -138,7 +238,13 @@ export async function handleSignaling(request: Request): Promise<Response> {
     if (request.method === "OPTIONS") {
       return addCors(new Response(null, { status: 204 }), request);
     }
-    if (request.method === "GET") return addCors(await handleGet(new URL(request.url)), request);
+    if (request.method === "GET") {
+      const url = new URL(request.url);
+      if (url.searchParams.get("op") === "ice-servers") {
+        return addCors(await handleTurnCredentials(request), request);
+      }
+      return addCors(await handleGet(url), request);
+    }
     if (request.method === "POST") return addCors(await handlePost(request), request);
     return addCors(json({ error: "method not allowed" }, 405), request);
   } catch (error) {

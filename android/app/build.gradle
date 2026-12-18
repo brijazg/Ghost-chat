@@ -1,8 +1,9 @@
 plugins {
     id "com.android.application"
+    id "com.google.gms.google-services"
 }
 
-def signalingUrl = System.getenv("VITE_GHOSTCHAT_SIGNALING_URL") ?: project.findProperty("VITE_GHOSTCHAT_SIGNALING_URL") ?: ""
+def signalingUrl = System.getenv("VITE_GHOSTCHAT_SIGNALING_URL") ?: project.findProperty("VITE_GHOSTCHAT_SIGNALING_URL") ?: "https://ghost-chat-1-r8bj.onrender.com"
 def signalingHost = ""
 if (signalingUrl) {
     def signalingUri = java.net.URI.create(signalingUrl)
@@ -23,8 +24,8 @@ android {
         applicationId "chat.ghost.app"
         minSdk 26
         targetSdk 36
-        versionCode 1
-        versionName "alpha 0.0.1"
+        versionCode 11
+        versionName "0.1.1"
         buildConfigField "String", "SIGNALING_HOST", "\"${signalingHost}\""
     }
 
@@ -70,11 +71,11 @@ android {
 
 dependencies {
     implementation "androidx.webkit:webkit:1.12.1"
+    implementation platform("com.google.firebase:firebase-bom:34.7.0")
+    implementation "com.google.firebase:firebase-messaging"
 }
 
-
-// Release artifacts must never be produced unsigned. Debug builds remain available
-// for device testing without asking developers to create or share a private key.
+// Release artifacts must never be produced unsigned.
 tasks.configureEach { task ->
     if (task.name in ["assembleRelease", "bundleRelease"] && !uploadKeyAvailable) {
         task.doFirst {

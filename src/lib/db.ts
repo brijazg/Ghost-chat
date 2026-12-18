@@ -87,13 +87,21 @@ function toSql(run: Run): Sql {
 
 function createNeonSql(): Promise<Sql> {
   globalRef.__pgSqlPromise__ ??= (async () => {
-    // Regular Postgres driver: node-postgres (`pg`) — works directly with Neon's
-    // pooled endpoint. One pool per process; warm serverless instances reuse it.
+    // Render Postgres internal endpoints use self-signed TLS certificates.
+    // Keep TLS enabled for Render-managed Postgres, but allow its self-signed
+    // certificate. Other providers retain strict certificate verification.
     const { Pool, types } = await import("pg");
     types.setTypeParser(OID_INT8, Number);
     types.setTypeParser(OID_DATE, identity);
     types.setTypeParser(OID_INTERVAL, identity);
-    const pool = new Pool({ connectionString: databaseUrl });
+    const databaseHost = new URL(databaseUrl!).hostname;
+    const isRenderPostgres = /^dpg-[a-z0-9-]+(?:\\.|$)/i.test(databaseHost);
+    const pool = new Pool({
+      connectionString: databaseUrl,
+      ssl: isRenderPostgres
+        ? { rejectUnauthorized: false }
+        : { rejectUnauthorized: true },
+    });
     return toSql(async <T>(text: string, params: unknown[]) => {
       const res = await pool.query(text, params);
       return res.rows as T[];

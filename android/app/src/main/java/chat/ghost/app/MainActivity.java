@@ -1,6 +1,9 @@
 package chat.ghost.app;
 
 import android.app.Activity;
+import android.Manifest;
+import android.content.pm.PackageManager;
+import android.os.Build;
 import android.content.ClipData;
 import android.content.ClipboardManager;
 import android.content.Intent;
@@ -14,6 +17,8 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.net.Uri;
 import androidx.webkit.WebViewAssetLoader;
+import com.google.firebase.messaging.FirebaseMessaging;
+import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
 import java.util.HashMap;
 
@@ -33,7 +38,10 @@ public class MainActivity extends Activity {
         webView.setBackgroundColor(Color.parseColor("#0C0F0D"));
         webView.addJavascriptInterface(new Bridge(), "GhostAndroid");
 
+        // Serve bundled app assets on the same HTTPS origin as the signaling API.
+        // This avoids cross-origin fetch/CORS failures in Android WebView.
         WebViewAssetLoader assetLoader = new WebViewAssetLoader.Builder()
+                .setDomain(BuildConfig.SIGNALING_HOST)
                 .addPathHandler("/assets/", new WebViewAssetLoader.AssetsPathHandler(this))
                 .build();
 
@@ -55,13 +63,54 @@ public class MainActivity extends Activity {
 
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                String host = request.getUrl().getHost();
-                return host == null || !"appassets.androidplatform.net".equals(host);
+                Uri uri = request.getUrl();
+                String host = uri.getHost();
+                if ("appassets.androidplatform.net".equals(host)) return false;
+
+                // Only the app's own HTTPS privacy page may be opened externally.
+                if ("https".equalsIgnoreCase(uri.getScheme())
+                        && BuildConfig.SIGNALING_HOST.equalsIgnoreCase(host)
+                        && "/privacy".equals(uri.getPath())) {
+                    try {
+                        startActivity(new Intent(Intent.ACTION_VIEW, uri));
+                    } catch (Exception ignored) {
+                        // Keep the WebView locked down if no browser can handle the link.
+                    }
+                }
+                return true;
             }
         });
 
-        webView.loadUrl("https://appassets.androidplatform.net/assets/index.html");
+        webView.loadUrl("https://" + BuildConfig.SIGNALING_HOST + "/assets/index.html");
         setContentView(webView);
+        requestNotificationPermission();
+        refreshFcmToken();
+    }
+
+    private void requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 4101);
+        }
+    }
+
+    private void refreshFcmToken() {
+        FirebaseMessaging.getInstance().getToken()
+                .addOnSuccessListener(token -> {
+                    getSharedPreferences("ghostchat-fcm", MODE_PRIVATE).edit().putString("token", token).apply();
+                    if (webView != null) {
+                        String detail = JSONObject.quote(token);
+                        webView.post(() -> webView.evaluateJavascript(
+                                "window.dispatchEvent(new CustomEvent(\"ghostchat:fcm-token\",{detail:" + detail + "}))",
+                                null));
+                    }
+                })
+                .addOnFailureListener(error -> android.util.Log.w("GhostChat", "FCM token unavailable", error));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        refreshFcmToken();
     }
 
     private boolean isAllowedSignalingRequest(Uri uri) {
@@ -93,6 +142,11 @@ public class MainActivity extends Activity {
                 send.putExtra(Intent.EXTRA_TEXT, text);
                 startActivity(Intent.createChooser(send, title));
             });
+        }
+
+        @JavascriptInterface
+        public String getFcmToken() {
+            return getSharedPreferences("ghostchat-fcm", MODE_PRIVATE).getString("token", "");
         }
 
         @JavascriptInterface

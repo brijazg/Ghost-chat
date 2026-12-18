@@ -33,6 +33,11 @@ export type StoredMessage = {
   dir: "in" | "out";
   seal: Seal;
   capsule: string | null;
+  /** Stable server mailbox id used to deduplicate retries after reconnect. */
+  remoteId?: string;
+  /** False means the sender must retry server mailbox upload after reconnect. */
+  remoteQueued?: boolean;
+  remotePushSent?: boolean;
 };
 
 export type PersistedThread = {
@@ -88,6 +93,48 @@ export function loadPersisted(): Persisted | null {
 
 export function savePersisted(record: Persisted): void {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+}
+
+const BACKUP_FORMAT = "ghostchat-vault-backup";
+
+export function exportVaultBackup(vault: Unlocked): string {
+  return JSON.stringify({
+    format: BACKUP_FORMAT,
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    record: vault.record,
+  });
+}
+
+/** Import an encrypted-at-rest vault backup only into an empty app profile. */
+export function importVaultBackup(raw: string): Persisted {
+  if (loadPersisted()) throw new SealError("A vault already exists on this device. Lock and export it before replacing anything.");
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
+    throw new SealError("This backup is not valid JSON.");
+  }
+  if (!parsed || typeof parsed !== "object") throw new SealError("This is not a Ghost Chat backup.");
+  const backup = parsed as { format?: unknown; version?: unknown; record?: unknown };
+  if (backup.format !== BACKUP_FORMAT || backup.version !== 1 || !backup.record || typeof backup.record !== "object") {
+    throw new SealError("Unsupported or invalid Ghost Chat backup.");
+  }
+  const record = backup.record as Persisted;
+  if (
+    record.v !== 1 ||
+    !Number.isInteger(record.iters) ||
+    typeof record.salt !== "string" ||
+    typeof record.card !== "string" ||
+    !record.wrap?.ct ||
+    !record.codename?.ct ||
+    !Array.isArray(record.threads) ||
+    record.threads.some((thread) => !thread || typeof thread.id !== "string" || !thread.meta?.ct || !Array.isArray(thread.messages))
+  ) {
+    throw new SealError("The backup structure is incomplete or damaged.");
+  }
+  savePersisted(record);
+  return record;
 }
 
 export function clearPersisted(): void {
@@ -244,7 +291,13 @@ export async function sendMessage(
   };
   const peer = thread.peerCard ? parseCard(thread.peerCard) : null;
   const { selfSeal, capsule } = await sealPayload(vault, peer, payload);
-  const message: StoredMessage = { id: randomId(), dir: "out", seal: selfSeal, capsule };
+  const message: StoredMessage = {
+    id: randomId(),
+    dir: "out",
+    seal: selfSeal,
+    capsule,
+    ...(capsule ? { remoteQueued: false } : {}),
+  };
   const threads = vault.threads.map((item) =>
     item.id === threadId ? { ...item, messages: [...item.messages, message] } : item,
   );
@@ -257,12 +310,49 @@ export async function sendMessage(
   return { vault: commit(vault, record, threads), capsule, message, payload };
 }
 
+export function markMessageQueued(
+  vault: Unlocked,
+  threadId: string,
+  messageId: string,
+  pushSent: boolean,
+): Unlocked {
+  const record: Persisted = {
+    ...vault.record,
+    threads: vault.record.threads.map((thread) =>
+      thread.id === threadId
+        ? {
+            ...thread,
+            messages: thread.messages.map((message) =>
+              message.id === messageId ? { ...message, remoteQueued: true, remotePushSent: pushSent } : message,
+            ),
+          }
+        : thread,
+    ),
+  };
+  const threads = vault.threads.map((thread) =>
+    thread.id === threadId
+      ? {
+          ...thread,
+          messages: thread.messages.map((message) =>
+            message.id === messageId ? { ...message, remoteQueued: true, remotePushSent: pushSent } : message,
+          ),
+        }
+      : thread,
+  );
+  return commit(vault, record, threads);
+}
+
 export async function acceptDrop(
   vault: Unlocked,
   capsuleText: string,
   persistBurn = false,
+  remoteId?: string,
 ): Promise<{ vault: Unlocked; payload: Payload; threadId: string; kept: boolean }> {
   const opened = await openCapsule(capsuleText, vault.ecdhPrivate);
+  if (remoteId) {
+    const duplicate = vault.threads.find((item) => item.messages.some((message) => message.remoteId === remoteId));
+    if (duplicate) return { vault, payload: opened.payload, threadId: duplicate.id, kept: false };
+  }
   const burn = opened.payload.burnSec;
   if (typeof burn === "number" && !persistBurn) {
     const existing = vault.threads.find((item) => item.peerFp === opened.senderFp);
@@ -288,6 +378,7 @@ export async function acceptDrop(
     dir: "in",
     seal: selfSeal,
     capsule: null,
+    ...(remoteId ? { remoteId } : {}),
   };
   const threads = next.threads.map((item) =>
     item.id === thread.id ? { ...item, messages: [...item.messages, message] } : item,

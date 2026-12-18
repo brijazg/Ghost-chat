@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useGhost } from "@/lib/ghost/session";
-import { proveSeal } from "@/lib/ghost/vault";
+import { exportVaultBackup, proveSeal } from "@/lib/ghost/vault";
+import { copyText, shareText } from "@/lib/ghost/share";
 import { Button, ErrorNote, Field, FingerprintText } from "./ui";
 
 export function Me() {
@@ -13,6 +14,37 @@ export function Me() {
   const [armed, setArmed] = useState(false);
   const [phrase, setPhrase] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
+  const [idNotice, setIdNotice] = useState<string | null>(null);
+
+  async function copyGhostId() {
+    if (!ghost.vault?.card) return;
+    const copied = await copyText(ghost.vault.card);
+    setIdNotice(copied ? "Ghost ID copied." : "Could not copy the Ghost ID.");
+  }
+
+  async function shareGhostId() {
+    if (!ghost.vault?.card) return;
+    const result = await shareText("My Ghost Chat ID", ghost.vault.card);
+    setIdNotice(
+      result === "shared"
+        ? "Share sheet opened."
+        : result === "copied"
+          ? "Sharing is unavailable. Ghost ID copied instead."
+          : "Sharing was cancelled or unavailable.",
+    );
+  }
+
+  async function exportBackup() {
+    if (!ghost.vault) return;
+    const result = await shareText("Ghost Chat encrypted vault backup", exportVaultBackup(ghost.vault));
+    setIdNotice(
+      result === "shared"
+        ? "Backup share sheet opened. Save the full text in a secure place."
+        : result === "copied"
+          ? "Backup copied. Save it in a secure place."
+          : "Backup export was cancelled or unavailable.",
+    );
+  }
 
   async function runProof() {
     if (!ghost.vault || !sample.trim()) return;
@@ -32,6 +64,28 @@ export function Me() {
       <p className="text-xs tracking-widest text-accent uppercase">This device</p>
       <h1 className="text-2xl font-semibold">{ghost.vault?.codename}</h1>
       <div className="mt-4 rounded-2xl border border-border bg-surface p-3">
+        <div className="flex items-center justify-between gap-3">
+          <p className="text-xs text-muted">My Ghost ID</p>
+          <span className="text-[10px] tracking-wider text-accent">PUBLIC KEY</span>
+        </div>
+        <p className="mt-2 break-all font-mono text-xs leading-5 text-fg">{ghost.vault?.card}</p>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <Button variant="quiet" onClick={() => void copyGhostId()}>
+            Copy ID
+          </Button>
+          <Button onClick={() => void shareGhostId()}>Share ID</Button>
+        </div>
+        {idNotice ? (
+          <p role="status" aria-live="polite" className="mt-2 text-xs text-accent">
+            {idNotice}
+          </p>
+        ) : null}
+        <p className="mt-2 text-xs leading-5 text-muted">
+          Share this ID so another person can add you. It contains your public encryption keys,
+          never your private keys or passphrase. It stays the same for this vault.
+        </p>
+      </div>
+      <div className="mt-3 rounded-2xl border border-border bg-surface p-3">
         <p className="text-xs text-muted">Safety code</p>
         {ghost.fingerprint ? <FingerprintText hex={ghost.fingerprint} /> : null}
         <p className="mt-2 text-xs leading-5 text-muted">
@@ -39,6 +93,17 @@ export function Me() {
           not looking at the same ghost.
         </p>
       </div>
+
+      <section className="mt-6 rounded-2xl border border-border bg-surface p-3">
+        <h2 className="text-lg font-semibold">Move to a new installation</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">
+          Export an encrypted copy of this vault before changing or reinstalling the app. The backup
+          still requires your original passphrase. Keep it private and do not send it to anyone.
+        </p>
+        <Button className="mt-3 w-full" variant="quiet" onClick={() => void exportBackup()}>
+          Export encrypted vault backup
+        </Button>
+      </section>
 
       <section className="mt-6 flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Prove the seal</h2>
@@ -59,7 +124,9 @@ export function Me() {
             <p className="mt-3 text-xs text-muted">Opened</p>
             <p className="mt-1">{proof.opened}</p>
             <p className="mt-3 text-accent">
-              {proof.tamperRejected ? "Tampered byte rejected." : "Tamper was not rejected. Do not trust this build."}
+              {proof.tamperRejected
+                ? "Tampered byte rejected."
+                : "Tamper was not rejected. Do not trust this build."}
             </p>
           </div>
         ) : null}
@@ -74,6 +141,14 @@ export function Me() {
         <p>Drops are signed with ECDSA P-256. A changed byte fails closed.</p>
       </section>
 
+      <div className="mt-6 border-t border-border pt-4">
+        <a
+          className="text-sm text-accent underline"
+          href="https://ghost-chat-1-r8bj.onrender.com/privacy"
+        >
+          Privacy policy
+        </a>
+      </div>
       <div className="mt-6 flex flex-col gap-2">
         <Button variant="quiet" onClick={ghost.lock}>
           Lock

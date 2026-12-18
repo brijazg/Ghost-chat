@@ -2,6 +2,8 @@ import { useState, type FormEvent } from "react";
 import { useGhost } from "@/lib/ghost/session";
 import { Button, ErrorNote, Field, FingerprintText, Mark, SecretField } from "./ui";
 
+const PRIVACY_URL = "https://ghost-chat-1-r8bj.onrender.com/privacy";
+
 export function Gate() {
   const ghost = useGhost();
   if (ghost.status === "boot") return <Splash label="Sealed messenger" />;
@@ -26,6 +28,7 @@ function Create() {
   const [passphrase, setPassphrase] = useState("");
   const [confirm, setConfirm] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
+  const [backupText, setBackupText] = useState("");
 
   async function onSubmit(event: FormEvent) {
     event.preventDefault();
@@ -85,11 +88,43 @@ function Create() {
         <Button type="submit" disabled={ghost.busy} className="w-full">
           {ghost.busy ? "Stretching passphrase…" : "Seal this device"}
         </Button>
+        <div className="mt-4 rounded-2xl border border-border bg-surface p-3">
+          <h2 className="text-sm font-semibold">Restore an encrypted backup</h2>
+          <p className="mt-1 text-xs leading-5 text-muted">
+            Paste the complete Ghost Chat backup exported from your previous installation.
+            After importing, unlock it with the original passphrase.
+          </p>
+          <textarea
+            aria-label="Encrypted vault backup"
+            value={backupText}
+            onChange={(event) => setBackupText(event.target.value)}
+            placeholder="Paste ghostchat-vault-backup JSON here"
+            className="mt-3 min-h-28 w-full rounded-xl border border-border bg-background p-3 font-mono text-xs text-fg"
+            autoCapitalize="off"
+            autoCorrect="off"
+            spellCheck={false}
+          />
+          <Button
+            type="button"
+            variant="quiet"
+            className="mt-2 w-full"
+            disabled={ghost.busy || backupText.trim().length === 0}
+            onClick={() => void ghost.importBackup(backupText)}
+          >
+            {ghost.busy ? "Restoring…" : "Import encrypted backup"}
+          </Button>
+        </div>
       </div>
-      <p className="mt-auto pt-8 text-xs leading-5 text-muted">
-        Forgotten passphrases cannot be reset. Messages are sealed with AES-256-GCM before they
-        touch storage. Nothing is uploaded.
-      </p>
+      <div className="mt-auto pt-8 text-xs leading-5 text-muted">
+        <p>
+          Your passphrase and private keys stay on this device. Temporary connection details are sent
+          to the signaling server to find another online device. Message content is encrypted before
+          it is sent.
+        </p>
+        <a className="mt-3 inline-block text-accent underline" href={PRIVACY_URL}>
+          Privacy policy
+        </a>
+      </div>
     </form>
   );
 }
@@ -125,6 +160,9 @@ function Unlock() {
         <Button type="submit" disabled={ghost.busy || passphrase.length === 0} className="w-full">
           {ghost.busy ? "Stretching passphrase…" : "Unseal"}
         </Button>
+        <a className="text-center text-xs text-accent underline" href={PRIVACY_URL}>
+          Privacy policy
+        </a>
       </div>
     </form>
   );
@@ -143,6 +181,9 @@ function Broken() {
       <Button variant="danger" onClick={ghost.shred}>
         Erase damaged vault
       </Button>
+      <a className="text-center text-xs text-accent underline" href={PRIVACY_URL}>
+        Privacy policy
+      </a>
     </div>
   );
 }

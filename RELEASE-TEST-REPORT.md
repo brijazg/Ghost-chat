@@ -1,52 +1,58 @@
-# Ghost Chat alpha 0.0.1 — release preparation test report
+# GhostChat 0.1.1 — automated build and release verification report
 
-Date: 2026-12-15
+Date: 2026-12-17  
+Repository: `brijazg/Ghost-chat`  
+Candidate branch: `release/0.1.1-stable`  
+Verified source commit: `9f36ff5e6e3d796b74f1ceda6abee0b2dd884a6af170d0a54953c2e1ee6be48d`
 
-## Changes made
-- Updated Android Gradle Plugin to 8.13.2.
-- Updated Android compileSdk and targetSdk to 36.
-- Pinned Gradle distribution to 8.13.
-- Reworked release build script to create both `GhostChat.aab` and `GhostChat.apk`.
-- Removed the sample release keystore and its published password from the project package.
-- Added a local upload-key generator and secure build wrapper. The password is prompted without echo and is not written to `keystore.properties`.
-- Added a privacy policy draft and a Google Play listing draft.
-- Corrected Open Graph/PWA title resolution and isolated tests from the workspace's actual `site.json`/custom card.
-- Added a database-backed `/api/rtc` WebRTC signaling endpoint and temporary peer/signal cleanup.
-- Connected chat threads to private WebRTC rooms derived from the peers' ECDH shared secret; message capsules travel over the reliable data channel.
-- Added visible signaling-server errors so a backend failure is not shown only as an offline contact.
-- Clarified that both people must add each other and keep the app open simultaneously.
-- Set Android versionName and app branding to alpha 0.0.1; added a debug APK build path that does not require the private Play upload key.
-- Incoming messages are verified/decrypted by the recipient and stored locally as ciphertext; burn timers start when a message is opened.
-- Added an HTTPS signaling-origin setting for Android, an exact host/path allowlist in WebView, and CORS support for the packaged app origin.
-- Enabled database provisioning for deployment and updated privacy/security/store-listing drafts to describe signaling metadata and peer-to-peer IP exposure.
+## Automated CI results
 
-## Tests completed
-- JavaScript syntax checks: passed.
-- Shell syntax checks: passed.
-- `node --test scripts/**/*.test.mjs`: 197 passed, 0 failed.
-- TypeScript/TSX syntax transpilation for all changed source files: passed.
-- ECDH shared-room derivation agreement between two independently generated peer keys: passed.
-- Upload-key generation tested in a disposable temporary project: passed.
-- Generated test keystore verified with `keytool`: passed.
-- Confirmed the test password is not stored in `keystore.properties`: passed.
-- Confirmed no demo signing password remains in the release build configuration: passed.
+### Web and server workflow
 
-## Tests blocked by this environment
-- Full `npm test` could not complete its TypeScript test phase because npm dependencies could not be fully installed; `@tanstack/react-start` and `jose` are missing.
-- `tsc --noEmit` is blocked because `@types/node` and `vite/client` type definitions are missing.
-- Real-time message exchange has not yet been verified between two physical devices; it requires deployment to a public HTTPS origin with the shared PostgreSQL database provisioned, plus `VITE_GHOSTCHAT_SIGNALING_URL` for the APK.
-- TypeScript typecheck and ESLint could not run because their dependencies are missing.
-- Android APK/AAB compilation and emulator/device testing could not run because Android SDK 36 and Gradle are not installed in this environment. A debug APK can be built by GitHub Actions on a configured runner; no APK is claimed as built here.
+- Run: [50165362872](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872).
+- Job: `web-and-server` — **success**.
+- Dependency installation and lockfile reconciliation — passed.
+- TanStack route-tree generation — passed.
+- TypeScript (`npm run typecheck`) — passed.
+- Unit tests (`npm test`) — passed.
+- Production web build and database-migration check (`npm run build`) — passed.
 
-## Not ready for Play submission until
-1. Deploy the app with its shared PostgreSQL database enabled; confirm the public HTTPS `/api/rtc` endpoint works.
-2. Set `VITE_GHOSTCHAT_SIGNALING_URL` to that exact deployed HTTPS origin for Android builds.
-3. Install dependencies successfully with `npm install`.
-4. Build on a machine with JDK 17+, Android SDK 36/build-tools 36.0.0, and Gradle 8.13.
-5. Generate the publisher's real upload key on their trusted computer and back it up.
-6. Review the privacy policy against the final app, replace the support-email placeholder, and publish it at a public HTTPS URL.
-7. Capture real screenshots and prepare the 512 × 512 icon and 1024 × 500 feature graphic.
-8. Complete Play Console Data safety, content rating, paid-app, payments, tax, and testing requirements.
-9. Test the final signed AAB on real Android devices before production rollout.
+### Android workflow
 
-This report does not claim that a Play-ready AAB has been built or that Google Play has approved the app.
+- Run: [50165362872](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872).
+- Job: `android-debug` — **success**.
+- Node.js 22, Java 21, Android SDK 36 and Gradle 8.14.9 setup — passed.
+- Android debug APK build — passed.
+- Artifact upload — passed.
+
+A second Android artifact workflow also passed:
+- Run: [50165362665](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665).
+- Debug APK build and artifact upload — **success**.
+
+## Configuration reviewed
+
+- Android application ID: `chat.ghost.app`.
+- Android version: `0.1.1`, versionCode `11`.
+- compileSdk / targetSdk: `36`; minSdk: `26`.
+- Gradle wrapper: `8.14.9`; Android Gradle Plugin: `8.13.2`.
+- Android build validates the signaling URL as an HTTPS origin.
+- Release tasks fail when the permanent upload key or signing password is missing.
+- Vercel uses the TanStack Start framework; Nitro selects its Vercel preset when the Vercel environment is detected and uses node-server elsewhere.
+- Render production configuration and live service behavior were not independently inspected in these CI runs.
+
+## Not verified by these CI runs
+
+- Signed AAB generation and signature inspection. The manual release workflow requires `GHOSTCHAT_UPLOAD_KEY_BASE64` and `GHOSTCHAT_KEY_PASS`.
+- Current Render environment secrets, database migration state in production, TURN endpoint response, and live deployment health.
+- Firebase service-account configuration and actual FCM delivery.
+- Installation, upgrade, vault migration, WebRTC, TURN, offline delivery, notifications, and reconnect behavior on two physical Android devices.
+- Final privacy-policy publication, Play Console declarations, store assets, and Google Play review.
+- Independent security audit.
+
+## Release decision
+
+**Automated web/server tests and Android debug builds pass. The 0.1.1 candidate is not yet verified for Google Play submission.**
+
+Do not uninstall the existing 0.1.0 CI-debug installation until its local vault recovery/migration path is resolved. Its original ephemeral signing key was not retained, and the old app did not include the new export control.
+
+The remaining release gates are listed in [PLAY-STORE-RELEASE-CHECKLIST.md](PLAY-STORE-RELEASE-CHECKLIST.md). A successful debug build is not evidence of a signed AAB, successful production deployment, reliable push delivery, or Play approval.

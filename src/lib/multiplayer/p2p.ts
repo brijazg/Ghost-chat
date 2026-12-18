@@ -99,8 +99,8 @@ export function defaultIceServers(): RTCIceServer[] {
     ?.split(",")
     .map((u) => u.trim())
     .filter(Boolean);
-  // Two independent providers: ICE queries all of them in parallel during
-  // gathering, so either one being unreachable costs nothing.
+  // TURN servers with short-lived credentials can be supplied through
+  // P2PRoomOptions. Do not bundle long-lived TURN credentials into the APK.
   return [
     {
       urls: urls?.length ? urls : ["stun:stun.l.google.com:19302", "stun:stun.cloudflare.com:3478"],
@@ -110,6 +110,7 @@ export function defaultIceServers(): RTCIceServer[] {
 
 export class P2PRoom {
   private readonly opts: P2PRoomOptions;
+  private iceServers: RTCIceServer[];
   private readonly peers = new Map<string, PeerSlot>();
   /** Per-remote-peer signal delivery chains (order-preserving). */
   private readonly signalQueues = new Map<string, Promise<void>>();
@@ -122,6 +123,7 @@ export class P2PRoom {
 
   constructor(opts: P2PRoomOptions) {
     this.opts = opts;
+    this.iceServers = opts.iceServers ?? defaultIceServers();
   }
 
   /**
@@ -130,6 +132,24 @@ export class P2PRoom {
    * room: the loop and timers start regardless and the next poll retries.
    */
   async join(): Promise<void> {
+    if (!this.opts.iceServers) {
+      try {
+        const response = await fetch(`${signalingEndpoint()}?op=ice-servers`, {
+          headers: { accept: "application/json" },
+        });
+        if (!response.ok) throw new Error(`TURN credentials unavailable: ${response.status}`);
+        const body = (await response.json()) as { iceServers?: RTCIceServer[] };
+        if (!Array.isArray(body.iceServers) || body.iceServers.length === 0) {
+          throw new Error("TURN credential response was empty");
+        }
+        this.iceServers = body.iceServers;
+      } catch (error) {
+        this.opts.onSignalingError?.(
+          `Live connection server: ${error instanceof Error ? error.message : "TURN credentials unavailable; trying direct connection."}`,
+        );
+        // Preserve direct STUN connectivity if TURN is temporarily unavailable.
+      }
+    }
     try {
       await this.pollOnce();
     } catch {
@@ -268,7 +288,7 @@ export class P2PRoom {
   private connectTo(peerId: string, name: string, initiator: boolean): PeerSlot | null {
     if (this.closed) return null;
     const pc = new RTCPeerConnection({
-      iceServers: this.opts.iceServers ?? defaultIceServers(),
+      iceServers: this.iceServers,
     });
     const slot: PeerSlot = {
       pc,
@@ -315,8 +335,8 @@ export class P2PRoom {
         slot.makingOffer = true;
         await pc.setLocalDescription();
         await this.sendSignal(peerId, "offer", pc.localDescription!.toJSON());
-      } catch {
-        // A failed offer is retried on the next negotiationneeded.
+      } catch (error) {
+        console.warn("[p2p] offer negotiation failed:", error);
       } finally {
         slot.makingOffer = false;
       }
@@ -402,17 +422,41 @@ export class P2PRoom {
     try {
       if (kind === "offer" || kind === "answer") {
         const description = payload as RTCSessionDescriptionInit;
+        if (!description || (description.type !== "offer" && description.type !== "answer") || typeof description.sdp !== "string") {
+          throw new Error(`Invalid remote ${kind} description.`);
+        }
+
+        // Poll retries and delayed relay rows can deliver the same SDP more
+        // than once. An answer is valid only while we have a local offer;
+        // applying a duplicate answer in "stable" makes WebView throw.
+        if (kind === "answer" && slot.pc.signalingState !== "have-local-offer") {
+          return;
+        }
+        // A duplicate offer can arrive while the previous offer is already
+        // being answered. Do not feed it into a state that cannot accept it.
+        if (kind === "offer" && slot.pc.signalingState === "have-remote-offer") {
+          return;
+        }
+
         const collision =
           kind === "offer" && (slot.makingOffer || slot.pc.signalingState !== "stable");
         slot.ignoreOffer = !polite && collision;
         if (slot.ignoreOffer) return;
         try {
-          await slot.pc.setRemoteDescription(description); // implicit rollback when polite
+          // Explicit rollback is more compatible with Android WebView builds
+          // than relying on implicit rollback inside setRemoteDescription.
+          if (kind === "offer" && collision && polite && slot.pc.signalingState === "have-local-offer") {
+            await slot.pc.setLocalDescription({ type: "rollback" });
+          }
+          await slot.pc.setRemoteDescription(description);
         } catch (err) {
           // A pc resumed from suspend can be unable to take any new remote
           // offer (stale DTLS fingerprint). Rebuild the pair once and apply
           // the same offer to the fresh pc before giving up.
-          if (kind !== "offer" || slot.recreatedForOffer) throw err;
+          if (kind !== "offer" || slot.recreatedForOffer) {
+            const detail = err instanceof Error ? err.message : String(err);
+            throw new Error(`setRemoteDescription(${kind}) in ${slot.pc.signalingState}: ${detail}`);
+          }
           const attempts = slot.recoveryAttempts;
           const name = slot.info.name;
           slot.pc.close();
@@ -447,9 +491,9 @@ export class P2PRoom {
           if (!slot.ignoreOffer) console.warn("[p2p] addIceCandidate failed:", err);
         }
       }
-    } catch {
-      // Negotiation errors resolve on the next offer cycle; state is visible
-      // to the app via connectionState.
+    } catch (error) {
+      console.warn("[p2p] incoming signal handling failed:", error);
+      this.opts.onSignalingError?.(error instanceof Error ? error.message : "Incoming signal handling failed");
     }
   }
 
@@ -490,6 +534,7 @@ export class P2PRoom {
           // Delivery gave up; the pair converges on the next offer cycle (or
           // the watchdog rebuilds it). Logged once so failures are visible.
           console.warn(`[p2p] signal ${kind} to ${to} failed after retries`, err);
+          this.opts.onSignalingError?.(err instanceof Error ? err.message : "Signal delivery failed after retries");
           return;
         }
         await new Promise((r) => setTimeout(r, SIGNAL_RETRY_DELAYS_MS[attempt]));

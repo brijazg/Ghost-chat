@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Copy, Share2 } from "lucide-react";
 import { useGhost } from "@/lib/ghost/session";
 import { copyText, shareText } from "@/lib/ghost/share";
-import type { Payload } from "@/lib/ghost/crypto";
+import { fingerprintOf, SealError, type Payload } from "@/lib/ghost/crypto";
 import { Area, BurnPicker, Button, ErrorNote, FingerprintText } from "./ui";
 
 export function Drop({ onOpenThread }: { onOpenThread: (id: string) => void }) {
@@ -80,20 +80,39 @@ function SealForm() {
   const [localError, setLocalError] = useState<string | null>(null);
 
   async function seal() {
+    setLocalError(null);
+    if (!peer.trim()) {
+      setLocalError("Enter the other person's Ghost ID first.");
+      return;
+    }
     if (!body.trim()) {
       setLocalError("Write the message first.");
       return;
     }
-    setLocalError(null);
+
+    try {
+      const recipientFingerprint = await fingerprintOf(peer);
+      if (recipientFingerprint === ghost.fingerprint) {
+        setLocalError("That Ghost ID belongs to this device. Use another person's Ghost ID.");
+        return;
+      }
+    } catch (error) {
+      setLocalError(error instanceof SealError ? error.message : "That Ghost ID is invalid.");
+      return;
+    }
+
     const id = await ghost.createThread({
       title: body.trim().slice(0, 32),
       burnSec: burn,
-      peerCard: peer,
+      peerCard: peer.trim(),
     });
-    if (!id) return;
+    if (!id) {
+      setLocalError(ghost.error ?? "Could not create the drop.");
+      return;
+    }
     const result = await ghost.send(id, body.trim(), true);
     if (!result?.capsule) {
-      setLocalError("The drop was sealed to this device only. Check the ghost id.");
+      setLocalError(ghost.error ?? "Could not seal this drop for the recipient.");
       return;
     }
     setCapsule(result.capsule);
@@ -109,7 +128,11 @@ function SealForm() {
         value={peer}
         spellCheck={false}
         className="min-h-24 font-mono text-xs"
-        onChange={(event) => setPeer(event.target.value)}
+        onChange={(event) => {
+          setPeer(event.target.value);
+          setCapsule(null);
+          setLocalError(null);
+        }}
         placeholder="ghost1.…"
       />
       <Area
@@ -117,7 +140,11 @@ function SealForm() {
         name="drop-body"
         value={body}
         maxLength={4000}
-        onChange={(event) => setBody(event.target.value)}
+        onChange={(event) => {
+          setBody(event.target.value);
+          setCapsule(null);
+          setLocalError(null);
+        }}
       />
       <div className="flex flex-col gap-2">
         <p className="text-sm text-muted">After they open it</p>
