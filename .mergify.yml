@@ -1,2 +1,7 @@
 conflict_resolvers:
   - auto: true
+pull_request_rules:
+  - name: New rule
+    conditions:
+      - base = main
+    actions: {}
