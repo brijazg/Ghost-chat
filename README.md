@@ -133,3 +133,12 @@ The service being live does not replace two-device verification of registration,
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+## Latest automated validation (17 December 2026)
+
+The 0.1.1 candidate at commit `9f36ff5e6e3d796b74f1ceda6abee0b2dd884a6af170d0a54953c2e1ee6be48d` passed the latest GitHub Actions checks:
+
+- [Web/server CI, TypeScript, unit tests, production build and Android debug APK](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872) — both jobs passed.
+- [Android debug APK workflow](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665) — build and artifact upload passed.
+
+These results verify automated CI only. They do not verify a signed release AAB, Render production configuration, Firebase/FCM delivery, or two-device physical testing. See [RELEASE-TEST-REPORT.md](RELEASE-TEST-REPORT.md) and [PLAY-STORE-RELEASE-CHECKLIST.md](PLAY-STORE-RELEASE-CHECKLIST.md) for the remaining release gates.

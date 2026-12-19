@@ -1,43 +1,58 @@
-# Ghost Chat alpha 0.0.8 — build and release verification report
+# GhostChat 0.1.1 — automated build and release verification report
 
 Date: 2026-12-17  
 Repository: `brijazg/Ghost-chat`  
-Verified source commit: `0871c06c36f0dc6b50a6a715a458cd93d06f9d22c00f597f03034ecb13fe76f9`
+Candidate branch: `release/0.1.1-stable`  
+Verified source commit: `9f36ff5e6e3d796b74f1ceda6abee0b2dd884a6af170d0a54953c2e1ee6be48d`
 
-## Automated build verification
+## Automated CI results
 
-- GitHub Actions workflow: **Android alpha 0.0.8 debug APK**.
-- Run: [49999070974](https://github.com/brijazg/Ghost-chat/actions/runs/49999070974).
-- Result: **success**.
-- The job completed checkout, Node.js setup, Java setup, Android SDK package installation, Gradle setup, dependency installation, debug APK build, and artifact upload successfully.
-- Artifact: `GhostChat-alpha-0.0.8-debug` (3,367,356 bytes at time of inspection; retained until 31 December 2026).
-- This confirms that the CI runner produced and uploaded the debug APK. It does not confirm that the app was installed or exercised on a physical device.
+### Web and server workflow
 
-## Backend deployment check
+- Run: [50165362872](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872).
+- Job: `web-and-server` — **success**.
+- Dependency installation and lockfile reconciliation — passed.
+- TanStack route-tree generation — passed.
+- TypeScript (`npm run typecheck`) — passed.
+- Unit tests (`npm test`) — passed.
+- Production web build and database-migration check (`npm run build`) — passed.
 
-- Render service: `Ghost-chat`.
-- Deployment for the verified commit was reported as **live** on 17 December 2026.
-- Render logs show a successful build, the Node server starting, and the service becoming live.
-- The Cloudflare TURN credential endpoint is implemented in `src/lib/multiplayer/signaling.server.ts`; it requires the server-side `TURN_KEY_ID` and `TURN_KEY_API_TOKEN` variables.
-- No request logs for `/api/rtc` were available in the inspected Render log window, so the TURN endpoint response and live peer signaling were not independently verified in this check.
+### Android workflow
 
-## Release workflow correction
+- Run: [50165362872](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872).
+- Job: `android-debug` — **success**.
+- Node.js 22, Java 21, Android SDK 36 and Gradle 8.14.9 setup — passed.
+- Android debug APK build — passed.
+- Artifact upload — passed.
 
-- Updated `.github/workflows/android-play-aab.yml` to use the current 0.0.8 AAB/APK filenames rather than the obsolete 0.0.6 artifact path.
-- The signed release workflow remains manual and requires the publisher's upload-key secrets.
-- No signed AAB is claimed as built in this report.
+A second Android artifact workflow also passed:
+- Run: [50165362665](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665).
+- Debug APK build and artifact upload — **success**.
 
-## Not verified yet
+## Configuration reviewed
 
-- Full automated unit/type/lint suite on the current commit.
-- Signed release AAB generation and signature inspection.
-- Installation and regression testing on physical Android devices.
-- Two-device live message exchange, TURN negotiation, network switching, and reconnect behaviour.
-- Offline delivery, push notifications while the app is closed, and delivered/read receipts; these features are not implemented in this alpha.
-- Final privacy policy publication, Play Console Data safety declarations, listing assets, and Play review.
+- Android application ID: `chat.ghost.app`.
+- Android version: `0.1.1`, versionCode `11`.
+- compileSdk / targetSdk: `36`; minSdk: `26`.
+- Gradle wrapper: `8.14.9`; Android Gradle Plugin: `8.13.2`.
+- Android build validates the signaling URL as an HTTPS origin.
+- Release tasks fail when the permanent upload key or signing password is missing.
+- Vercel uses the TanStack Start framework; Nitro selects its Vercel preset when the Vercel environment is detected and uses node-server elsewhere.
+- Render production configuration and live service behavior were not independently inspected in these CI runs.
+
+## Not verified by these CI runs
+
+- Signed AAB generation and signature inspection. The manual release workflow requires `GHOSTCHAT_UPLOAD_KEY_BASE64` and `GHOSTCHAT_KEY_PASS`.
+- Current Render environment secrets, database migration state in production, TURN endpoint response, and live deployment health.
+- Firebase service-account configuration and actual FCM delivery.
+- Installation, upgrade, vault migration, WebRTC, TURN, offline delivery, notifications, and reconnect behavior on two physical Android devices.
+- Final privacy-policy publication, Play Console declarations, store assets, and Google Play review.
+- Independent security audit.
 
 ## Release decision
 
-**Status: debug build verified; not yet ready for Play submission.**
+**Automated web/server tests and Android debug builds pass. The 0.1.1 candidate is not yet verified for Google Play submission.**
 
-The next release gate is for the responsible adult publisher to configure the signing secrets and run the manual signed-AAB workflow. Physical-device testing and all Play Console/privacy requirements must also be completed before submission.
+Do not uninstall the existing 0.1.0 CI-debug installation until its local vault recovery/migration path is resolved. Its original ephemeral signing key was not retained, and the old app did not include the new export control.
+
+The remaining release gates are listed in [PLAY-STORE-RELEASE-CHECKLIST.md](PLAY-STORE-RELEASE-CHECKLIST.md). A successful debug build is not evidence of a signed AAB, successful production deployment, reliable push delivery, or Play approval.
