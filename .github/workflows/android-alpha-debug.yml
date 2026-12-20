@@ -17,21 +17,26 @@ env:
 jobs:
   build-debug-apk:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - name: Configure Git for the repository SHA-256 object format
         run: git config --global init.defaultObjectFormat sha256
+
       - name: Check out source
         uses: actions/checkout@v6
+
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
+
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
+
       - name: Install Android SDK packages
         shell: bash
         run: |
@@ -43,14 +48,18 @@ jobs:
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.14.9'
-      - name: Install dependencies and synchronize lockfile
-        run: npm install --no-audit --no-fund
+
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
+
       - name: Build debug APK
         run: npm run apk
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v6
         with:
