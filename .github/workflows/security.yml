@@ -40,33 +40,28 @@ jobs:
     timeout-minutes: 25
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
-
-      - name: Set up pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 10
+        uses: actions/checkout@v6
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: pnpm
+          cache: npm
 
       - name: Install locked dependencies
-        run: pnpm install --frozen-lockfile
+        run: npm ci --no-audit --no-fund
 
       - name: Audit production and development dependencies
-        run: pnpm audit --audit-level high
+        run: npm audit --audit-level=high
 
       - name: Check authentication invariants
-        run: pnpm run check:auth
+        run: npm run check:auth
 
       - name: Run unit tests
-        run: pnpm test
+        run: npm test
 
       - name: TypeScript typecheck
-        run: pnpm typecheck
+        run: npm run typecheck
 
       - name: ESLint
-        run: pnpm lint
+        run: npm run lint
