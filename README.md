@@ -1,5 +1,7 @@
 # Ghost Chat 0.1.1
 
+![GhostChat app artwork](assets/ghostchat-app-icon.svg)
+
 > **Current published version:** 0.1.1 (prerelease). This README documents the current 0.1.1 candidate; it does not announce an unverified 0.1.2 release.
 
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.
@@ -147,6 +149,8 @@ The previously recorded 0.1.1 candidate at commit `9f36ff5e6e3d796b74f1ceda6abee
 
 These results verify automated CI only. They do not verify a signed release AAB, Render production configuration, Firebase/FCM delivery, or two-device physical testing. See [RELEASE-TEST-REPORT.md](RELEASE-TEST-REPORT.md) and [PLAY-STORE-RELEASE-CHECKLIST.md](PLAY-STORE-RELEASE-CHECKLIST.md) for the remaining release gates.
 
+The latest checks on the current `main` commit (`601de2f`) on 20 December 2026 are **failed**: CodeQL Advanced run [50641849360](https://github.com/brijazg/Ghost-chat/actions/runs/50641849360), Security and test recheck [50641849316](https://github.com/brijazg/Ghost-chat/actions/runs/50641849316), and Android debug APK [50641849321](https://github.com/brijazg/Ghost-chat/actions/runs/50641849321). GitHub returned no job steps or downloadable logs for these attempts, so the failure cause is not yet established. These failures must be resolved and the workflows rerun before treating the current `main` commit as green.
+
 
 ## Project update (20 December 2026)
 
@@ -154,3 +158,4 @@ These results verify automated CI only. They do not verify a signed release AAB,
 - An axe-core accessibility workflow is under review in [PR #68](https://github.com/brijazg/Ghost-chat/pull/68).
 - The Vercel preview deployment for the audit branch is available at [preview URL](https://ghost-chat-a8jc-git-accessibility-axe-wcag-audit-acme-bf3c.vercel.app). This is a preview, not a production release.
 - The accessibility workflow must be rerun and produce a real report before merging or claiming WCAG 2.2 AA conformance.
+- Repository artwork is provided at [assets/ghostchat-app-icon.svg](assets/ghostchat-app-icon.svg). It is illustrative README artwork, not a Play Store-ready 512 × 512 PNG icon or a real-device screenshot.
