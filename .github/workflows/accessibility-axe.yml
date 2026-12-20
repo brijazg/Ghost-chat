@@ -1,0 +1,52 @@
+name: Accessibility audit (axe)
+
+on:
+  deployment_status:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: Deployed GhostChat URL to audit
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ghostchat-axe-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  axe-wcag:
+    if: >-
+      (github.event_name == 'deployment_status' &&
+       github.event.deployment_status.state == 'success' &&
+       github.event.deployment_status.environment_url != '') ||
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GIT_CONFIG_COUNT: '1'
+      GIT_CONFIG_KEY_0: init.defaultObjectFormat
+      GIT_CONFIG_VALUE_0: sha256
+      TARGET_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.target_url || github.event.deployment_status.environment_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install project dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Install axe-core and Chromium
+        run: |
+          npm install --no-save --package-lock=false --no-audit --no-fund axe-core
+          npx playwright install --with-deps chromium
+
+      - name: Run axe WCAG 2.2 AA audit
+        run: node scripts/accessibility-audit.mjs
