@@ -12,6 +12,8 @@
 - Candidate branch: `release/0.1.1-stable`
 - Current README: [README.md](README.md)
 - Artwork currently in the repository: [GhostChat SVG app artwork](assets/ghostchat-app-icon.svg) — illustrative only, not a Play Store-ready PNG icon.
+- [Mobile app interface preview](docs/ghostchat-mobile-preview.svg) — illustrative onboarding screen, not a captured screenshot from a signed APK.
+- [How the app works](docs/HOW-IT-WORKS.md) — setup, Ghost ID exchange, chats, Drop, backup/restore, and limitations.
 
 ## Listing copy
 
@@ -42,7 +44,7 @@ The repository SVG artwork is not a substitute for these assets.
 - Verify Render database migration, TURN, Firebase service-account configuration, and FCM delivery.
 - Complete two-device functional and regression testing.
 - Publish a reviewed privacy policy and complete Play Console Data safety and other declarations.
-- Resolve the latest failed GitHub Actions checks and rerun them successfully.
+- Resolve the GitHub account billing lock that prevented Actions runners from starting, then rerun the latest Security, CodeQL, and Android APK workflows successfully.
 - Complete accessibility testing; WCAG 2.2 AA conformance is not currently verified.
 
 See [PLAY-STORE-RELEASE-CHECKLIST.md](PLAY-STORE-RELEASE-CHECKLIST.md) and [RELEASE-TEST-REPORT.md](RELEASE-TEST-REPORT.md) for details.
