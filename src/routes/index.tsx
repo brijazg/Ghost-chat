@@ -11,7 +11,7 @@ function Home() {
         <div className="flex items-center gap-3">
           <p className="text-sm font-semibold tracking-[0.24em] text-accent uppercase">Ghost Chat</p>
           <span className="rounded-full border border-accent/30 px-2.5 py-1 text-[10px] font-medium tracking-wider text-accent uppercase">
-            Alpha 0.0.6
+            Version 0.1.1
           </span>
         </div>
         <h1 className="mt-5 max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
@@ -39,8 +39,7 @@ function Home() {
           />
         </ul>
         <p className="mt-6 text-xs leading-5 text-muted">
-          Alpha version — the app is still being tested. Make sure you are using the latest version
-          before sharing sensitive information.
+          Version 0.1.1 is a prerelease candidate and is still being tested. Review the current release notes and limitations before relying on it for sensitive communication.
         </p>
         <a className="mt-4 text-sm text-accent underline" href="/privacy">
           Privacy policy
