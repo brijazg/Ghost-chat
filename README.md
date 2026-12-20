@@ -153,6 +153,20 @@ These results verify automated CI only. They do not verify a signed release AAB,
 ## Project update (20 December 2026)
 
 - The current published candidate remains **0.1.1**; no 0.1.2 release is claimed by this documentation update.
-- An axe-core accessibility workflow is under review in [PR #68](https://github.com/brijazg/Ghost-chat/pull/68).
+- The homepage includes GhostChat brand artwork in `public/ghostchat-banner.svg` and links to the live service and source repository.
+- The CI and accessibility changes are under review in [PR #68](https://github.com/brijazg/Ghost-chat/pull/68). The PR remains a draft until checks execute successfully.
 - The Vercel preview deployment for the audit branch is available at [preview URL](https://ghost-chat-a8jc-git-accessibility-axe-wcag-audit-acme-bf3c.vercel.app). This is a preview, not a production release.
-- The accessibility workflow must be rerun and produce a real report before merging or claiming WCAG 2.2 AA conformance.
+
+### Latest CI status
+
+The latest GitHub Actions runs on `main` (commit `601de2f`) ended with failures in the security/test, CodeQL, Android debug APK, end-to-end, and axe workflows. The reported jobs contain **no executed steps**, and the log download endpoint returned no job logs. Therefore these runs do not establish a source-code test failure or a passing test result; runner allocation / Actions execution must be restored and the workflows rerun before merging.
+
+- [Latest security and test run](https://github.com/brijazg/Ghost-chat/actions/runs/50641849316)
+- [Latest CodeQL run](https://github.com/brijazg/Ghost-chat/actions/runs/50641849360)
+- [Latest Android debug APK run](https://github.com/brijazg/Ghost-chat/actions/runs/50641849321)
+- [Latest end-to-end run](https://github.com/brijazg/Ghost-chat/actions/runs/50641960815)
+- [Latest accessibility audit run](https://github.com/brijazg/Ghost-chat/actions/runs/50641960862)
+
+The repository Actions settings still need an authenticated owner/admin browser session to confirm that Actions and runner permissions are enabled. Do not disable security workflows, branch protections, or required checks to make the status appear green.
+
+The accessibility workflow must execute and produce a real report before merging or claiming WCAG 2.2 AA conformance. Production service configuration, Firebase/FCM delivery, signed release output, and two-device testing remain separate release gates.
