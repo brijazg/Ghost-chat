@@ -8,6 +8,13 @@ function Home() {
   return (
     <main className="min-h-dvh bg-field text-fg lg:grid lg:grid-cols-[minmax(0,1fr)_440px] lg:items-center lg:gap-16 lg:px-16 lg:py-10">
       <aside className="mx-auto flex w-full max-w-xl flex-col justify-center px-5 pb-7 pt-10 lg:px-0 lg:py-0">
+        <img
+          src="/ghostchat-banner.svg"
+          alt="GhostChat — private, encrypted, connected"
+          className="mb-6 w-full max-w-md rounded-2xl border border-white/10 shadow-2xl"
+          width="1200"
+          height="420"
+        />
         <div className="flex items-center gap-3">
           <p className="text-sm font-semibold tracking-[0.24em] text-accent uppercase">Ghost Chat</p>
           <span className="rounded-full border border-accent/30 px-2.5 py-1 text-[10px] font-medium tracking-wider text-accent uppercase">
