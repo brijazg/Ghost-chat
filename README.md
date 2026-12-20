@@ -6,6 +6,12 @@
 
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.
 
+![GhostChat mobile interface preview](docs/ghostchat-mobile-preview.svg)
+
+*Illustrative UI preview of the 0.1.1 onboarding screen; the live app may differ by device and build.*
+
+**Getting started:** See [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) for setup, Ghost ID exchange, live chats, Drop capsules, backups, and known limitations.
+
 **Project:** [GitHub repository](https://github.com/brijazg/Ghost-chat) · **Web service:** [GhostChat service](https://ghost-chat-1-r8bj.onrender.com)
 
 ## Current build
@@ -69,7 +75,7 @@ The release-candidate branch adds an offline mailbox to the existing signaling A
 
 ### Required Render configuration
 
-Set the Render environment variable `FIREBASE_SERVICE_ACCOUNT_JSON` to the complete Firebase service-account JSON (one-line JSON is fine). Create the service account in Firebase / Google Cloud with permission to send Firebase Cloud Messaging messages. Keep this private key only in Render's encrypted environment settings; never commit it, put it in the Android app, or paste it into chat.
+Set the Render environment variable `FIREBASE_SERVICE_ACCOUNT_JSON` to the complete Firebase service-account JSON (one-line JSON is fine). The server also accepts the existing legacy key name `FIREBASE_SERVICE_ACCOUNT`; if that key is already configured, the updated server can use it without exposing or copying its secret value. Create the service account in Firebase / Google Cloud with permission to send Firebase Cloud Messaging messages. Keep this private key only in Render's encrypted environment settings; never commit it, put it in the Android app, or paste it into chat.
 
 The Android Firebase client configuration is `android/app/google-services.json` and is already configured for application ID `chat.ghost.app`. The service-account JSON is separate and server-only.
 
