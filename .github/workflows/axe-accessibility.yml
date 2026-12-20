@@ -1,0 +1,43 @@
+name: GhostChat accessibility audit
+
+on:
+  deployment_status:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: axe-ghostchat-${{ github.event.deployment_status.environment_url || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  axe-accessibility:
+    if: github.event.deployment_status.state == 'success' && github.event.deployment_status.environment_url != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v6
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install project dependencies
+        run: npm install --no-audit --no-fund
+      - name: Install pinned axe Playwright integration
+        run: npm install --no-save --package-lock=false @axe-core/playwright@4.10.2
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Run WCAG 2.2 AA accessibility audit
+        run: npx playwright test e2e/axe-accessibility.spec.ts --reporter=list
+        env:
+          BASE_URL: ${{ github.event.deployment_status.environment_url }}
+      - name: Upload accessibility report
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: ghostchat-axe-accessibility-report
+          path: test-results/
+          if-no-files-found: warn
+          retention-days: 14
