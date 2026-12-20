@@ -12,3 +12,14 @@ scopes:
           - vercel.json
           - tsconfig.json
           - startup.sh
+pull_request_rules:
+  - name: Backport merged fixes
+    conditions:
+      - merged
+      - label = needs-backport
+    actions:
+      backport:
+        branches:
+          - stable/3.1
+conflict_resolvers:
+  - auto: true
