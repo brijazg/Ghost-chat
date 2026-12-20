@@ -1,6 +1,24 @@
 plugins {
     id "com.android.application"
-    id "com.google.gms.google-services"
+}
+
+// Firebase client configuration is intentionally kept out of Git.
+// Developers may place android/app/google-services.json locally, or CI can
+// provide GOOGLE_SERVICES_JSON_BASE64 as a repository Actions secret.
+def googleServicesFile = file("google-services.json")
+def encodedGoogleServices = System.getenv("GOOGLE_SERVICES_JSON_BASE64")
+if (!googleServicesFile.exists() && encodedGoogleServices) {
+    try {
+        googleServicesFile.parentFile.mkdirs()
+        googleServicesFile.bytes = java.util.Base64.decoder.decode(encodedGoogleServices.trim())
+    } catch (Exception exception) {
+        throw new GradleException("GOOGLE_SERVICES_JSON_BASE64 is not valid base64.", exception)
+    }
+}
+if (googleServicesFile.exists()) {
+    apply plugin: "com.google.gms.google-services"
+} else {
+    logger.lifecycle("Firebase config not found; building without Google Services configuration.")
 }
 
 def signalingUrl = System.getenv("VITE_GHOSTCHAT_SIGNALING_URL") ?: project.findProperty("VITE_GHOSTCHAT_SIGNALING_URL") ?: "https://ghost-chat-1-r8bj.onrender.com"
@@ -26,7 +44,7 @@ android {
         targetSdk 36
         versionCode 11
         versionName "0.1.1"
-        buildConfigField "String", "SIGNALING_HOST", "\"${signalingHost}\""
+        buildConfigField "String", "SIGNALING_HOST", "\"\u0024{signalingHost}\""
     }
 
     def keystorePropsFile = rootProject.file("keystore.properties")
@@ -67,12 +85,6 @@ android {
         sourceCompatibility JavaVersion.VERSION_17
         targetCompatibility JavaVersion.VERSION_17
     }
-}
-
-dependencies {
-    implementation "androidx.webkit:webkit:1.12.1"
-    implementation platform("com.google.firebase:firebase-bom:34.7.0")
-    implementation "com.google.firebase:firebase-messaging"
 }
 
 // Release artifacts must never be produced unsigned.
