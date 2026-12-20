@@ -1,6 +1,10 @@
 # Ghost Chat 0.1.1
 
+> **Current published version:** 0.1.1 (prerelease). This README documents the current 0.1.1 candidate; it does not announce an unverified 0.1.2 release.
+
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.
+
+**Project:** [GitHub repository](https://github.com/brijazg/Ghost-chat) · **Web service:** [GhostChat service](https://ghost-chat-1-r8bj.onrender.com)
 
 ## Current build
 
@@ -134,11 +138,19 @@ The service being live does not replace two-device verification of registration,
 
 MIT. See [LICENSE](LICENSE).
 
-## Latest automated validation (17 December 2026)
+## Latest automated validation (20 December 2026)
 
-The 0.1.1 candidate at commit `9f36ff5e6e3d796b74f1ceda6abee0b2dd884a6af170d0a54953c2e1ee6be48d` passed the latest GitHub Actions checks:
+The previously recorded 0.1.1 candidate at commit `9f36ff5e6e3d796b74f1ceda6abee0b2dd884a6af170d0a54953c2e1ee6be48d` passed the GitHub Actions checks listed below. A newer accessibility-audit workflow has been added on the `accessibility/axe-wcag-audit` branch; its first GitHub Actions attempts ended before runner steps started, so **no axe results have been produced and WCAG conformance is not yet verified**. Do not treat the accessibility audit as passed.
 
 - [Web/server CI, TypeScript, unit tests, production build and Android debug APK](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872) — both jobs passed.
 - [Android debug APK workflow](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665) — build and artifact upload passed.
 
 These results verify automated CI only. They do not verify a signed release AAB, Render production configuration, Firebase/FCM delivery, or two-device physical testing. See [RELEASE-TEST-REPORT.md](RELEASE-TEST-REPORT.md) and [PLAY-STORE-RELEASE-CHECKLIST.md](PLAY-STORE-RELEASE-CHECKLIST.md) for the remaining release gates.
+
+
+## Project update (20 December 2026)
+
+- The current published candidate remains **0.1.1**; no 0.1.2 release is claimed by this documentation update.
+- An axe-core accessibility workflow is under review in [PR #68](https://github.com/brijazg/Ghost-chat/pull/68).
+- The Vercel preview deployment for the audit branch is available at [preview URL](https://ghost-chat-a8jc-git-accessibility-axe-wcag-audit-acme-bf3c.vercel.app). This is a preview, not a production release.
+- The accessibility workflow must be rerun and produce a real report before merging or claiming WCAG 2.2 AA conformance.
