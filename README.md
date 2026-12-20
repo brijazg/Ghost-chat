@@ -1,5 +1,7 @@
 # Ghost Chat 0.1.1
 
+![GhostChat — Private. Encrypted. Connected.](public/ghostchat-banner.svg)
+
 > **Current published version:** 0.1.1 (prerelease). This README documents the current 0.1.1 candidate; it does not announce an unverified 0.1.2 release.
 
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.
