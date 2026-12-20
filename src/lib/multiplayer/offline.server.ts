@@ -168,7 +168,7 @@ async function consumeProof(
 async function firebaseAccessToken(): Promise<string> {
   const cached = globalRef.__ghostchatFcmToken__;
   if (cached && cached.expiresAt > Date.now() + 60_000) return cached.value;
-  const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+  const raw = (process.env.FIREBASE_SERVICE_ACCOUNT_JSON ?? process.env.FIREBASE_SERVICE_ACCOUNT);
   if (!raw) throw new Error("FCM service account is not configured");
   const account = JSON.parse(raw) as { project_id?: string; client_email?: string; private_key?: string };
   if (!account.project_id || !account.client_email || !account.private_key) {
@@ -317,7 +317,7 @@ async function handleEnqueue(body: unknown): Promise<Response> {
   const token = recipient[0].fcm_token;
   if (token) {
     try {
-      const account = JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON ?? "{}") as { project_id?: string };
+      const account = JSON.parse((process.env.FIREBASE_SERVICE_ACCOUNT_JSON ?? process.env.FIREBASE_SERVICE_ACCOUNT) ?? "{}") as { project_id?: string };
       const attempted = Boolean(account.project_id);
       if (account.project_id) pushSent = await sendPush(account.project_id, token);
       if (attempted && !pushSent) {
