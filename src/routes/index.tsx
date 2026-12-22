@@ -107,3 +107,4 @@ function Step({ number, title, body }: { number: string; title: string; body: st
     </li>
   );
 }
+
