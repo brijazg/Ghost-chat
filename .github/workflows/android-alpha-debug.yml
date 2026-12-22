@@ -21,22 +21,18 @@ jobs:
     steps:
       - name: Configure Git for the repository SHA-256 object format
         run: git config --global init.defaultObjectFormat sha256
-
       - name: Check out source
         uses: actions/checkout@v6
-
       - name: Set up Node.js
-        uses: actions/setup-node@v5
+        uses: actions/setup-node@v7
         with:
           node-version: 22
           cache: npm
-
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 21
-
       - name: Install Android SDK packages
         shell: bash
         run: |
@@ -48,18 +44,26 @@ jobs:
           echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.14.9'
-
-      - name: Install locked dependencies
+      - name: Install dependencies and synchronize lockfile
         run: npm ci --no-audit --no-fund
-
+      - name: Restore Firebase client configuration when available
+        env:
+          GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
+        shell: bash
+        run: |
+          if [ -n "$GOOGLE_SERVICES_JSON_BASE64" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
+            python -m json.tool android/app/google-services.json > /dev/null
+            chmod 600 android/app/google-services.json
+          else
+            echo "::warning::Firebase config secret is not set; this debug APK will not include Firebase service configuration."
+          fi
       - name: Build debug APK
         run: npm run apk
-
       - name: Upload APK artifact
         uses: actions/upload-artifact@v6
         with:
@@ -67,3 +71,6 @@ jobs:
           path: dist/GhostChat-0.1.1-debug.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Remove Firebase client configuration
+        if: always()
+        run: rm -f android/app/google-services.json
