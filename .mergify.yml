@@ -12,6 +12,9 @@ scopes:
           - vercel.json
           - tsconfig.json
           - startup.sh
+    barrier_files:
+      include:
+        - '**/*'
 pull_request_rules:
   - name: Backport merged fixes
     conditions:
@@ -23,8 +26,3 @@ pull_request_rules:
           - stable/3.1
 conflict_resolvers:
   - auto: true
-pull_request_rules:
-  - name: New rule
-    conditions:
-      - base = main
-    actions: {}
