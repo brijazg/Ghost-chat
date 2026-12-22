@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, Fingerprint, LockKeyhole, MessageCircle, ShieldCheck, Smartphone } from "lucide-react";
+import { ArrowDown, Fingerprint, LockKeyhole, MessageCircle, ShieldCheck } from "lucide-react";
 import { GhostApp } from "@/components/ghost/shell";
 
 export const Route = createFileRoute("/")({ component: Home });
@@ -107,3 +107,4 @@ function Step({ number, title, body }: { number: string; title: string; body: st
     </li>
   );
 }
+

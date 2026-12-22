@@ -2,11 +2,16 @@ name: End to End Tests
 
 on:
   deployment_status:
+  workflow_dispatch:
+    inputs:
+      target_url:
+        description: Deployed GhostChat URL to test
+        required: true
+        type: string
 
 permissions:
   contents: read
 
-# This repository uses SHA-256 Git object IDs; configure Git before checkout.
 env:
   GIT_CONFIG_COUNT: '1'
   GIT_CONFIG_KEY_0: init.defaultObjectFormat
@@ -14,8 +19,15 @@ env:
 
 jobs:
   run-e2es:
-    if: github.event.deployment_status.state == 'success' && github.event.deployment_status.environment_url != ''
+    if: >-
+      (github.event_name == 'deployment_status' &&
+       github.event.deployment_status.state == 'success' &&
+       github.event.deployment_status.environment_url != '') ||
+      github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      BASE_URL: ${{ github.event_name == 'workflow_dispatch' && inputs.target_url || github.event.deployment_status.environment_url }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v6
@@ -26,13 +38,15 @@ jobs:
           node-version: 22
           cache: npm
 
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
+      - name: Install locked dependencies
+        run: npm ci --no-audit --no-fund
 
       - name: Install Playwright Chromium
         run: npx playwright install --with-deps chromium
 
+      - name: Validate target URL
+        run: |
+          node --input-type=module -e 'const u = new URL(process.env.BASE_URL); if (!["http:", "https:"].includes(u.protocol)) process.exit(1); console.log("Testing", u.origin)'
+      
       - name: Run browser smoke tests
         run: npx playwright test e2e/ghostchat.spec.ts
-        env:
-          BASE_URL: ${{ github.event.deployment_status.environment_url }}
