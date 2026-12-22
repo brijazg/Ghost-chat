@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-labelledby="title desc">
+  <title id="title">GhostChat app icon</title>
+  <desc id="desc">A friendly white ghost inside a dark rounded chat bubble on a violet and blue gradient background.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6d5dfc"/>
+      <stop offset="1" stop-color="#1b8edb"/>
+    </linearGradient>
+    <linearGradient id="ghost" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#dfe8ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#bg)"/>
+  <path d="M92 125c0-25 20-45 45-45h238c25 0 45 20 45 45v195c0 25-20 45-45 45h-92l-79 62v-62h-67c-25 0-45-20-45-45z" fill="#10152e" opacity=".92"/>
+  <path d="M164 318V215c0-59 40-100 92-100s92 41 92 100v103l-29-17-31 17-32-17-31 17-31-17z" fill="url(#ghost)" stroke="#fff" stroke-width="8" stroke-linejoin="round"/>
+  <ellipse cx="226" cy="214" rx="10" ry="15" fill="#17213f"/>
+  <ellipse cx="286" cy="214" rx="10" ry="15" fill="#17213f"/>
+  <path d="M239 251q17 16 34 0" fill="none" stroke="#17213f" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="199" cy="244" r="9" fill="#a8b8ff"/>
+  <circle cx="313" cy="244" r="9" fill="#a8b8ff"/>
+</svg>

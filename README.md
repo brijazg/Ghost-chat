@@ -1,6 +1,18 @@
 # Ghost Chat 0.1.1
 
+![GhostChat app artwork](assets/ghostchat-app-icon.svg)
+
+> **Current published version:** 0.1.1 (prerelease). This README documents the current 0.1.1 candidate; it does not announce an unverified 0.1.2 release.
+
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.
+
+![GhostChat mobile interface preview](docs/ghostchat-mobile-preview.svg)
+
+*Illustrative UI preview of the 0.1.1 onboarding screen; the live app may differ by device and build.*
+
+**Getting started:** See [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) for setup, Ghost ID exchange, live chats, Drop capsules, backups, and known limitations.
+
+**Project:** [GitHub repository](https://github.com/brijazg/Ghost-chat) · **Web service:** [GhostChat service](https://ghost-chat-1-r8bj.onrender.com)
 
 ## Current build
 
@@ -63,7 +75,7 @@ The release-candidate branch adds an offline mailbox to the existing signaling A
 
 ### Required Render configuration
 
-Set the Render environment variable `FIREBASE_SERVICE_ACCOUNT_JSON` to the complete Firebase service-account JSON (one-line JSON is fine). Create the service account in Firebase / Google Cloud with permission to send Firebase Cloud Messaging messages. Keep this private key only in Render's encrypted environment settings; never commit it, put it in the Android app, or paste it into chat.
+Set the Render environment variable `FIREBASE_SERVICE_ACCOUNT_JSON` to the complete Firebase service-account JSON (one-line JSON is fine). The server also accepts the existing legacy key name `FIREBASE_SERVICE_ACCOUNT`; if that key is already configured, the updated server can use it without exposing or copying its secret value. Create the service account in Firebase / Google Cloud with permission to send Firebase Cloud Messaging messages. Keep this private key only in Render's encrypted environment settings; never commit it, put it in the Android app, or paste it into chat.
 
 The Android Firebase client configuration is `android/app/google-services.json` and is already configured for application ID `chat.ghost.app`. The service-account JSON is separate and server-only.
 
@@ -134,11 +146,22 @@ The service being live does not replace two-device verification of registration,
 
 MIT. See [LICENSE](LICENSE).
 
-## Latest automated validation (17 December 2026)
+## Latest automated validation (20 December 2026)
 
-The 0.1.1 candidate at commit `9f36ff5e6e3d796b74f1ceda6abee0b2dd884a6af170d0a54953c2e1ee6be48d` passed the latest GitHub Actions checks:
+The previously recorded 0.1.1 candidate at commit `9f36ff5e6e3d796b74f1ceda6abee0b2dd884a6af170d0a54953c2e1ee6be48d` passed the GitHub Actions checks listed below. A newer accessibility-audit workflow has been added on the `accessibility/axe-wcag-audit` branch; its first GitHub Actions attempts ended before runner steps started, so **no axe results have been produced and WCAG conformance is not yet verified**. Do not treat the accessibility audit as passed.
 
 - [Web/server CI, TypeScript, unit tests, production build and Android debug APK](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872) — both jobs passed.
 - [Android debug APK workflow](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665) — build and artifact upload passed.
 
 These results verify automated CI only. They do not verify a signed release AAB, Render production configuration, Firebase/FCM delivery, or two-device physical testing. See [RELEASE-TEST-REPORT.md](RELEASE-TEST-REPORT.md) and [PLAY-STORE-RELEASE-CHECKLIST.md](PLAY-STORE-RELEASE-CHECKLIST.md) for the remaining release gates.
+
+The latest checks on the current `main` commit (`601de2f`) on 20 December 2026 are **failed**: CodeQL Advanced run [50641849360](https://github.com/brijazg/Ghost-chat/actions/runs/50641849360), Security and test recheck [50641849316](https://github.com/brijazg/Ghost-chat/actions/runs/50641849316), and Android debug APK [50641849321](https://github.com/brijazg/Ghost-chat/actions/runs/50641849321). GitHub returned no job steps or downloadable logs for these attempts, so the failure cause is not yet established. These failures must be resolved and the workflows rerun before treating the current `main` commit as green.
+
+
+## Project update (20 December 2026)
+
+- The current published candidate remains **0.1.1**; no 0.1.2 release is claimed by this documentation update.
+- An axe-core accessibility workflow is under review in [PR #68](https://github.com/brijazg/Ghost-chat/pull/68).
+- The Vercel preview deployment for the audit branch is available at [preview URL](https://ghost-chat-a8jc-git-accessibility-axe-wcag-audit-acme-bf3c.vercel.app). This is a preview, not a production release.
+- The accessibility workflow must be rerun and produce a real report before merging or claiming WCAG 2.2 AA conformance.
+- Repository artwork is provided at [assets/ghostchat-app-icon.svg](assets/ghostchat-app-icon.svg). It is illustrative README artwork, not a Play Store-ready 512 × 512 PNG icon or a real-device screenshot.

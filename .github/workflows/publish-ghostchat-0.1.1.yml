@@ -17,6 +17,7 @@ env:
   GHOSTCHAT_BUILD_TYPE: release
   GHOSTCHAT_KEY_PASS: ${{ secrets.GHOSTCHAT_KEY_PASS }}
   GHOSTCHAT_UPLOAD_KEY_BASE64: ${{ secrets.GHOSTCHAT_UPLOAD_KEY_BASE64 }}
+  GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
   GIT_CONFIG_COUNT: '1'
   GIT_CONFIG_KEY_0: init.defaultObjectFormat
   GIT_CONFIG_VALUE_0: sha256
@@ -30,11 +31,19 @@ jobs:
         with:
           ref: ${{ inputs.source_ref }}
 
-      - name: Verify permanent signing secrets
+      - name: Verify permanent signing and Firebase secrets
         shell: bash
         run: |
           test -n "$GHOSTCHAT_UPLOAD_KEY_BASE64" || { echo "Missing repository secret GHOSTCHAT_UPLOAD_KEY_BASE64"; exit 1; }
           test -n "$GHOSTCHAT_KEY_PASS" || { echo "Missing repository secret GHOSTCHAT_KEY_PASS"; exit 1; }
+          test -n "$GOOGLE_SERVICES_JSON_BASE64" || { echo "Missing repository secret GOOGLE_SERVICES_JSON_BASE64"; exit 1; }
+
+      - name: Restore Firebase client configuration on temporary runner
+        shell: bash
+        run: |
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > android/app/google-services.json
+          python -m json.tool android/app/google-services.json > /dev/null
+          chmod 600 android/app/google-services.json
 
       - name: Restore upload key on temporary runner
         shell: bash
@@ -88,6 +97,6 @@ jobs:
             dist/GhostChat-0.1.1.apk
           fail_on_unmatched_files: true
 
-      - name: Remove signing material
+      - name: Remove signing and Firebase material
         if: always()
-        run: rm -f android/ghostchat-upload.jks android/keystore.properties
+        run: rm -f android/ghostchat-upload.jks android/keystore.properties android/app/google-services.json

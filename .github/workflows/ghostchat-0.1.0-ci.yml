@@ -1,4 +1,4 @@
-name: GhostChat 0.1.1 stable migration checks
+name: GhostChat 0.1.1 validation
 
 on:
   workflow_dispatch:
@@ -8,6 +8,7 @@ on:
   pull_request:
     branches:
       - main
+      - release/0.1.1-stable
 
 permissions:
   contents: read
@@ -22,20 +23,20 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
-        with:
-          ref: release/0.1.1-stable
       - uses: actions/setup-node@v5
         with:
           node-version: 22
           cache: npm
-      - name: Install dependencies and reconcile lockfile
+      - name: Install dependencies
         run: npm install --no-audit --no-fund
-      - name: Generate TanStack route tree
+      - name: Generate TanStack route tree and validate web build
         run: npx vite build
       - name: TypeScript
         run: npm run typecheck
       - name: Unit tests
         run: npm test
+      - name: Lint
+        run: npm run lint
       - name: Production web build and database migrations check
         env:
           VITE_GHOSTCHAT_SIGNALING_URL: https://ghost-chat-1-r8bj.onrender.com
@@ -47,8 +48,6 @@ jobs:
       - name: Configure Git object format for SHA-256 repository
         run: git config --global init.defaultObjectFormat sha256
       - uses: actions/checkout@v6
-        with:
-          ref: release/0.1.1-stable
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -71,7 +70,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.14.9'
-      - name: Install dependencies and reconcile lockfile
+      - name: Install dependencies
         run: npm install --no-audit --no-fund
       - name: Build Android 0.1.1 debug APK
         env:

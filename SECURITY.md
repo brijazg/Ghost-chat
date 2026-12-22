@@ -27,3 +27,23 @@ Those blobs do not open without the passphrase (or the other person's private ke
 ## Drops
 
 A drop includes the sender's public key and a signature over the ciphertext. Check the safety code (the first 16 bytes of SHA-256 of that key) on a channel you already trust before you rely on the name inside a message. Anyone can generate a new key and claim any codename.
+
+## Firebase Android configuration
+
+The Android Firebase client configuration is not committed to this public repository. Keep
+`android/app/google-services.json` on a trusted local machine only, or provide its base64
+contents to CI through the repository Actions secret `GOOGLE_SERVICES_JSON_BASE64`.
+The Android build restores the file only in the temporary build workspace and removes it
+after CI jobs.
+
+The Firebase API key in an Android client configuration is not a server credential. It
+must still be restricted in Google Cloud Console to the Android application
+(`chat.ghost.app`) and its authorized signing certificate fingerprints, and to only the
+APIs the app needs. Because previous versions of this repository exposed Firebase
+configuration in Git history, review the two GitHub secret-scanning alerts and rotate or
+replace any exposed key that is not already safely restricted. Removing a file from the
+current branch does not erase it from Git history or automatically close historical
+secret-scanning alerts.
+
+Never commit Firebase Admin SDK service-account JSON, private keys, upload keystores,
+or passwords. Those are server/build secrets and must remain outside the repository.
