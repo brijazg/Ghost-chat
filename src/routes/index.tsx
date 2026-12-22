@@ -58,24 +58,6 @@ function Home() {
             <Step number="03" title="Create a chat" body="Choose New ghost → Chat, paste their Ghost ID, and ask them to add yours. Both devices need to be online for live peer-to-peer chat." />
             <Step number="04" title="Back up carefully" body="Use the Vault backup export and keep the encrypted file somewhere safe. Restoring requires the original passphrase." />
           </ol>
-        <div className="mt-6 flex flex-wrap items-center gap-3">
-          <a
-            className="inline-flex min-h-11 items-center justify-center rounded-full bg-accent px-5 py-2.5 text-sm font-semibold text-slate-950 transition hover:brightness-110 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-            href="https://ghost-chat-1-r8bj.onrender.com"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Open GhostChat
-          </a>
-          <a
-            className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium text-fg transition hover:border-accent/60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-accent"
-            href="https://github.com/brijazg/Ghost-chat"
-            target="_blank"
-            rel="noreferrer"
-          >
-            View source
-          </a>
-        </div>
           <a href="/privacy" className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-accent underline underline-offset-4">
             Read the privacy policy <ArrowDown className="size-4 rotate-[-45deg]" />
           </a>

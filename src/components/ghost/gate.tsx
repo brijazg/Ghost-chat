@@ -50,7 +50,7 @@ function Create() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-1 flex-col overflow-y-auto px-5 py-8">
+    <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 py-8">
       <div className="mb-8 flex flex-col items-start gap-3">
         <Mark />
         <div>
@@ -139,7 +139,7 @@ function Unlock() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-1 flex-col px-5 py-8">
+    <form onSubmit={onSubmit} className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain px-5 py-8">
       <div className="mb-8 flex flex-col gap-3">
         <Mark />
         <div>
