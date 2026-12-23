@@ -148,22 +148,18 @@ The service being live does not replace two-device verification of registration,
 
 Created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original project material. Unauthorized copying, modification, or redistribution of original GhostChat material is prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
 
-## Latest automated validation (20 December 2026)
+## Validation status
 
-The previously recorded 0.1.1 candidate at commit `9f36ff5e6e3d796b74f1ceda6abee0b2dd884a6af170d0a54953c2e1ee6be48d` passed the GitHub Actions checks listed below. A newer accessibility-audit workflow has been added on the `accessibility/axe-wcag-audit` branch; its first GitHub Actions attempts ended before runner steps started, so **no axe results have been produced and WCAG conformance is not yet verified**. Do not treat the accessibility audit as passed.
+Historical baseline checks on the earlier 0.1.1 candidate passed:
+- [Web/server CI and Android debug build](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872).
+- [Additional Android debug APK build](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665).
 
-- [Web/server CI, TypeScript, unit tests, production build and Android debug APK](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872) — both jobs passed.
-- [Android debug APK workflow](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665) — build and artifact upload passed.
+These are historical results and do not certify the current branch. Current CI corrections are proposed in [PR #79](https://github.com/brijazg/Ghost-chat/pull/79): it starts Vite before the auth-invariant test and enables Kotlin analysis in CodeQL. The PR remains open; current green checks have not been verified because the account has a failed GitHub payment authorization. Do not treat Actions, accessibility, signed AAB, Render production configuration, Firebase/FCM delivery, or two-device testing as passed until fresh evidence is available.
 
-These results verify automated CI only. They do not verify a signed release AAB, Render production configuration, Firebase/FCM delivery, or two-device physical testing. See [RELEASE-0.1.1.md](RELEASE-0.1.1.md) for the consolidated historical test evidence and remaining release gates.
+## Release documentation
 
-The latest checks on the current `main` commit (`601de2f`) on 20 December 2026 are **failed**: CodeQL Advanced run [50641849360](https://github.com/brijazg/Ghost-chat/actions/runs/50641849360), Security and test recheck [50641849316](https://github.com/brijazg/Ghost-chat/actions/runs/50641849316), and Android debug APK [50641849321](https://github.com/brijazg/Ghost-chat/actions/runs/50641849321). GitHub returned no job steps or downloadable logs for these attempts, so the failure cause is not yet established. These failures must be resolved and the workflows rerun before treating the current `main` commit as green.
+All version 0.1.1 release information, historical test evidence, bilingual Play listing copy, known limitations, and the remaining release checklist are consolidated in [RELEASE-0.1.1.md](RELEASE-0.1.1.md). The privacy policy remains a separate draft in [PRIVACY-POLICY-DRAFT.md](PRIVACY-POLICY-DRAFT.md).
 
+## Creator and copyright
 
-## Project update (20 December 2026)
-
-- The current published candidate remains **0.1.1**; no 0.1.2 release is claimed by this documentation update.
-- An axe-core accessibility workflow is under review in [PR #68](https://github.com/brijazg/Ghost-chat/pull/68).
-- The Vercel preview deployment for the audit branch is available at [preview URL](https://ghost-chat-a8jc-git-accessibility-axe-wcag-audit-acme-bf3c.vercel.app). This is a preview, not a production release.
-- The accessibility workflow must be rerun and produce a real report before merging or claiming WCAG 2.2 AA conformance.
-- Repository artwork is provided at [assets/ghostchat-app-icon.svg](assets/ghostchat-app-icon.svg). It is illustrative README artwork, not a Play Store-ready 512 × 512 PNG icon or a real-device screenshot.
+GhostChat was created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original project material owned by the copyright holder. Unauthorized copying, modification, and redistribution of original GhostChat material are prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
