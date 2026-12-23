@@ -10,6 +10,7 @@ jobs:
     docker:
       - image: cimg/node:22.20
     working_directory: ~/project
+    parallelism: 2
     steps:
       - checkout
       - restore_cache:
@@ -36,8 +37,8 @@ jobs:
           name: Authentication invariants
           command: npm run check:auth
       - run:
-          name: Unit tests
-          command: npm test
+          name: Smarter Testing — GhostChat unit tests
+          command: circleci testsuite run "ghostchat"
       - run:
           name: ESLint
           command: npm run lint
