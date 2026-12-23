@@ -47,7 +47,7 @@ jobs:
 
   android-debug:
     docker:
-      - image: cimg/android:2025.10.1
+      - image: cimg/android:2025.10.1-node
     working_directory: ~/project
     environment:
       VITE_GHOSTCHAT_SIGNALING_URL: https://ghost-chat-1-r8bj.onrender.com
@@ -97,6 +97,9 @@ jobs:
       - run:
           name: Install axe-core
           command: npm install --no-save --package-lock=false --no-audit --no-fund axe-core
+      - run:
+          name: Install Playwright Chromium
+          command: pnpm exec playwright install --with-deps chromium
       - run:
           name: Run WCAG 2.2 AA audit
           command: node scripts/accessibility-audit.mjs
