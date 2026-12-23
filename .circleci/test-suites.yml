@@ -8,5 +8,7 @@ run: >-
   --test-reporter=junit
   --test-reporter-destination=<< outputs.junit >>
   << test.atoms >>
+outputs:
+  junit: test-results/junit.xml
 options:
   store-test-results: true
