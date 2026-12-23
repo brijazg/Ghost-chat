@@ -8,21 +8,17 @@
 
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.
 
-## Trial, lifetime price, and donations
+## Versions, pricing, and payment status
 
-The planned commercial model is a **7-day free trial**, followed by a **one-time US$5 payment for lifetime access**. There is no monthly subscription.
+- **Trial:** planned 7-day trial with a 5-minute maximum per chat session. Clearing trial chats and local data on sign-out is a requested behavior, not implemented or verified yet.
+- **Full version:** planned one-time price **€4.99** for lifetime access. The purchase flow and entitlement verification are not active in this build.
+- **Enhanced encryption:** the current code uses PBKDF2-SHA-256 (600,000 rounds), P-256, HKDF-SHA-256, and AES-256-GCM. A separate enhanced-encryption upgrade has not been implemented or independently audited.
+- **Support:** 24/7 and live-chat support are not currently staffed or available; do not promise these services in store copy until a real support operation exists.
+- **Donations:** the Revolut link is for voluntary development donations only. A donation does not unlock paid features or extend a trial.
 
-**Important:** these are product terms, not an active entitlement system yet. This repository update only adds the pricing information to the landing page. Trial start/expiry, purchase verification, and lifetime entitlement must be implemented and tested server-side with an approved store-billing flow before the paid release is published. Do not collect payment or promise access through an unverified client-side button.
+[Donate to support GhostChat development via Revolut](https://revolut.me/krunos70u8)
 
-Development donations are optional and separate from purchasing GhostChat. Donations do not unlock features and do not extend the trial.
-
-[Support GhostChat development with a voluntary Revolut donation](https://revolut.me/krunos70u8)
-
-## Copyright
-
-GhostChat was created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original GhostChat source code, documentation, branding, and assets owned by the copyright holder. Third-party dependencies and materials remain subject to their own licenses. See [LICENSE](LICENSE).
-
-
+For a Play-distributed app, purchases that unlock digital app features generally must use Google Play Billing unless the app is eligible for and enrolled in an applicable exception/program. A Revolut donation link must remain a genuine optional contribution and must not act as an alternate checkout for digital features. See [Google Play Payments policy](https://support.google.com/googleplay/android-developer/answer/9858738).
 
 ![GhostChat mobile interface preview](docs/ghostchat-mobile-preview.svg)
 
@@ -176,6 +172,3 @@ These are historical results and do not certify the current branch. CI correctio
 
 All version 0.1.1 release information, historical test evidence, bilingual Play listing copy, known limitations, and the remaining release checklist are consolidated in [RELEASE-0.1.1.md](RELEASE-0.1.1.md). The privacy policy remains a separate draft in [PRIVACY-POLICY-DRAFT.md](PRIVACY-POLICY-DRAFT.md).
 
-## Creator and copyright
-
-GhostChat was created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original project material owned by the copyright holder. Unauthorized copying, modification, and redistribution of original GhostChat material are prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).

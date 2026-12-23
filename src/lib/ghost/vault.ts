@@ -141,6 +141,13 @@ export function clearPersisted(): void {
   localStorage.removeItem(STORAGE_KEY);
 }
 
+/** Clear conversations while preserving the vault identity and private keys. */
+export function clearConversationData(vault: Unlocked): Unlocked {
+  const record: Persisted = { ...vault.record, threads: [] };
+  savePersisted(record);
+  return { ...vault, record, threads: [] };
+}
+
 function ownCard(record: Persisted): PublicCard {
   return parseCard(record.card);
 }

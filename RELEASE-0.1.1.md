@@ -8,6 +8,14 @@
 
 This file is the single release record for version 0.1.1. It consolidates the former release note, release test report, Play listing draft/status, and Play release checklist.
 
+## Product and pricing update — 23 December 2026
+
+The requested model is a **7-day trial** with a planned **5-minute per-chat session limit**, plus a **€4.99 one-time full version**. Automatic deletion of trial chat data on sign-out, trial enforcement, paid entitlements, and purchase verification are **not implemented or verified**. The Revolut link is reserved for voluntary development donations only and must not unlock app features. Digital-feature purchases for a Play-distributed app generally require Google Play Billing unless an applicable exception/program is approved and enrolled. Do not publish paid access until the billing and entitlement flow passes testing.
+
+### Short public update (draft — not a release announcement)
+
+GhostChat 0.1.1 remains in prerelease testing. The planned offer is a 7-day trial and a €4.99 one-time full version. The 5-minute trial chat cap, sign-out data clearing, and purchase verification are not active yet. Revolut remains a voluntary donation option only. Security, device, billing, and store-release checks remain in progress.
+
 ## Release contents
 
 - WebRTC signaling handling for duplicate/stale SDP and polite-peer rollback.
@@ -47,6 +55,11 @@ These are historical results, not proof that the current branch is green. CI fix
 - [ ] Verify app-swiped-away and Android Force stop behavior. Force stop prevents FCM delivery until the user launches the app again.
 - [ ] Resolve the old 0.1.0 local-vault migration blocker before advising existing users to replace the app.
 - [ ] Review and publish a complete privacy policy at a public HTTPS URL.
+- [ ] Implement and test the 7-day trial expiry, 5-minute per-chat limit, and trial data clearing on sign-out; do not advertise any control as active until verified.
+- [ ] Configure Google Play Billing for the one-time €4.99 lifetime purchase and verify purchases and entitlements securely; the responsible publisher must complete store-account setup.
+- [ ] Do not promise 24/7 or live-chat support until an actual support team and coverage process exist.
+- [ ] Do not advertise enhanced encryption until the implementation is complete, independently reviewed, and documented.
+- [ ] Keep the Revolut link strictly as an optional voluntary donation that unlocks no digital features.
 - [ ] Complete Play Console Data safety, app access, content rating, target audience, ads declaration, pricing, and country availability accurately.
 - [ ] Prepare final 512 × 512 PNG app icon, 1024 × 500 feature graphic, and real-device screenshots. Repository SVGs are illustrative only.
 - [ ] Run accessibility checks and review their actual report. WCAG 2.2 AA conformance is not currently verified.
