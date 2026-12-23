@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, Fingerprint, LockKeyhole, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowDown, Fingerprint, Heart, LockKeyhole, MessageCircle, ShieldCheck } from "lucide-react";
 import { GhostApp } from "@/components/ghost/shell";
 
 export const Route = createFileRoute("/")({ component: Home });
@@ -40,22 +40,31 @@ function Home() {
         </ul>
 
         <section id="pricing" className="mt-8 scroll-mt-8 rounded-3xl border border-border bg-surface/90 p-5 sm:p-6">
-          <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">Simple pricing</p>
-          <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
-            <div><h2 className="text-2xl font-semibold">7-day free trial</h2><p className="mt-1 text-sm leading-6 text-muted">Try GhostChat before deciding.</p></div>
-            <span className="rounded-full border border-accent/30 px-3 py-1 text-sm font-semibold text-accent">Free</span>
+          <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">Choose your version</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <article className="rounded-2xl border border-border bg-elevated p-4">
+              <p className="text-xs font-semibold tracking-widest text-accent uppercase">Trial</p>
+              <h2 className="mt-2 text-2xl font-semibold">7 days free</h2>
+              <p className="mt-2 text-sm leading-6 text-muted">Planned trial limits: up to 5 minutes per chat session. Trial data-clearing on sign-out is not implemented or verified yet.</p>
+              <a href="#app-preview" className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-ink">Open trial preview</a>
+            </article>
+            <article className="rounded-2xl border border-accent/40 bg-surface p-4">
+              <p className="text-xs font-semibold tracking-widest text-accent uppercase">Full version</p>
+              <h2 className="mt-2 text-2xl font-semibold">€4.99 <span className="text-sm font-normal text-muted">one-time</span></h2>
+              <p className="mt-2 text-sm leading-6 text-muted">Planned lifetime version. Purchase and entitlement are not active in this preview.</p>
+              <ul className="mt-3 space-y-1 text-xs leading-5 text-muted">
+                <li>• Full chat experience</li>
+                <li>• Enhanced encryption: not implemented or independently verified</li>
+                <li>• 24/7 and live-chat support: not currently available</li>
+              </ul>
+              <button type="button" disabled aria-disabled="true" className="mt-4 w-full cursor-not-allowed rounded-xl border border-border px-4 py-3 text-sm font-semibold text-muted opacity-70">Coming after Play Billing setup</button>
+            </article>
           </div>
-          <div className="my-5 border-t border-border" />
-          <div className="flex flex-wrap items-end justify-between gap-3">
-            <div><h3 className="text-xl font-semibold">Lifetime access</h3><p className="mt-1 text-sm leading-6 text-muted">One-time payment. No monthly subscription.</p></div>
-            <span className="text-3xl font-semibold tabular-nums">$5</span>
-          </div>
-          <div aria-disabled="true" className="mt-5 flex w-full items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm font-semibold text-accent">
-            <span>Paid version · Lifetime access</span>
-            <span className="tabular-nums">US$5 · one-time</span>
-          </div>
-          <p className="mt-3 text-xs leading-5 text-muted">Not available for purchase in this preview. The 7-day trial, 5-minute per-chat trial limit, Google Play Billing, and secure purchase verification are not active yet. No payment is collected on this page.</p>
-          <p className="mt-2 text-xs leading-5 text-muted">The paid version may be offered only after the responsible publisher completes Google Play setup and purchase verification.</p>
+          <p className="mt-4 text-xs leading-5 text-muted">For a Google Play release, digital app features must use Google Play Billing unless an approved policy exception or enrolled EEA program applies. Revolut is kept separate as a voluntary development donation only; it does not unlock features.</p>
+          <a href="https://revolut.me/krunos70u8" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm font-semibold text-accent transition hover:bg-accent/15">
+            <Heart className="size-4" /> Donate to support development
+          </a>
+          <p className="mt-2 text-center text-xs text-muted">Voluntary donation only. It does not purchase or unlock any app feature.</p>
         </section>
         <section id="how-it-works" className="mt-8 scroll-mt-8 rounded-3xl border border-border bg-surface/80 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
@@ -79,7 +88,7 @@ function Home() {
         </section>
         <p className="mt-5 text-xs leading-5 text-muted">Created by <strong>brijaZG</strong>. Copyright © 2026 brijaZG. All rights reserved for original project material. Offline delivery and notifications still require production configuration and real-device testing.</p>
       </aside>
-      <section aria-label="Interactive Ghost Chat app preview" className="relative mx-auto flex w-full md:max-w-[420px] md:py-8 lg:max-w-none lg:py-0">
+      <section id="app-preview" aria-label="Interactive Ghost Chat app preview" className="relative mx-auto flex w-full md:max-w-[420px] md:py-8 lg:max-w-none lg:py-0">
         <GhostApp />
       </section>
     </main>
