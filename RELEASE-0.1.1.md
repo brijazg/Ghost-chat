@@ -8,6 +8,16 @@
 
 This file is the single release record for version 0.1.1. It consolidates the former release note, release test report, Play listing draft/status, and Play release checklist.
 
+## Product and pricing update — 23 December 2026
+
+The requested commercial model is a **7-day free trial** followed by **US$5 one-time payment for lifetime access**, with no recurring subscription. The requested trial rule also limits each chat session to **5 minutes**.
+
+These controls are **not implemented or verified in this candidate**. No payment is collected from the website, and the previous external donation link is not a purchase mechanism. Before paid distribution, the responsible adult publisher must complete Google Play setup; the app must implement and test the trial rules, Google Play Billing, purchase verification, and durable lifetime entitlement. Do not publish this candidate as a paid release until those checks pass.
+
+### Short public update (draft — not a release announcement)
+
+GhostChat 0.1.1 is still in prerelease testing. The project is preparing a 7-day trial and a one-time US$5 lifetime version. Payment and trial controls are not active yet. Security, device, and store-release checks remain in progress.
+
 ## Release contents
 
 - WebRTC signaling handling for duplicate/stale SDP and polite-peer rollback.
@@ -47,6 +57,8 @@ These are historical results, not proof that the current branch is green. CI fix
 - [ ] Verify app-swiped-away and Android Force stop behavior. Force stop prevents FCM delivery until the user launches the app again.
 - [ ] Resolve the old 0.1.0 local-vault migration blocker before advising existing users to replace the app.
 - [ ] Review and publish a complete privacy policy at a public HTTPS URL.
+- [ ] Implement and test the 7-day trial expiry and the requested 5-minute per-chat trial limit; do not advertise either as active until verified.
+- [ ] Configure Google Play Billing for the one-time US$5 lifetime purchase and verify purchases and entitlements securely; the responsible adult publisher must complete store-account setup.
 - [ ] Complete Play Console Data safety, app access, content rating, target audience, ads declaration, pricing, and country availability accurately.
 - [ ] Prepare final 512 × 512 PNG app icon, 1024 × 500 feature graphic, and real-device screenshots. Repository SVGs are illustrative only.
 - [ ] Run accessibility checks and review their actual report. WCAG 2.2 AA conformance is not currently verified.
