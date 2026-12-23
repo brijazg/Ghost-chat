@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, Fingerprint, Heart, LockKeyhole, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowDown, Fingerprint, LockKeyhole, MessageCircle, ShieldCheck } from "lucide-react";
 import { GhostApp } from "@/components/ghost/shell";
 
 export const Route = createFileRoute("/")({ component: Home });
@@ -13,6 +13,7 @@ function Home() {
           <p className="text-sm font-semibold tracking-[0.24em] text-accent uppercase">Ghost Chat</p>
           <span className="rounded-full border border-accent/30 bg-accent/5 px-2.5 py-1 text-[10px] font-medium tracking-wider text-accent uppercase">Private messenger</span>
         </div>
+        <p className="mt-2 text-[11px] text-muted">Created by brijaZG · Copyright © 2026</p>
         <h1 className="mt-5 max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
           Private messages. Your keys stay on your device.
         </h1>
@@ -49,11 +50,12 @@ function Home() {
             <div><h3 className="text-xl font-semibold">Lifetime access</h3><p className="mt-1 text-sm leading-6 text-muted">One-time payment. No monthly subscription.</p></div>
             <span className="text-3xl font-semibold tabular-nums">$5</span>
           </div>
-          <p className="mt-4 text-xs leading-5 text-muted">Trial activation and paid entitlement are not yet enabled in this build. Secure store billing and server-side entitlement verification are required before purchase can be offered.</p>
-          <a href="https://revolut.me/krunos70u8" target="_blank" rel="noreferrer" className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm font-semibold text-accent transition hover:bg-accent/15">
-            <Heart className="size-4" /> Support development with a donation
-          </a>
-          <p className="mt-2 text-center text-xs text-muted">Donations are voluntary and do not unlock paid features.</p>
+          <div aria-disabled="true" className="mt-5 flex w-full items-center justify-between gap-3 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm font-semibold text-accent">
+            <span>Paid version · Lifetime access</span>
+            <span className="tabular-nums">US$5 · one-time</span>
+          </div>
+          <p className="mt-3 text-xs leading-5 text-muted">Not available for purchase in this preview. The 7-day trial, 5-minute per-chat trial limit, Google Play Billing, and secure purchase verification are not active yet. No payment is collected on this page.</p>
+          <p className="mt-2 text-xs leading-5 text-muted">The paid version may be offered only after the responsible publisher completes Google Play setup and purchase verification.</p>
         </section>
         <section id="how-it-works" className="mt-8 scroll-mt-8 rounded-3xl border border-border bg-surface/80 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
