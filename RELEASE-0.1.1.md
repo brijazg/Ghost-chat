@@ -32,12 +32,12 @@ The earlier candidate commit `9f36ff5e6e3d796b74f1ceda6abee0b2dd884a6af170d0a549
 - [Web/server CI, TypeScript, unit tests, production build and Android debug APK](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872) — both jobs passed at that time.
 - [Android debug APK workflow](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665) — build and artifact upload passed at that time.
 
-These are historical results, not proof that the current branch is green. The GitHub Actions attempts on the current maintenance work have been affected by the repository account's failed payment authorization. The current CI fixes are in [PR #79](https://github.com/brijazg/Ghost-chat/pull/79), which remains open and has not yet been validated by a successful Actions run. No current green result is claimed.
+These are historical results, not proof that the current branch is green. CI fixes from [PR #79](https://github.com/brijazg/Ghost-chat/pull/79) were merged into `main` on 23 December 2026 in commit [`0e7cedf`](https://github.com/brijazg/Ghost-chat/commit/0e7cedfd8050d20f6674606d51b6260e9448dcb8e4bb1fdf26b2053e35be6b8f). Current GitHub Actions attempts on that commit are **not green**: Android debug, Security/test, and CodeQL report failures; the first axe and E2E attempts also report failures, while later axe/E2E runs were skipped. The available job records contain no executed steps and downloadable logs were unavailable, so the failures cannot be attributed to application test assertions and no successful test/build result can be claimed. The PR record reports a GitHub billing-authorization lock; restore Actions access and obtain fresh runs before claiming validation. Vercel commit statuses are mixed, with both successful and failed checks.
 
 ## Required before public release
 
 - [ ] Restore GitHub Actions access; resolve the failed billing authorization with GitHub Support/bank. Do not retry an unexplained charge.
-- [ ] Merge PR #79 only after its checks can run and pass.
+- [x] Merge PR #79 into `main` (commit `0e7cedf`). Fresh Actions validation is still blocked; see the current validation record above.
 - [ ] Verify Render production deployment and confirm database migration `migrations/202612170001_offline_delivery.sql` is applied.
 - [ ] Confirm server-side Render variable `FIREBASE_SERVICE_ACCOUNT_JSON` (or supported legacy `FIREBASE_SERVICE_ACCOUNT`) contains valid service-account JSON with FCM send permission. Keep it server-side only.
 - [ ] Confirm Firebase project matches the Android client configuration.
