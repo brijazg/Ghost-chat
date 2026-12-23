@@ -19,8 +19,7 @@ jobs:
       - run:
           name: Enable pinned pnpm
           command: |
-            sudo corepack enable
-            corepack prepare pnpm@12.29.0 --activate
+            npm install -g pnpm@12.29.0
             pnpm --version
       - run:
           name: Install dependencies from the committed lockfile
@@ -70,8 +69,7 @@ jobs:
       - run:
           name: Enable pinned pnpm and install dependencies
           command: |
-            sudo corepack enable
-            corepack prepare pnpm@12.29.0 --activate
+            npm install -g pnpm@12.29.0
             pnpm install --frozen-lockfile --prefer-offline
       - run:
           name: Build debug APK
@@ -91,8 +89,7 @@ jobs:
       - run:
           name: Enable pinned pnpm and install dependencies
           command: |
-            sudo corepack enable
-            corepack prepare pnpm@12.29.0 --activate
+            npm install -g pnpm@12.29.0
             pnpm install --frozen-lockfile --prefer-offline
       - run:
           name: Install axe-core
