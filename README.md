@@ -16,6 +16,8 @@ Android messenger with a passphrase-protected local vault and end-to-end encrypt
 - **Support:** 24/7 and live-chat support are not currently staffed or available; do not promise these services in store copy until a real support operation exists.
 - **Donations:** the Revolut link is for voluntary development donations only. A donation does not unlock paid features or extend a trial.
 
+[Donate to support GhostChat development via Revolut](https://revolut.me/krunos70u8)
+
 For a Play-distributed app, purchases that unlock digital app features generally must use Google Play Billing unless the app is eligible for and enrolled in an applicable exception/program. A Revolut donation link must remain a genuine optional contribution and must not act as an alternate checkout for digital features. See [Google Play Payments policy](https://support.google.com/googleplay/android-developer/answer/9858738).
 
 ![GhostChat mobile interface preview](docs/ghostchat-mobile-preview.svg)
