@@ -14,6 +14,7 @@ import { bytesToB64, randomId } from "./bytes";
 import {
   acceptDrop,
   clearPersisted,
+  clearConversationData,
   importVaultBackup,
   createThread,
   createVault,
@@ -43,6 +44,7 @@ type GhostApi = {
   create: (codename: string, passphrase: string) => Promise<boolean>;
   unlock: (passphrase: string) => Promise<boolean>;
   lock: () => void;
+  endTrial: () => void;
   shred: () => void;
   createThread: (input: {
     title: string;
@@ -245,6 +247,20 @@ export function GhostProvider({ children }: { children: ReactNode }) {
         .then((fp) => setFingerprint(fp))
         .catch(() => setFingerprint(null));
     }
+  }, []);
+
+  const endTrial = useCallback(() => {
+    clearBurns();
+    const current = vaultRef.current;
+    if (current) {
+      clearConversationData(current);
+      setFingerprint(current.fingerprint);
+    }
+    vaultRef.current = null;
+    setVault(null);
+    setError(null);
+    setNotice("Trial ended. Conversations and messages were cleared; your Ghost ID and keys were kept.");
+    setStatus("locked");
   }, []);
 
   const shred = useCallback(() => {
@@ -619,6 +635,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       create,
       unlock,
       lock,
+      endTrial,
       shred,
       createThread: makeThread,
       send,
@@ -639,6 +656,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       create,
       unlock,
       lock,
+      endTrial,
       shred,
       makeThread,
       send,
