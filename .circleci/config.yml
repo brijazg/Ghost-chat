@@ -41,7 +41,7 @@ jobs:
 
   android-debug:
     docker:
-      - image: cimg/android:2024.01.1
+      - image: cimg/android:2025.10.1
     working_directory: ~/project
     environment:
       VITE_GHOSTCHAT_SIGNALING_URL: https://ghost-chat-1-r8bj.onrender.com
@@ -49,19 +49,18 @@ jobs:
     steps:
       - checkout
       - run:
-          name: Install Node.js 22
+          name: Verify build toolchain
           command: |
-            curl -fsSL https://deb.nodesource.com/setup_22.x | sudo -E bash -
-            sudo apt-get install -y nodejs
             node --version
             npm --version
+            java --version
+            gradle --version
       - run:
           name: Install Android SDK 36 packages
           command: |
-            SDKMANAGER="$(find "${ANDROID_HOME:-/opt/android-sdk}/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
-            test -x "$SDKMANAGER"
-            yes | "$SDKMANAGER" --licenses || true
-            "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+            command -v sdkmanager
+            yes | sdkmanager --licenses || true
+            sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - run:
           name: Install dependencies
           command: npm ci --no-audit --no-fund
