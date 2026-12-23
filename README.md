@@ -8,16 +8,15 @@
 
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.
 
-## Pricing and payment status
+## Versions, pricing, and payment status
 
-The requested product model is a **7-day free trial**, followed by a **one-time US$5 payment for lifetime access**. There is no monthly subscription. The requested trial rule also limits each chat session to **5 minutes**.
+- **Trial:** planned 7-day trial with a 5-minute maximum per chat session. Clearing trial chats and local data on sign-out is a requested behavior, not implemented or verified yet.
+- **Full version:** planned one-time price **€4.99** for lifetime access. The purchase flow and entitlement verification are not active in this build.
+- **Enhanced encryption:** the current code uses PBKDF2-SHA-256 (600,000 rounds), P-256, HKDF-SHA-256, and AES-256-GCM. A separate enhanced-encryption upgrade has not been implemented or independently audited.
+- **Support:** 24/7 and live-chat support are not currently staffed or available; do not promise these services in store copy until a real support operation exists.
+- **Donations:** the Revolut link is for voluntary development donations only. A donation does not unlock paid features or extend a trial.
 
-**Not active in this build:** trial start/expiry, the 5-minute per-chat limit, Google Play Billing, purchase verification, and lifetime entitlements have not been implemented and validated. The landing page does not collect payments. The paid version must not be offered until the responsible adult publisher has configured the official Google Play purchase flow and the app verifies entitlements securely.
-
-No external donation or Revolut link is used as a substitute for purchasing the app. A payment must never be represented as completed by a client-only button.
-
-
-
+For a Play-distributed app, purchases that unlock digital app features generally must use Google Play Billing unless the app is eligible for and enrolled in an applicable exception/program. A Revolut donation link must remain a genuine optional contribution and must not act as an alternate checkout for digital features. See [Google Play Payments policy](https://support.google.com/googleplay/android-developer/answer/9858738).
 
 ![GhostChat mobile interface preview](docs/ghostchat-mobile-preview.svg)
 
