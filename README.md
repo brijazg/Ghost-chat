@@ -1,12 +1,28 @@
-# Ghost Chat 0.1.1
+# GhostChat — product and developer documentation
 
 > Created by **brijaZG** · Copyright © 2026 brijaZG. All rights reserved for original project material. See [LICENSE](LICENSE) for usage restrictions.
 
 ![GhostChat app artwork](assets/ghostchat-app-icon.svg)
 
-> **Current published version:** 0.1.1 (prerelease). This README documents the current 0.1.1 candidate; it does not announce an unverified 0.1.2 release.
+**Release status:** development update in progress. This page does not announce a final release.
 
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.
+
+## Trial, lifetime price, and donations
+
+The planned commercial model is a **7-day free trial**, followed by a **one-time US$5 payment for lifetime access**. There is no monthly subscription.
+
+**Important:** these are product terms, not an active entitlement system yet. This repository update only adds the pricing information to the landing page. Trial start/expiry, purchase verification, and lifetime entitlement must be implemented and tested server-side with an approved store-billing flow before the paid release is published. Do not collect payment or promise access through an unverified client-side button.
+
+Development donations are optional and separate from purchasing GhostChat. Donations do not unlock features and do not extend the trial.
+
+[Support GhostChat development with a voluntary Revolut donation](https://revolut.me/krunos70u8)
+
+## Copyright
+
+GhostChat was created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original GhostChat source code, documentation, branding, and assets owned by the copyright holder. Third-party dependencies and materials remain subject to their own licenses. See [LICENSE](LICENSE).
+
+
 
 ![GhostChat mobile interface preview](docs/ghostchat-mobile-preview.svg)
 
