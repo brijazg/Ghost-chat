@@ -70,9 +70,8 @@ jobs:
       - run:
           name: Enable pinned pnpm and install dependencies
           command: |
-            sudo corepack enable
-            corepack prepare pnpm@12.29.0 --activate
-            pnpm install --frozen-lockfile --prefer-offline
+            sudo npm install -g pnpm@12.29.0
+            pnpm install --frozen-lockfile
       - run:
           name: Build debug APK
           command: npm run apk
