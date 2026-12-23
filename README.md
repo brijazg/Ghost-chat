@@ -1,5 +1,7 @@
 # Ghost Chat 0.1.1
 
+> Created by **brijaZG** · Copyright © 2026 brijaZG. All rights reserved for original project material. See [LICENSE](LICENSE) for usage restrictions.
+
 ![GhostChat app artwork](assets/ghostchat-app-icon.svg)
 
 > **Current published version:** 0.1.1 (prerelease). This README documents the current 0.1.1 candidate; it does not announce an unverified 0.1.2 release.
@@ -114,7 +116,7 @@ The signaling server exchanges temporary peer presence and WebRTC offer/answer/I
 
 Android 16 / API 36 is the target level required for new apps and app updates submitted from 31 August 2026. See [Google Play's target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878).
 
-A successful debug build is only one release gate. Before submission, the publisher still needs to build and inspect the signed AAB, test it on physical devices, publish a complete privacy policy, complete the Data safety and other Play Console declarations, and prepare the store graphics and screenshots. See [PLAY-STORE-RELEASE-CHECKLIST.md](PLAY-STORE-RELEASE-CHECKLIST.md) and [PLAY-STORE-LISTING-DRAFT.md](PLAY-STORE-LISTING-DRAFT.md).
+A successful debug build is only one release gate. Before submission, the publisher still needs to build and inspect the signed AAB, test it on physical devices, publish a complete privacy policy, complete the Data safety and other Play Console declarations, and prepare the store graphics and screenshots. See the consolidated [RELEASE-0.1.1.md](RELEASE-0.1.1.md) for the release notes, test history, Play listing copy, and remaining release checklist.
 
 The privacy policy in [PRIVACY-POLICY-DRAFT.md](PRIVACY-POLICY-DRAFT.md) is a draft and must not be presented as a published policy until it has been reviewed and hosted at a public HTTPS URL.
 
@@ -142,26 +144,22 @@ The source package is configured for Render's Node web service (Nitro `node-serv
 
 The service being live does not replace two-device verification of registration, signaling, TURN negotiation, message encryption/decryption, and reconnect behaviour.
 
-## License
+## Copyright and license
 
-MIT. See [LICENSE](LICENSE).
+Created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original project material. Unauthorized copying, modification, or redistribution of original GhostChat material is prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
 
-## Latest automated validation (20 December 2026)
+## Validation status
 
-The previously recorded 0.1.1 candidate at commit `9f36ff5e6e3d796b74f1ceda6abee0b2dd884a6af170d0a54953c2e1ee6be48d` passed the GitHub Actions checks listed below. A newer accessibility-audit workflow has been added on the `accessibility/axe-wcag-audit` branch; its first GitHub Actions attempts ended before runner steps started, so **no axe results have been produced and WCAG conformance is not yet verified**. Do not treat the accessibility audit as passed.
+Historical baseline checks on the earlier 0.1.1 candidate passed:
+- [Web/server CI and Android debug build](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872).
+- [Additional Android debug APK build](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665).
 
-- [Web/server CI, TypeScript, unit tests, production build and Android debug APK](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872) — both jobs passed.
-- [Android debug APK workflow](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665) — build and artifact upload passed.
+These are historical results and do not certify the current branch. CI corrections from [PR #79](https://github.com/brijazg/Ghost-chat/pull/79) were merged into `main` on 23 December 2026 in commit [`0e7cedf`](https://github.com/brijazg/Ghost-chat/commit/0e7cedfd8050d20f6674606d51b6260e9448dcb8e4bb1fdf26b2053e35be6b8f). Current GitHub Actions attempts on that commit are **not green**: the Android debug, Security/test, and CodeQL workflows report failures; the first axe and E2E attempts also report failures, while later axe/E2E runs were skipped. The available job records contain no executed steps and downloadable logs were unavailable, so these results do not establish that the source tests themselves ran or passed. The PR record reports a GitHub billing-authorization lock; restore Actions access and obtain fresh runs before claiming validation. Vercel commit statuses are mixed (some successful and some failed). Do not treat Actions, accessibility, signed AAB, Render production configuration, Firebase/FCM delivery, or two-device testing as passed until fresh evidence is available.
 
-These results verify automated CI only. They do not verify a signed release AAB, Render production configuration, Firebase/FCM delivery, or two-device physical testing. See [RELEASE-TEST-REPORT.md](RELEASE-TEST-REPORT.md) and [PLAY-STORE-RELEASE-CHECKLIST.md](PLAY-STORE-RELEASE-CHECKLIST.md) for the remaining release gates.
+## Release documentation
 
-The latest checks on the current `main` commit (`601de2f`) on 20 December 2026 are **failed**: CodeQL Advanced run [50641849360](https://github.com/brijazg/Ghost-chat/actions/runs/50641849360), Security and test recheck [50641849316](https://github.com/brijazg/Ghost-chat/actions/runs/50641849316), and Android debug APK [50641849321](https://github.com/brijazg/Ghost-chat/actions/runs/50641849321). GitHub returned no job steps or downloadable logs for these attempts, so the failure cause is not yet established. These failures must be resolved and the workflows rerun before treating the current `main` commit as green.
+All version 0.1.1 release information, historical test evidence, bilingual Play listing copy, known limitations, and the remaining release checklist are consolidated in [RELEASE-0.1.1.md](RELEASE-0.1.1.md). The privacy policy remains a separate draft in [PRIVACY-POLICY-DRAFT.md](PRIVACY-POLICY-DRAFT.md).
 
+## Creator and copyright
 
-## Project update (20 December 2026)
-
-- The current published candidate remains **0.1.1**; no 0.1.2 release is claimed by this documentation update.
-- An axe-core accessibility workflow is under review in [PR #68](https://github.com/brijazg/Ghost-chat/pull/68).
-- The Vercel preview deployment for the audit branch is available at [preview URL](https://ghost-chat-a8jc-git-accessibility-axe-wcag-audit-acme-bf3c.vercel.app). This is a preview, not a production release.
-- The accessibility workflow must be rerun and produce a real report before merging or claiming WCAG 2.2 AA conformance.
-- Repository artwork is provided at [assets/ghostchat-app-icon.svg](assets/ghostchat-app-icon.svg). It is illustrative README artwork, not a Play Store-ready 512 × 512 PNG icon or a real-device screenshot.
+GhostChat was created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original project material owned by the copyright holder. Unauthorized copying, modification, and redistribution of original GhostChat material are prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).

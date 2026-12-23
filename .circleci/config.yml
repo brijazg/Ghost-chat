@@ -1,0 +1,118 @@
+version: 2.1
+
+parameters:
+  target_url:
+    type: string
+    default: ""
+
+jobs:
+  web-quality:
+    docker:
+      - image: cimg/node:22.20
+    working_directory: ~/project
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - pnpm-v1-{{ checksum "pnpm-lock.yaml" }}
+            - pnpm-v1-
+      - run:
+          name: Enable pinned pnpm
+          command: |
+            corepack enable
+            corepack prepare pnpm@12.29.0 --activate
+            pnpm --version
+      - run:
+          name: Install dependencies from the committed lockfile
+          command: pnpm install --frozen-lockfile --prefer-offline
+      - save_cache:
+          key: pnpm-v1-{{ checksum "pnpm-lock.yaml" }}
+          paths:
+            - ~/.local/share/pnpm/store
+      - run:
+          name: TypeScript checks
+          command: npm run typecheck
+      - run:
+          name: Authentication invariants
+          command: npm run check:auth
+      - run:
+          name: Unit tests
+          command: npm test
+      - run:
+          name: ESLint
+          command: npm run lint
+      - run:
+          name: Production-mode web build
+          command: npm run build:dev
+
+  android-debug:
+    docker:
+      - image: cimg/android:2025.10.1-node
+    working_directory: ~/project
+    environment:
+      VITE_GHOSTCHAT_SIGNALING_URL: https://ghost-chat-1-r8bj.onrender.com
+      GHOSTCHAT_BUILD_TYPE: debug
+    steps:
+      - checkout
+      - run:
+          name: Verify build toolchain
+          command: |
+            node --version
+            npm --version
+            java --version
+            gradle --version
+      - run:
+          name: Install Android SDK 36 packages
+          command: |
+            command -v sdkmanager
+            yes | sdkmanager --licenses || true
+            sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - run:
+          name: Enable pinned pnpm and install dependencies
+          command: |
+            corepack enable
+            corepack prepare pnpm@12.29.0 --activate
+            pnpm install --frozen-lockfile --prefer-offline
+      - run:
+          name: Build debug APK
+          command: npm run apk
+      - store_artifacts:
+          path: dist/GhostChat-0.1.1-debug.apk
+          destination: GhostChat-0.1.1-debug.apk
+
+  accessibility-audit:
+    docker:
+      - image: cimg/node:22.20-browsers
+    working_directory: ~/project
+    environment:
+      TARGET_URL: << pipeline.parameters.target_url >>
+    steps:
+      - checkout
+      - run:
+          name: Enable pinned pnpm and install dependencies
+          command: |
+            corepack enable
+            corepack prepare pnpm@12.29.0 --activate
+            pnpm install --frozen-lockfile --prefer-offline
+      - run:
+          name: Install axe-core
+          command: npm install --no-save --package-lock=false --no-audit --no-fund axe-core
+      - run:
+          name: Install Playwright Chromium
+          command: pnpm exec playwright install --with-deps chromium
+      - run:
+          name: Run WCAG 2.2 AA audit
+          command: node scripts/accessibility-audit.mjs
+
+workflows:
+  build-and-test:
+    jobs:
+      - web-quality
+      - android-debug
+
+  live-accessibility-audit:
+    when:
+      not:
+        equal: ["", << pipeline.parameters.target_url >>]
+    jobs:
+      - accessibility-audit
