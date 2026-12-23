@@ -4,9 +4,10 @@
 
 ![GhostChat app artwork](assets/ghostchat-app-icon.svg)
 
- > **Release status:** development update in progress. This page does not announce a final release.
+**Release status:** development update in progress. This page does not announce a final release.
 
-Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.\n
+Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.
+
 ## Trial, lifetime price, and donations
 
 The planned commercial model is a **7-day free trial**, followed by a **one-time US$5 payment for lifetime access**. There is no monthly subscription.
