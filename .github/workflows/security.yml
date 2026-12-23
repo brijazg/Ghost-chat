@@ -57,7 +57,7 @@ jobs:
       - name: Start Vite dev server for authentication invariant check
         shell: bash
         run: |
-          npm run dev > /tmp/ghostchat-vite.log 2>&1 &
+          setsid npm run dev > /tmp/ghostchat-vite.log 2>&1 &
           echo "$!" > /tmp/ghostchat-vite.pid
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:8080/__app-env > /dev/null; then
@@ -78,7 +78,7 @@ jobs:
         shell: bash
         run: |
           if [ -f /tmp/ghostchat-vite.pid ]; then
-            kill "$(cat /tmp/ghostchat-vite.pid)" 2>/dev/null || true
+            kill -- "-$(cat /tmp/ghostchat-vite.pid)" 2>/dev/null || true
           fi
 
       - name: Run unit tests
