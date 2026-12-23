@@ -153,6 +153,9 @@ export function Me() {
         <Button variant="quiet" onClick={ghost.lock}>
           Lock
         </Button>
+        <Button variant="quiet" onClick={ghost.endTrial}>
+          End trial &amp; clear chats
+        </Button>
         {armed ? (
           <div className="flex flex-col gap-2 rounded-2xl border border-danger p-3">
             <p className="text-sm text-danger">Type SHRED. This forgets the vault forever.</p>
