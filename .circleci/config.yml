@@ -19,6 +19,7 @@ jobs:
       - run:
           name: Enable pinned pnpm
           command: |
+            sudo npm install -g corepack@latest
             sudo corepack enable
             corepack prepare pnpm@12.29.0 --activate
             pnpm --version
@@ -70,6 +71,7 @@ jobs:
       - run:
           name: Enable pinned pnpm and install dependencies
           command: |
+            sudo npm install -g corepack@latest
             sudo corepack enable
             corepack prepare pnpm@12.29.0 --activate
             pnpm install --frozen-lockfile --prefer-offline
@@ -91,6 +93,7 @@ jobs:
       - run:
           name: Enable pinned pnpm and install dependencies
           command: |
+            sudo npm install -g corepack@latest
             sudo corepack enable
             corepack prepare pnpm@12.29.0 --activate
             pnpm install --frozen-lockfile --prefer-offline
