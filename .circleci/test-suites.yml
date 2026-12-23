@@ -1,0 +1,17 @@
+---
+name: ghostchat
+discover: |
+  find scripts -type f -name '*.test.mjs' -print
+  printf '%s\n' \
+    src/lib/app-data/app-data.test.ts \
+    src/lib/app-data/readiness-schedule.test.ts \
+    src/lib/auth/gate-identity.test.ts \
+    src/lib/auth/sign-in-gate.test.ts \
+    src/lib/preview-path-prefix.test.ts
+run: >-
+  node --experimental-strip-types --test
+  --test-reporter=junit
+  --test-reporter-destination="<< outputs.junit >>"
+  << test.atoms >>
+options:
+  store-test-results: true
