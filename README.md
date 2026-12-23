@@ -11,12 +11,12 @@ Android messenger with a passphrase-protected local vault and end-to-end encrypt
 ## Versions, pricing, and payment status
 
 - **Trial:** planned 7-day trial with a 5-minute maximum per chat session. Clearing trial chats and local data on sign-out is a requested behavior, not implemented or verified yet.
-- **Full version:** planned one-time price **€4.99** for lifetime access. The purchase flow and entitlement verification are not active in this build.
+- **Full version:** planned one-time price **$4.99 USD** for lifetime access. The purchase flow and entitlement verification are not active in this build.
 - **Enhanced encryption:** the current code uses PBKDF2-SHA-256 (600,000 rounds), P-256, HKDF-SHA-256, and AES-256-GCM. A separate enhanced-encryption upgrade has not been implemented or independently audited.
 - **Support:** 24/7 and live-chat support are not currently staffed or available; do not promise these services in store copy until a real support operation exists.
 - **Donations:** the Revolut link is for voluntary development donations only. A donation does not unlock paid features or extend a trial.
 
-[Donate to support GhostChat development via Revolut](https://revolut.me/krunos70u8)
+[Donate to support GhostChat development via Revolut](https://revolut.me/krunos70u8) (voluntary donations only; no feature unlock)
 
 For a Play-distributed app, purchases that unlock digital app features generally must use Google Play Billing unless the app is eligible for and enrolled in an applicable exception/program. A Revolut donation link must remain a genuine optional contribution and must not act as an alternate checkout for digital features. See [Google Play Payments policy](https://support.google.com/googleplay/android-developer/answer/9858738).
 
@@ -26,7 +26,13 @@ For a Play-distributed app, purchases that unlock digital app features generally
 
 **Getting started:** See [docs/HOW-IT-WORKS.md](docs/HOW-IT-WORKS.md) for setup, Ghost ID exchange, live chats, Drop capsules, backups, and known limitations.
 
-**Project:** [GitHub repository](https://github.com/brijazg/Ghost-chat) · **Web service:** [GhostChat service](https://ghost-chat-1-r8bj.onrender.com)
+**Project:** [GitHub repository](https://github.com/brijazg/Ghost-chat) · **Web app:** [Open GhostChat](https://ghost-chat-wheat.vercel.app) · **Android builds:** [GitHub Releases](https://github.com/brijazg/Ghost-chat/releases) (no current APK/AAB asset is attached to the latest prerelease) · **Signaling service:** [GhostChat service](https://ghost-chat-1-r8bj.onrender.com)
+
+## Open Collective and project support
+
+GhostChat is an independently developed project by brijaZG. Open Collective support is being prepared; the public collective URL has not yet been confirmed, so no unverified donation link is published here. The Revolut link above is a separate voluntary donation option and does not unlock paid features. See [Open Collective launch and registration guide](docs/OPENCOLLECTIVE-LAUNCH.md).
+
+![GhostChat launch artwork](docs/ghostchat-launch-banner.svg)
 
 ## Current build
 
