@@ -50,14 +50,14 @@ function Home() {
             </article>
             <article className="rounded-2xl border border-accent/40 bg-surface p-4">
               <p className="text-xs font-semibold tracking-widest text-accent uppercase">Full version</p>
-              <h2 className="mt-2 text-2xl font-semibold">€4.99 <span className="text-sm font-normal text-muted">one-time</span></h2>
+              <h2 className="mt-2 text-2xl font-semibold">$4.99 USD <span className="text-sm font-normal text-muted">one-time</span></h2>
               <p className="mt-2 text-sm leading-6 text-muted">Planned lifetime version. Purchase and entitlement are not active in this preview.</p>
               <ul className="mt-3 space-y-1 text-xs leading-5 text-muted">
                 <li>• Full chat experience</li>
                 <li>• Enhanced encryption: not implemented or independently verified</li>
                 <li>• 24/7 and live-chat support: not currently available</li>
               </ul>
-              <button type="button" disabled aria-disabled="true" className="mt-4 w-full cursor-not-allowed rounded-xl border border-border px-4 py-3 text-sm font-semibold text-muted opacity-70">Coming after Play Billing setup</button>
+              <button type="button" disabled aria-disabled="true" className="mt-4 w-full cursor-not-allowed rounded-xl border border-border px-4 py-3 text-sm font-semibold text-muted opacity-70">Paid version coming after Play Billing setup</button>
             </article>
           </div>
           <p className="mt-4 text-xs leading-5 text-muted">For a Google Play release, digital app features must use Google Play Billing unless an approved policy exception or enrolled EEA program applies. Revolut is kept separate as a voluntary development donation only; it does not unlock features.</p>
@@ -66,6 +66,12 @@ function Home() {
           </a>
           <p className="mt-2 text-center text-xs text-muted">Voluntary donation only. It does not purchase or unlock any app feature.</p>
         </section>
+        <nav aria-label="Project links" className="mt-4 flex flex-wrap gap-3 text-sm">
+          <a href="https://github.com/brijazg/Ghost-chat" target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">Source code &amp; README</a>
+          <a href="https://github.com/brijazg/Ghost-chat/releases" target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">Android builds (GitHub Releases)</a>
+          <a href="https://ghost-chat-1-r8bj.onrender.com" target="_blank" rel="noopener noreferrer" className="text-accent underline underline-offset-4">Signaling service</a>
+        </nav>
+        <p className="mt-2 text-xs leading-5 text-muted">The Android release page is a placeholder for future signed builds; the current prerelease has no downloadable APK/AAB asset.</p>
         <section id="how-it-works" className="mt-8 scroll-mt-8 rounded-3xl border border-border bg-surface/80 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
             <div>
