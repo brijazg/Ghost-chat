@@ -1,5 +1,7 @@
 # Ghost Chat 0.1.1
 
+> Created by **brijaZG** · Copyright © 2026 brijaZG. All rights reserved for original project material. See [LICENSE](LICENSE) for usage restrictions.
+
 ![GhostChat app artwork](assets/ghostchat-app-icon.svg)
 
 > **Current published version:** 0.1.1 (prerelease). This README documents the current 0.1.1 candidate; it does not announce an unverified 0.1.2 release.
@@ -114,7 +116,7 @@ The signaling server exchanges temporary peer presence and WebRTC offer/answer/I
 
 Android 16 / API 36 is the target level required for new apps and app updates submitted from 31 August 2026. See [Google Play's target API requirements](https://support.google.com/googleplay/android-developer/answer/11926878).
 
-A successful debug build is only one release gate. Before submission, the publisher still needs to build and inspect the signed AAB, test it on physical devices, publish a complete privacy policy, complete the Data safety and other Play Console declarations, and prepare the store graphics and screenshots. See [PLAY-STORE-RELEASE-CHECKLIST.md](PLAY-STORE-RELEASE-CHECKLIST.md) and [PLAY-STORE-LISTING-DRAFT.md](PLAY-STORE-LISTING-DRAFT.md).
+A successful debug build is only one release gate. Before submission, the publisher still needs to build and inspect the signed AAB, test it on physical devices, publish a complete privacy policy, complete the Data safety and other Play Console declarations, and prepare the store graphics and screenshots. See the consolidated [RELEASE-0.1.1.md](RELEASE-0.1.1.md) for the release notes, test history, Play listing copy, and remaining release checklist.
 
 The privacy policy in [PRIVACY-POLICY-DRAFT.md](PRIVACY-POLICY-DRAFT.md) is a draft and must not be presented as a published policy until it has been reviewed and hosted at a public HTTPS URL.
 
@@ -142,9 +144,9 @@ The source package is configured for Render's Node web service (Nitro `node-serv
 
 The service being live does not replace two-device verification of registration, signaling, TURN negotiation, message encryption/decryption, and reconnect behaviour.
 
-## License
+## Copyright and license
 
-MIT. See [LICENSE](LICENSE).
+Created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original project material. Unauthorized copying, modification, or redistribution of original GhostChat material is prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
 
 ## Latest automated validation (20 December 2026)
 
@@ -153,7 +155,7 @@ The previously recorded 0.1.1 candidate at commit `9f36ff5e6e3d796b74f1ceda6abee
 - [Web/server CI, TypeScript, unit tests, production build and Android debug APK](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872) — both jobs passed.
 - [Android debug APK workflow](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665) — build and artifact upload passed.
 
-These results verify automated CI only. They do not verify a signed release AAB, Render production configuration, Firebase/FCM delivery, or two-device physical testing. See [RELEASE-TEST-REPORT.md](RELEASE-TEST-REPORT.md) and [PLAY-STORE-RELEASE-CHECKLIST.md](PLAY-STORE-RELEASE-CHECKLIST.md) for the remaining release gates.
+These results verify automated CI only. They do not verify a signed release AAB, Render production configuration, Firebase/FCM delivery, or two-device physical testing. See [RELEASE-0.1.1.md](RELEASE-0.1.1.md) for the consolidated historical test evidence and remaining release gates.
 
 The latest checks on the current `main` commit (`601de2f`) on 20 December 2026 are **failed**: CodeQL Advanced run [50641849360](https://github.com/brijazg/Ghost-chat/actions/runs/50641849360), Security and test recheck [50641849316](https://github.com/brijazg/Ghost-chat/actions/runs/50641849316), and Android debug APK [50641849321](https://github.com/brijazg/Ghost-chat/actions/runs/50641849321). GitHub returned no job steps or downloadable logs for these attempts, so the failure cause is not yet established. These failures must be resolved and the workflows rerun before treating the current `main` commit as green.
 
