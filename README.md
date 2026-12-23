@@ -8,19 +8,14 @@
 
 Android messenger with a passphrase-protected local vault and end-to-end encrypted, peer-to-peer live messaging.
 
-## Trial, lifetime price, and donations
+## Pricing and payment status
 
-The planned commercial model is a **7-day free trial**, followed by a **one-time US$5 payment for lifetime access**. There is no monthly subscription.
+The requested product model is a **7-day free trial**, followed by a **one-time US$5 payment for lifetime access**. There is no monthly subscription. The requested trial rule also limits each chat session to **5 minutes**.
 
-**Important:** these are product terms, not an active entitlement system yet. This repository update only adds the pricing information to the landing page. Trial start/expiry, purchase verification, and lifetime entitlement must be implemented and tested server-side with an approved store-billing flow before the paid release is published. Do not collect payment or promise access through an unverified client-side button.
+**Not active in this build:** trial start/expiry, the 5-minute per-chat limit, Google Play Billing, purchase verification, and lifetime entitlements have not been implemented and validated. The landing page does not collect payments. The paid version must not be offered until the responsible adult publisher has configured the official Google Play purchase flow and the app verifies entitlements securely.
 
-Development donations are optional and separate from purchasing GhostChat. Donations do not unlock features and do not extend the trial.
+No external donation or Revolut link is used as a substitute for purchasing the app. A payment must never be represented as completed by a client-only button.
 
-[Support GhostChat development with a voluntary Revolut donation](https://revolut.me/krunos70u8)
-
-## Copyright
-
-GhostChat was created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original GhostChat source code, documentation, branding, and assets owned by the copyright holder. Third-party dependencies and materials remain subject to their own licenses. See [LICENSE](LICENSE).
 
 
 
@@ -176,6 +171,3 @@ These are historical results and do not certify the current branch. CI correctio
 
 All version 0.1.1 release information, historical test evidence, bilingual Play listing copy, known limitations, and the remaining release checklist are consolidated in [RELEASE-0.1.1.md](RELEASE-0.1.1.md). The privacy policy remains a separate draft in [PRIVACY-POLICY-DRAFT.md](PRIVACY-POLICY-DRAFT.md).
 
-## Creator and copyright
-
-GhostChat was created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original project material owned by the copyright holder. Unauthorized copying, modification, and redistribution of original GhostChat material are prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
