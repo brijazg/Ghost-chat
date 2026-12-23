@@ -1,7 +1,7 @@
 ---
 name: ghostchat
 discover: >-
-  node -e "const fs=require('node:fs');const path=require('node:path');const out=[];function walk(dir){if(!fs.existsSync(dir))return;for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,entry.name);if(entry.isDirectory())walk(full);else if(entry.isFile()&&entry.name.endsWith('.test.mjs'))out.push(full);}}walk('scripts');for(const file of ['src/lib/app-data/app-data.test.ts','src/lib/app-data/readiness-schedule.test.ts','src/lib/auth/gate-identity.test.ts','src/lib/auth/sign-in-gate.test.ts','src/lib/preview-path-prefix.test.ts'])if(fs.existsSync(file))out.push(file);process.stdout.write(out.join(String.fromCharCode(10)));"
+  node -e "const fs=require('node:fs');const path=require('node:path');const out=[];function walk(dir){if(!fs.existsSync(dir))return;for(const entry of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,entry.name);if(entry.isDirectory())walk(full);else if(entry.isFile()&&entry.name.endsWith('.test.mjs'))out.push(full.split(path.sep).join('/'));}}walk('scripts');for(const file of ['src/lib/app-data/app-data.test.ts','src/lib/app-data/readiness-schedule.test.ts','src/lib/auth/gate-identity.test.ts','src/lib/auth/sign-in-gate.test.ts','src/lib/preview-path-prefix.test.ts'])if(fs.existsSync(file))out.push(file);process.stdout.write(out.join(String.fromCharCode(10)));"
 run: >-
   node -e "require('node:fs').mkdirSync(require('node:path').dirname('<< outputs.junit >>'), {recursive:true})"
   && node --experimental-strip-types --test
