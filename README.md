@@ -1,4 +1,10 @@
-# Ghost Chat 0.1.1
+# GhostChat — product and developer documentation
+
+> Created by **brijaZG** · Copyright © 2026 brijaZG. All rights reserved for original project material. See [LICENSE](LICENSE) for usage restrictions.
+
+![GhostChat app artwork](assets/ghostchat-app-icon.svg)
+
+**Release status:** development update in progress. This page does not announce a final release.
 
 Ghost Chat is an Android messenger with a passphrase-protected local vault, device-side message encryption, peer-to-peer live messaging, and an encrypted offline-delivery candidate.
 
@@ -40,6 +46,7 @@ npm run apk
 ```
 
 The debug APK is written to:
+Set the Render environment variable `FIREBASE_SERVICE_ACCOUNT_JSON` to the complete Firebase service-account JSON (one-line JSON is fine). The server also accepts the existing legacy key name `FIREBASE_SERVICE_ACCOUNT`; if that key is already configured, the updated server can use it without exposing or copying its secret value. Create the service account in Firebase / Google Cloud with permission to send Firebase Cloud Messaging messages. Keep this private key only in Render's encrypted environment settings; never commit it, put it in the Android app, or paste it into chat.
 
 ```text
 dist/GhostChat-0.1.1-debug.apk
@@ -81,6 +88,7 @@ The offline mailbox migration is `migrations/202612170001_offline_delivery.sql`.
 ## Validation status
 
 Automated CI is currently **not confirmed green**. The latest workflow attempt on 24 December 2026 failed before any job steps ran (GitHub reported no runner assignment), so it did not test the source code. Previous successful CI results are historical and do not validate the current commit.
+A successful debug build is only one release gate. Before submission, the publisher still needs to build and inspect the signed AAB, test it on physical devices, publish a complete privacy policy, complete the Data safety and other Play Console declarations, and prepare the store graphics and screenshots. See the consolidated [RELEASE-0.1.1.md](RELEASE-0.1.1.md) for the release notes, test history, Play listing copy, and remaining release checklist.
 
 The following still need explicit verification:
 
@@ -108,8 +116,20 @@ The planned trial and paid entitlement flow is not implemented or verified in th
 - [Copyright](COPYRIGHT.md)
 - [License](LICENSE)
 
-## License
+## Copyright and license
 
-MIT. See [LICENSE](LICENSE).
+Created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original project material. Unauthorized copying, modification, or redistribution of original GhostChat material is prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
+
+## Validation status
+
+Historical baseline checks on the earlier 0.1.1 candidate passed:
+- [Web/server CI and Android debug build](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872).
+- [Additional Android debug APK build](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665).
 
 © 2026 brijazg-apps.
+These are historical results and do not certify the current branch. CI corrections from [PR #79](https://github.com/brijazg/Ghost-chat/pull/79) were merged into `main` on 23 December 2026 in commit [`0e7cedf`](https://github.com/brijazg/Ghost-chat/commit/0e7cedfd8050d20f6674606d51b6260e9448dcb8e4bb1fdf26b2053e35be6b8f). Current GitHub Actions attempts on that commit are **not green**: the Android debug, Security/test, and CodeQL workflows report failures; the first axe and E2E attempts also report failures, while later axe/E2E runs were skipped. The available job records contain no executed steps and downloadable logs were unavailable, so these results do not establish that the source tests themselves ran or passed. The PR record reports a GitHub billing-authorization lock; restore Actions access and obtain fresh runs before claiming validation. Vercel commit statuses are mixed (some successful and some failed). Do not treat Actions, accessibility, signed AAB, Render production configuration, Firebase/FCM delivery, or two-device testing as passed until fresh evidence is available.
+
+## Release documentation
+
+All version 0.1.1 release information, historical test evidence, bilingual Play listing copy, known limitations, and the remaining release checklist are consolidated in [RELEASE-0.1.1.md](RELEASE-0.1.1.md). The privacy policy remains a separate draft in [PRIVACY-POLICY-DRAFT.md](PRIVACY-POLICY-DRAFT.md).
+

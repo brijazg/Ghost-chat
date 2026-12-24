@@ -1,0 +1,91 @@
+name: Security and test recheck
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main, "fix/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-recheck-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  GIT_CONFIG_COUNT: "1"
+  GIT_CONFIG_KEY_0: init.defaultObjectFormat
+  GIT_CONFIG_VALUE_0: sha256
+
+jobs:
+  dependency-review:
+    name: Dependency review
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Review dependency changes
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: high
+
+  security-and-tests:
+    name: Audit, tests, typecheck and lint
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install exact locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Audit dependencies
+        run: npm audit --audit-level=high
+
+      - name: Start Vite dev server for authentication invariant check
+        shell: bash
+        run: |
+          setsid npm run dev > /tmp/ghostchat-vite.log 2>&1 &
+          echo "$!" > /tmp/ghostchat-vite.pid
+          for attempt in $(seq 1 30); do
+            if curl --fail --silent http://127.0.0.1:8080/__app-env > /dev/null; then
+              echo "Vite dev server is ready."
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/ghostchat-vite.log
+          echo "Vite dev server did not become ready." >&2
+          exit 1
+
+      - name: Check authentication invariants
+        run: npm run check:auth
+
+      - name: Stop Vite dev server
+        if: always()
+        shell: bash
+        run: |
+          if [ -f /tmp/ghostchat-vite.pid ]; then
+            kill -- "-$(cat /tmp/ghostchat-vite.pid)" 2>/dev/null || true
+          fi
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: TypeScript typecheck
+        run: npm run typecheck
+
+      - name: ESLint
+        run: npm run lint

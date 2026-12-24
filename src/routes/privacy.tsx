@@ -6,6 +6,7 @@ function PrivacyPolicy() {
   return (
     <main className="min-h-dvh bg-field px-5 py-10 text-fg">
       <article className="mx-auto max-w-3xl space-y-6">
+        <a href="/" className="inline-flex items-center gap-2 text-sm font-medium text-accent underline underline-offset-4">← Back to Ghost Chat</a>
         <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">Ghost Chat</p>
         <h1 className="text-3xl font-semibold">Privacy Policy</h1>
         <p className="rounded-xl border border-amber-500/40 bg-surface p-4 text-sm leading-6">
@@ -51,13 +52,34 @@ function PrivacyPolicy() {
             The signaling service stores presence records for an intended 30-second expiry and
             signaling records for an intended 60-second expiry. Expired records are removed during
             subsequent cleanup requests, so actual deletion may occur later. The service does not
-            store the message body as a chat message.
+            store live message bodies as readable chat messages.
           </p>
           <p className="leading-7">
             Message contents are encrypted on the sending device before they are transferred over
             the WebRTC data channel. The other participant receives the encrypted message and can
             decrypt it with their device's private key. WebRTC connection setup may reveal network
             information, including public IP addresses, to the other participant.
+          </p>
+        </section>
+
+        <section className="space-y-2">
+          <h2 className="text-xl font-semibold">Optional offline delivery and notifications</h2>
+          <p className="leading-7">
+            When offline delivery is enabled and configured, the server can temporarily store an
+            encrypted message capsule for an intended recipient. The server verifies the sender's
+            signature and the recipient's allowlist before queueing it. Capsules are configured
+            to expire after up to 30 days and are removed after the recipient acknowledges sync.
+            The server stores sender and recipient public-key fingerprints, the encrypted capsule,
+            message identifiers, expiry and acknowledgement metadata, and (when enabled) a
+            Firebase Cloud Messaging device token.
+          </p>
+          <p className="leading-7">
+            Push notifications contain only a generic event indicator and do not include message
+            text, Ghost IDs, or passphrases. Firebase/Google may process the device token and
+            delivery metadata to provide notifications. Delivery is best-effort and depends on
+            service configuration, network conditions, Android notification permission, and device
+            background restrictions. Android Force stop prevents background delivery until the app
+            is opened again.
           </p>
         </section>
 

@@ -19,4 +19,7 @@ android/*.keystore
 android/app/src/main/assets/app.js
 android/app/src/main/assets/app.css
 
+# Firebase client configuration is supplied locally or through CI secrets.
+android/app/google-services.json
+
 android/ghostchat-upload.jks
