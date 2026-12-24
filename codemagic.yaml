@@ -24,14 +24,18 @@ workflows:
           include: true
           source: true
     scripts:
-      - name: Install locked Node dependencies
-        script: npm ci --no-audit --no-fund
+      - name: Install pnpm and dependencies
+        script: |
+          corepack enable
+          corepack prepare pnpm@12.29.0 --activate
+          pnpm --version
+          pnpm install --no-frozen-lockfile
       - name: Run unit tests
-        script: npm test
+        script: pnpm test
       - name: TypeScript typecheck
-        script: npm run typecheck
+        script: pnpm run typecheck
       - name: ESLint
-        script: npm run lint
+        script: pnpm run lint
       - name: Install Gradle 8.14.9
         script: |
           curl -fsSLo /tmp/gradle-8.14.9-bin.zip https://services.gradle.org/distributions/gradle-8.14.9-bin.zip
@@ -48,7 +52,7 @@ workflows:
       - name: Build GhostChat debug APK
         script: |
           export PATH="/tmp/gradle-8.14.9/bin:$PATH"
-          npm run apk
+          pnpm run apk
     artifacts:
       - dist/GhostChat-0.1.1-debug.apk
       - android/app/build/outputs/**/*.apk
