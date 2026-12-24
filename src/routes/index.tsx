@@ -11,7 +11,9 @@ function Home() {
       <aside className="relative mx-auto flex w-full max-w-xl flex-col justify-center px-5 pb-8 pt-10 lg:px-0 lg:py-0">
         <div className="flex flex-wrap items-center gap-3">
           <p className="text-sm font-semibold tracking-[0.24em] text-accent uppercase">Ghost Chat</p>
-          <span className="rounded-full border border-accent/30 bg-accent/5 px-2.5 py-1 text-[10px] font-medium tracking-wider text-accent uppercase">Private messenger</span>
+          <span className="rounded-full border border-accent/30 px-2.5 py-1 text-[10px] font-medium tracking-wider text-accent uppercase">
+            Version 0.1.1
+          </span>
         </div>
         <p className="mt-2 text-[11px] text-muted">Created by brijaZG · Copyright © 2026</p>
         <h1 className="mt-5 max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
@@ -38,6 +40,16 @@ function Home() {
             body="Exchange public IDs and verify fingerprints through a trusted channel."
           />
         </ul>
+        <p className="mt-6 text-xs leading-5 text-muted">
+          Test version — the app is still being validated. Do not use it for highly sensitive
+          information until independent security review and device testing are complete.
+        </p>
+        <a className="mt-4 text-sm text-accent underline" href="/privacy">
+          Privacy policy
+        </a>
+        <p className="mt-8 border-t border-white/10 pt-4 text-xs text-muted">
+          © 2026 brijazg-apps. All rights reserved.
+        </p>
 
         <section id="pricing" className="mt-8 scroll-mt-8 rounded-3xl border border-border bg-surface/90 p-5 sm:p-6">
           <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">Choose your version</p>

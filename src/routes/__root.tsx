@@ -3,7 +3,7 @@ import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
 
-const APP_NAME = "GhostChat 0.1.1";
+const APP_NAME = "Ghost Chat 0.1.1";
 
 export const Route = createRootRoute({
   head: () => ({
