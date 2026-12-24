@@ -2,7 +2,7 @@ workflows:
   ghostchat-free-checks-and-android:
     name: GhostChat free checks and Android debug APK
     max_build_duration: 120
-    instance_type: linux_x2
+    instance_type: mac_mini_m2
     environment:
       groups:
         - ghostchat-secrets
@@ -39,7 +39,7 @@ workflows:
       - name: ESLint
         script: pnpm run lint
       - name: Install Playwright Chromium
-        script: pnpm exec playwright install --with-deps chromium
+        script: pnpm exec playwright install chromium
       - name: Wait for deployed GhostChat server
         script: |
           set -euo pipefail
@@ -73,7 +73,7 @@ workflows:
         script: |
           set -euo pipefail
           test -n "${GOOGLE_SERVICES_JSON_BASE64:-}" || { echo "Missing secure Codemagic variable GOOGLE_SERVICES_JSON_BASE64"; exit 1; }
-          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > /tmp/ghostchat-google-services.json
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 -D > /tmp/ghostchat-google-services.json
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); p=d.get("project_info",{}); c=d.get("client",[]); assert p.get("project_id")=="chat-ghost-crypted", "Unexpected Firebase project"; assert any(x.get("client_info",{}).get("android_client_info",{}).get("package_name")=="chat.ghost.app" for x in c), "Android package mismatch"; print("Firebase config validated for GhostChat.")' /tmp/ghostchat-google-services.json
           mkdir -p android/app
           cp /tmp/ghostchat-google-services.json android/app/google-services.json
