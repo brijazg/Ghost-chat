@@ -40,11 +40,13 @@
 .ghost-background {
   background-color: #050b0a;
   background-image:
+    url("/ghostchat-wallpaper.svg"),
     radial-gradient(ellipse at 50% 38%, rgb(0 210 145 / 0.18), transparent 38%),
     radial-gradient(ellipse at 8% 82%, rgb(0 150 120 / 0.16), transparent 34%),
     radial-gradient(ellipse at 92% 18%, rgb(0 110 155 / 0.16), transparent 32%),
     linear-gradient(135deg, #030807 0%, #071713 48%, #030a0c 100%);
   background-attachment: fixed;
+  background-size: cover, auto, auto, auto, auto;
 }
 
 @layer base {
