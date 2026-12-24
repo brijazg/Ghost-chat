@@ -1,6 +1,6 @@
 # GhostChat — product and developer documentation
 
-> Created by **brijaZG** · Copyright © 2026 brijaZG. All rights reserved for original project material. See [LICENSE](LICENSE) for usage restrictions.
+> Created by **brijazg-apps** · Copyright © 2026 brijazg-apps. All rights reserved for original project material. See [LICENSE](LICENSE) for usage restrictions.
 
 ![GhostChat app artwork](assets/ghostchat-app-icon.svg)
 
