@@ -26,6 +26,7 @@ workflows:
     scripts:
       - name: Install pnpm and dependencies
         script: |
+          export COREPACK_ENABLE_PROJECT_SPEC=0
           corepack enable
           corepack prepare pnpm@12.29.0 --activate
           pnpm --version
