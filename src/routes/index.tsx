@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowDown, Fingerprint, Heart, LockKeyhole, MessageCircle, ShieldCheck } from "lucide-react";
+import { ArrowDown, Fingerprint, LockKeyhole, MessageCircle, ShieldCheck } from "lucide-react";
 import { GhostApp } from "@/components/ghost/shell";
 
 export const Route = createFileRoute("/")({ component: Home });
@@ -72,11 +72,6 @@ function Home() {
               <button type="button" disabled aria-disabled="true" className="mt-4 w-full cursor-not-allowed rounded-xl border border-border px-4 py-3 text-sm font-semibold text-muted opacity-70">Coming after Play Billing setup</button>
             </article>
           </div>
-          <p className="mt-4 text-xs leading-5 text-muted">For a Google Play release, digital app features must use Google Play Billing unless an approved policy exception or enrolled EEA program applies. Revolut is kept separate as a voluntary development donation only; it does not unlock features.</p>
-          <a href="https://revolut.me/krunos70u8" target="_blank" rel="noopener noreferrer" className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-xl border border-accent/40 bg-accent/10 px-4 py-3 text-sm font-semibold text-accent transition hover:bg-accent/15">
-            <Heart className="size-4" /> Donate to support development
-          </a>
-          <p className="mt-2 text-center text-xs text-muted">Voluntary donation only. It does not purchase or unlock any app feature.</p>
         </section>
         <section id="how-it-works" className="mt-8 scroll-mt-8 rounded-3xl border border-border bg-surface/80 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">

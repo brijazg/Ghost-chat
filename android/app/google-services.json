@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1082497449890",
+    "project_id": "chat-ghost-crypted",
+    "storage_bucket": "chat-ghost-crypted.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1082497449890:android:d9dc8318bbf79d4d84bcfb",
+        "android_client_info": {
+          "package_name": "chat.ghost.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyC8sYk4fEJ3GCS6pL0hM5ifWWRW1KsbVw8"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
