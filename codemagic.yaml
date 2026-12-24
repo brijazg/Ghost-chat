@@ -1,0 +1,54 @@
+workflows:
+  ghostchat-android-debug:
+    name: GhostChat Android debug APK
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      node: 22
+      java: 21
+      vars:
+        VITE_GHOSTCHAT_SIGNALING_URL: "https://ghost-chat-1-r8bj.onrender.com"
+        GHOSTCHAT_BUILD_TYPE: "debug"
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: "main"
+          include: true
+          source: true
+        - pattern: "ci/codemagic-android-build"
+          include: true
+          source: true
+        - pattern: "release/0.1.1-stable"
+          include: true
+          source: true
+    scripts:
+      - name: Install locked Node dependencies
+        script: npm ci --no-audit --no-fund
+      - name: Run unit tests
+        script: npm test
+      - name: TypeScript typecheck
+        script: npm run typecheck
+      - name: ESLint
+        script: npm run lint
+      - name: Install Gradle 8.14.9
+        script: |
+          curl -fsSLo /tmp/gradle-8.14.9-bin.zip https://services.gradle.org/distributions/gradle-8.14.9-bin.zip
+          unzip -q /tmp/gradle-8.14.9-bin.zip -d /tmp
+          echo 'export PATH="/tmp/gradle-8.14.9/bin:$PATH"' >> "$CM_ENV"
+          export PATH="/tmp/gradle-8.14.9/bin:$PATH"
+          gradle --version
+      - name: Install Android SDK 36
+        script: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - name: Build GhostChat debug APK
+        script: |
+          export PATH="/tmp/gradle-8.14.9/bin:$PATH"
+          npm run apk
+    artifacts:
+      - dist/GhostChat-0.1.1-debug.apk
+      - android/app/build/outputs/**/*.apk
