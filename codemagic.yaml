@@ -1,0 +1,77 @@
+workflows:
+  ghostchat-android-and-tests:
+    name: GhostChat tests and Android debug APK
+    max_build_duration: 120
+    instance_type: linux_x2
+    environment:
+      groups:
+        - ghostchat-secrets
+      node: 22
+      java: 21
+      vars:
+        VITE_GHOSTCHAT_SIGNALING_URL: "https://ghost-chat-1-r8bj.onrender.com"
+        GHOSTCHAT_BUILD_TYPE: "debug"
+        BASE_URL: "https://ghost-chat-1-r8bj.onrender.com"
+    triggering:
+      events:
+        - push
+        - pull_request
+      branch_patterns:
+        - pattern: "main"
+          include: true
+          source: true
+        - pattern: "ci/move-tests-to-codemagic"
+          include: true
+          source: true
+        - pattern: "release/0.1.1-stable"
+          include: true
+          source: true
+    scripts:
+      - name: Install pnpm and dependencies
+        script: |
+          set -euo pipefail
+          export COREPACK_ENABLE_PROJECT_SPEC=0
+          corepack enable
+          corepack prepare pnpm@12.29.0 --activate
+          pnpm --version
+          pnpm install --no-frozen-lockfile
+      - name: Run unit tests
+        script: pnpm test
+      - name: TypeScript typecheck
+        script: pnpm run typecheck
+      - name: ESLint
+        script: pnpm run lint
+      - name: Install Playwright Chromium
+        script: |
+          pnpm exec playwright install --with-deps chromium
+      - name: Run deployed web smoke tests
+        script: pnpm exec playwright test e2e/ghostchat.spec.ts
+      - name: Install Gradle 8.14.9
+        script: |
+          curl -fsSLo /tmp/gradle-8.14.9-bin.zip https://services.gradle.org/distributions/gradle-8.14.9-bin.zip
+          unzip -q /tmp/gradle-8.14.9-bin.zip -d /tmp
+          echo 'export PATH="/tmp/gradle-8.14.9/bin:$PATH"' >> "$CM_ENV"
+          export PATH="/tmp/gradle-8.14.9/bin:$PATH"
+          gradle --version
+      - name: Install Android SDK 36
+        script: |
+          set -euo pipefail
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - name: Validate Firebase Android configuration
+        script: |
+          set -euo pipefail
+          test -n "${GOOGLE_SERVICES_JSON_BASE64:-}" || { echo "Missing secure Codemagic variable GOOGLE_SERVICES_JSON_BASE64"; exit 1; }
+          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 -d > /tmp/ghostchat-google-services.json
+          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); p=d.get("project_info",{}); c=d.get("client",[]); assert p.get("project_id")=="chat-ghost-crypted", "Unexpected Firebase project"; assert any(x.get("client_info",{}).get("android_client_info",{}).get("package_name")=="chat.ghost.app" for x in c), "Android package mismatch"; print("Firebase config validated for GhostChat.")' /tmp/ghostchat-google-services.json
+          mkdir -p android/app
+          cp /tmp/ghostchat-google-services.json android/app/google-services.json
+      - name: Build GhostChat debug APK
+        script: |
+          export PATH="/tmp/gradle-8.14.9/bin:$PATH"
+          pnpm run apk
+    artifacts:
+      - dist/GhostChat-0.1.1-debug.apk
+      - android/app/build/outputs/**/*.apk
