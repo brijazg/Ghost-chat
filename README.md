@@ -1,6 +1,6 @@
 # GhostChat — product and developer documentation
 
-> Created by **brijazg-apps** · Copyright © 2026 brijazg-apps. All rights reserved for original project material. See [LICENSE](LICENSE) for usage restrictions.
+> Created by **brijazg-apps** · Copyright © 2026 brijazg-apps. All rights reserved. All rights reserved for original project material. See [LICENSE](LICENSE) for usage restrictions.
 
 ![GhostChat app artwork](assets/ghostchat-app-icon.svg)
 
@@ -118,7 +118,7 @@ The planned trial and paid entitlement flow is not implemented or verified in th
 
 ## Copyright and license
 
-Created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original project material. Unauthorized copying, modification, or redistribution of original GhostChat material is prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
+Created by **brijazg-apps**. Copyright © 2026 brijazg-apps. All rights reserved. All rights reserved for original project material. Unauthorized copying, modification, or redistribution of original GhostChat material is prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
 
 ## Validation status
 
@@ -126,7 +126,7 @@ Historical baseline checks on the earlier 0.1.1 candidate passed:
 - [Web/server CI and Android debug build](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872).
 - [Additional Android debug APK build](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665).
 
-© 2026 brijazg-apps.
+© 2026 brijazg-apps. All rights reserved.
 These are historical results and do not certify the current branch. CI corrections from [PR #79](https://github.com/brijazg/Ghost-chat/pull/79) were merged into `main` on 23 December 2026 in commit [`0e7cedf`](https://github.com/brijazg/Ghost-chat/commit/0e7cedfd8050d20f6674606d51b6260e9448dcb8e4bb1fdf26b2053e35be6b8f). Current GitHub Actions attempts on that commit are **not green**: the Android debug, Security/test, and CodeQL workflows report failures; the first axe and E2E attempts also report failures, while later axe/E2E runs were skipped. The available job records contain no executed steps and downloadable logs were unavailable, so these results do not establish that the source tests themselves ran or passed. The PR record reports a GitHub billing-authorization lock; restore Actions access and obtain fresh runs before claiming validation. Vercel commit statuses are mixed (some successful and some failed). Do not treat Actions, accessibility, signed AAB, Render production configuration, Firebase/FCM delivery, or two-device testing as passed until fresh evidence is available.
 
 ## Release documentation
