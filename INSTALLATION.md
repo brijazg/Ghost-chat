@@ -51,7 +51,7 @@ npm run apk
 When the command completes successfully, the test APK should be at:
 
 ```text
-dist/GhostChat-0.1.1-debug.apk
+dist/GhostChat-0.1.2-debug.apk
 ```
 
 If the build fails, keep the full terminal output. Do not assume an APK exists unless the file was actually created.
@@ -62,7 +62,7 @@ Connect the phone, enable USB debugging, and approve the computer's debugging pr
 
 ```powershell
 adb devices
-adb install -r .\dist\GhostChat-0.1.1-debug.apk
+adb install -r .\dist\GhostChat-0.1.2-debug.apk
 ```
 
 Alternatively, transfer the APK to the phone and open it. Android may ask you to allow installation from that file manager. Only install APKs you built or obtained from a trusted source.

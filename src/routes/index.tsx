@@ -11,9 +11,10 @@ function Home() {
       <aside className="relative mx-auto flex w-full max-w-xl flex-col justify-center px-5 pb-8 pt-10 lg:px-0 lg:py-0">
         <div className="flex flex-wrap items-center gap-3">
           <p className="text-sm font-semibold tracking-[0.24em] text-accent uppercase">Ghost Chat</p>
-          <span className="rounded-full border border-accent/30 px-2.5 py-1 text-[10px] font-medium tracking-wider text-accent uppercase">Version 0.1.1</span>
+          <span className="rounded-full border border-accent/30 px-2.5 py-1 text-[10px] font-medium tracking-wider text-accent uppercase">Version 0.1.2</span>
         </div>
         <p className="mt-2 text-[11px] text-muted">Created by brijazg-apps · Copyright © 2026 brijazg-apps</p>
+        <a href="/?install=1&platform=ios" className="mt-4 inline-flex w-fit items-center justify-center rounded-xl border border-accent/50 bg-accent/10 px-4 py-2 text-sm font-semibold text-accent">Install on iPhone / iPad</a>
         <h1 className="mt-5 max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Private messages. Your keys stay on your device.</h1>
         <p className="mt-4 max-w-lg text-base leading-7 text-muted sm:text-lg">Ghost Chat is a privacy-focused messenger. Your vault is sealed locally, and message content is encrypted on your device before it is sent.</p>
         <ul className="mt-7 grid gap-4 sm:grid-cols-3 lg:grid-cols-1">

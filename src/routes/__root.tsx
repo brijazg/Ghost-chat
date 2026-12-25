@@ -2,33 +2,5 @@ import { createRootRoute, HeadContent, Outlet, Scripts } from "@tanstack/react-r
 import { AuthProvider } from "@/lib/auth/provider";
 import { PreviewHostBridge } from "@/components/preview-host-bridge";
 import appCss from "../styles.css?url";
-
-const APP_NAME = "Ghost Chat 0.1.1";
-
-export const Route = createRootRoute({
-  head: () => ({
-    meta: [
-      { charSet: "utf-8" },
-      { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
-      { title: APP_NAME },
-      { name: "description", content: "Ghost Chat seals messages on the device with AES-256-GCM. Without the passphrase, they do not open." },
-      { name: "theme-color", content: "#050b18" },
-    ],
-    links: [
-      { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
-      { rel: "stylesheet", href: appCss },
-      { rel: "manifest", href: "/__grok/manifest.webmanifest" },
-      { rel: "apple-touch-icon", href: "/__grok/icon-180.png" },
-    ],
-  }),
-  component: () => (
-    <html lang="en" suppressHydrationWarning>
-      <head><HeadContent /></head>
-      <body>
-        <PreviewHostBridge />
-        <AuthProvider><Outlet /></AuthProvider>
-        <Scripts />
-      </body>
-    </html>
-  ),
-});
+const APP_NAME = "GhostChat 0.1.2";
+export const Route = createRootRoute({head:()=>({meta:[{charSet:"utf-8"},{name:"viewport",content:"width=device-width, initial-scale=1, viewport-fit=cover"},{title:APP_NAME},{name:"description",content:"GhostChat is a privacy-focused messenger with a passphrase-protected local vault and device-side encrypted messages."},{name:"theme-color",content:"#06132d"},{name:"apple-mobile-web-app-capable",content:"yes"},{name:"apple-mobile-web-app-status-bar-style",content:"black-translucent"},{name:"apple-mobile-web-app-title",content:"GhostChat"}],links:[{rel:"icon",type:"image/svg+xml",href:"/favicon.svg"},{rel:"stylesheet",href:appCss},{rel:"manifest",href:"/__grok/manifest.webmanifest"},{rel:"apple-touch-icon",href:"/ghostchat-icon.svg"}]}),component:()=>(<html lang="en" suppressHydrationWarning><head><HeadContent/></head><body><PreviewHostBridge/><AuthProvider><Outlet/></AuthProvider><Scripts/></body></html>)});

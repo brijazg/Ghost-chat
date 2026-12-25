@@ -23,6 +23,9 @@ workflows:
         - pattern: "maintenance/full-audit-2026-12-22"
           include: true
           source: true
+        - pattern: "security/hardening-0.1.2"
+          include: true
+          source: true
     scripts:
       - name: Install pnpm and dependencies
         script: |
@@ -82,5 +85,5 @@ workflows:
           export PATH="/tmp/gradle-8.14.9/bin:$PATH"
           pnpm run apk
     artifacts:
-      - dist/GhostChat-0.1.1-debug.apk
+      - dist/GhostChat-0.1.2-debug.apk
       - android/app/build/outputs/**/*.apk

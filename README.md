@@ -24,14 +24,14 @@ Ghost Chat is an Android messenger with a passphrase-protected local vault, devi
 
 | Item | Value |
 |---|---|
-| Version | 0.1.1 (versionCode 11) |
+| Version | 0.1.2 (versionCode 12) — preview candidate |
 | Application ID | `chat.ghost.app` |
 | Minimum Android SDK | 26 |
 | Compile / target SDK | 36 |
-| Release branch | `release/0.1.1-stable` |
+| Working branch | `security/hardening-0.1.2` |
 | Signaling service | [ghost-chat-1-r8bj.onrender.com](https://ghost-chat-1-r8bj.onrender.com) |
 
-## Install and use
+## iPhone and iPad\n\nThe web app can be installed from Safari using the route `/?install=1&platform=ios` on the deployed GhostChat preview. The latest blue preview deployment is pending. This is a Progressive Web App (PWA), not a signed native iOS App Store app.\n\n## Install and use
 
 See **[INSTALLATION.md](INSTALLATION.md)** for Windows setup, Android APK build and installation, first-time vault creation, Ghost ID exchange, messaging, backup/restore, and troubleshooting.
 
@@ -49,13 +49,13 @@ The debug APK is written to:
 Set the Render environment variable `FIREBASE_SERVICE_ACCOUNT_JSON` to the complete Firebase service-account JSON (one-line JSON is fine). The server also accepts the existing legacy key name `FIREBASE_SERVICE_ACCOUNT`; if that key is already configured, the updated server can use it without exposing or copying its secret value. Create the service account in Firebase / Google Cloud with permission to send Firebase Cloud Messaging messages. Keep this private key only in Render's encrypted environment settings; never commit it, put it in the Android app, or paste it into chat.
 
 ```text
-dist/GhostChat-0.1.1-debug.apk
+dist/GhostChat-0.1.2-debug.apk
 ```
 
 Install it on a connected Android device with:
 
 ```powershell
-adb install -r .\dist\GhostChat-0.1.1-debug.apk
+adb install -r .\dist\GhostChat-0.1.2-debug.apk
 ```
 
 Debug APKs are for testing only and are not Google Play release packages.
