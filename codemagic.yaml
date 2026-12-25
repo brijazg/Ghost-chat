@@ -85,5 +85,5 @@ workflows:
           export PATH="/tmp/gradle-8.14.9/bin:$PATH"
           pnpm run apk
     artifacts:
-      - dist/GhostChat-0.1.1-debug.apk
+      - dist/GhostChat-0.1.2-debug.apk
       - android/app/build/outputs/**/*.apk
