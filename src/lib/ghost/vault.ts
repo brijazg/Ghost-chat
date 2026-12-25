@@ -56,6 +56,87 @@ export type Persisted = {
   threads: PersistedThread[];
 };
 
+function hasB64(value: unknown, minBytes: number, maxBytes: number): value is string {
+  if (typeof value !== "string" || value.length > Math.ceil(maxBytes * 4 / 3) + 8) return false;
+  try {
+    const bytes = b64ToBytes(value);
+    return bytes.length >= minBytes && bytes.length <= maxBytes;
+  } catch {
+    return false;
+  }
+}
+
+function isSealBox(value: unknown): value is SealBox {
+  if (!value || typeof value !== "object") return false;
+  const box = value as Partial<SealBox>;
+  return hasB64(box.iv, 12, 12) && hasB64(box.ct, 16, 65_536);
+}
+
+function isMessageSeal(value: unknown): value is Seal {
+  if (!value || typeof value !== "object") return false;
+  const seal = value as Partial<Seal>;
+  return hasB64(seal.epk, 65, 65) && hasB64(seal.iv, 12, 12) && hasB64(seal.ct, 16, 1_048_576);
+}
+
+/**
+ * Validate persisted input before using attacker-controlled KDF parameters or
+ * passing ciphertext to WebCrypto. The v1 encryption format remains unchanged.
+ */
+function validatePersistedRecord(value: unknown): Persisted {
+  if (!value || typeof value !== "object") throw new SealError("This vault cannot be read.");
+  const record = value as Partial<Persisted>;
+  if (
+    record.v !== 1 ||
+    !Number.isInteger(record.iters) ||
+    (record.iters as number) < KDF_ITERATIONS ||
+    (record.iters as number) > 2_000_000 ||
+    !hasB64(record.salt, 16, 16) ||
+    !isSealBox(record.wrap) ||
+    !isSealBox(record.codename) ||
+    typeof record.card !== "string" ||
+    record.card.length > 4096 ||
+    !Array.isArray(record.threads) ||
+    record.threads.length > 5000
+  ) {
+    throw new SealError("This vault has invalid or unsupported security parameters.");
+  }
+
+  try {
+    parseCard(record.card);
+  } catch {
+    throw new SealError("This vault contains an invalid identity key.");
+  }
+
+  for (const thread of record.threads) {
+    if (
+      !thread ||
+      typeof thread.id !== "string" ||
+      thread.id.length > 128 ||
+      !isSealBox(thread.meta) ||
+      !Array.isArray(thread.messages) ||
+      thread.messages.length > 100_000
+    ) {
+      throw new SealError("This vault contains an invalid conversation record.");
+    }
+    for (const message of thread.messages) {
+      if (
+        !message ||
+        typeof message.id !== "string" ||
+        message.id.length > 128 ||
+        (message.dir !== "in" && message.dir !== "out") ||
+        !isMessageSeal(message.seal) ||
+        (message.capsule !== null && typeof message.capsule !== "string") ||
+        (typeof message.capsule === "string" && message.capsule.length > 2_000_000) ||
+        (message.remoteId !== undefined && (typeof message.remoteId !== "string" || message.remoteId.length > 256))
+      ) {
+        throw new SealError("This vault contains an invalid message record.");
+      }
+    }
+  }
+
+  return record as Persisted;
+}
+
 export type ThreadMeta = {
   title: string;
   burnSec: number | null;
@@ -84,11 +165,13 @@ export function loadPersisted(): Persisted | null {
   if (typeof localStorage === "undefined") return null;
   const raw = localStorage.getItem(STORAGE_KEY);
   if (!raw) return null;
-  const parsed = JSON.parse(raw) as Persisted;
-  if (parsed?.v !== 1 || !parsed.wrap?.ct || !parsed.card) {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(raw);
+  } catch {
     throw new SealError("This vault cannot be read.");
   }
-  return parsed;
+  return validatePersistedRecord(parsed);
 }
 
 export function savePersisted(record: Persisted): void {
@@ -120,19 +203,7 @@ export function importVaultBackup(raw: string): Persisted {
   if (backup.format !== BACKUP_FORMAT || backup.version !== 1 || !backup.record || typeof backup.record !== "object") {
     throw new SealError("Unsupported or invalid Ghost Chat backup.");
   }
-  const record = backup.record as Persisted;
-  if (
-    record.v !== 1 ||
-    !Number.isInteger(record.iters) ||
-    typeof record.salt !== "string" ||
-    typeof record.card !== "string" ||
-    !record.wrap?.ct ||
-    !record.codename?.ct ||
-    !Array.isArray(record.threads) ||
-    record.threads.some((thread) => !thread || typeof thread.id !== "string" || !thread.meta?.ct || !Array.isArray(thread.messages))
-  ) {
-    throw new SealError("The backup structure is incomplete or damaged.");
-  }
+  const record = validatePersistedRecord(backup.record);
   savePersisted(record);
   return record;
 }
