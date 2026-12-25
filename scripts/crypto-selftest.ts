@@ -1,7 +1,7 @@
 import { bytesToB64, randomBytes } from "../src/lib/ghost/bytes";
-import { box } from "../src/lib/ghost/crypto";
 import { validatePersistedRecord } from "../src/lib/ghost/vault";
 import {
+  box,
   deriveKeys,
   fingerprintOf,
   formatCapsule,
