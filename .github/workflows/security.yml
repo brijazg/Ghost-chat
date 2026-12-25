@@ -46,18 +46,24 @@ jobs:
         uses: actions/setup-node@v5
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
 
-      - name: Install exact locked dependencies
-        run: npm ci --no-audit --no-fund
+      - name: Set up pnpm
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.29.0 --activate
+          pnpm --version
+
+      - name: Install dependencies and synchronize pnpm lockfile
+        run: pnpm install --no-frozen-lockfile
 
       - name: Audit dependencies
-        run: npm audit --audit-level=high
+        run: pnpm audit --audit-level high
 
       - name: Start Vite dev server for authentication invariant check
         shell: bash
         run: |
-          setsid npm run dev > /tmp/ghostchat-vite.log 2>&1 &
+          setsid pnpm run dev > /tmp/ghostchat-vite.log 2>&1 &
           echo "$!" > /tmp/ghostchat-vite.pid
           for attempt in $(seq 1 30); do
             if curl --fail --silent http://127.0.0.1:8080/__app-env > /dev/null; then
@@ -71,7 +77,7 @@ jobs:
           exit 1
 
       - name: Check authentication invariants
-        run: npm run check:auth
+        run: pnpm run check:auth
 
       - name: Stop Vite dev server
         if: always()
@@ -82,10 +88,10 @@ jobs:
           fi
 
       - name: Run unit tests
-        run: npm test
+        run: pnpm test
 
       - name: TypeScript typecheck
-        run: npm run typecheck
+        run: pnpm run typecheck
 
       - name: ESLint
-        run: npm run lint
+        run: pnpm run lint
