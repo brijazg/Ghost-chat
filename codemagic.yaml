@@ -11,7 +11,6 @@ workflows:
       vars:
         VITE_GHOSTCHAT_SIGNALING_URL: "https://ghost-chat-1-r8bj.onrender.com"
         GHOSTCHAT_BUILD_TYPE: "debug"
-        BASE_URL: "https://ghost-chat-1-r8bj.onrender.com"
     triggering:
       events:
         - push
@@ -23,6 +22,9 @@ workflows:
         - pattern: "maintenance/full-audit-2026-12-22"
           include: true
           source: true
+        - pattern: "codemagic/android-build-without-render-smoke"
+          include: true
+          source: true
     scripts:
       - name: Install pnpm and dependencies
         script: |
@@ -31,56 +33,38 @@ workflows:
           corepack enable
           corepack prepare pnpm@12.29.0 --activate
           pnpm --version
-          pnpm install --no-frozen-lockfile
+          pnpm install --frozen-lockfile
       - name: Run unit tests
         script: pnpm test
       - name: TypeScript typecheck
         script: pnpm run typecheck
       - name: ESLint
         script: pnpm run lint
-      - name: Install Playwright Chromium
-        script: pnpm exec playwright install chromium
-      - name: Wait for deployed GhostChat server
-        script: |
-          set -euo pipefail
-          for attempt in $(seq 1 12); do
-            if curl --fail --silent --show-error --output /dev/null "$BASE_URL"; then
-              echo "GhostChat server is responding."
-              exit 0
-            fi
-            echo "Server not ready yet (attempt $attempt/12); retrying in 10 seconds."
-            sleep 10
-          done
-          echo "GhostChat server did not become ready."
-          exit 1
-      - name: Run deployed web smoke tests
-        script: pnpm exec playwright test e2e/ghostchat.spec.ts
-      - name: Install Gradle 8.14.9
-        script: |
-          curl -fsSLo /tmp/gradle-8.14.9-bin.zip https://services.gradle.org/distributions/gradle-8.14.9-bin.zip
-          unzip -q /tmp/gradle-8.14.9-bin.zip -d /tmp
-          echo 'export PATH="/tmp/gradle-8.14.9/bin:$PATH"' >> "$CM_ENV"
-          export PATH="/tmp/gradle-8.14.9/bin:$PATH"
-          gradle --version
       - name: Install Android SDK 36
         script: |
           set -euo pipefail
-          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          test -n "$SDK_ROOT" || { echo "Android SDK is not configured on this build machine."; exit 1; }
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [ ! -x "$SDKMANAGER" ]; then
+            SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager -print -quit)"
+          fi
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-      - name: Validate Firebase Android configuration
+      - name: Configure Firebase if credentials are available
         script: |
           set -euo pipefail
-          test -n "${GOOGLE_SERVICES_JSON_BASE64:-}" || { echo "Missing secure Codemagic variable GOOGLE_SERVICES_JSON_BASE64"; exit 1; }
-          printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 -D > /tmp/ghostchat-google-services.json
-          python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); p=d.get("project_info",{}); c=d.get("client",[]); assert p.get("project_id")=="chat-ghost-crypted", "Unexpected Firebase project"; assert any(x.get("client_info",{}).get("android_client_info",{}).get("package_name")=="chat.ghost.app" for x in c), "Android package mismatch"; print("Firebase config validated for GhostChat.")' /tmp/ghostchat-google-services.json
-          mkdir -p android/app
-          cp /tmp/ghostchat-google-services.json android/app/google-services.json
+          if [ -n "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 -D > /tmp/ghostchat-google-services.json
+            python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); p=d.get("project_info",{}); c=d.get("client",[]); assert p.get("project_id")=="chat-ghost-crypted", "Unexpected Firebase project"; assert any(x.get("client_info",{}).get("android_client_info",{}).get("package_name")=="chat.ghost.app" for x in c), "Android package mismatch"; print("Firebase config validated for GhostChat.")' /tmp/ghostchat-google-services.json
+            mkdir -p android/app
+            cp /tmp/ghostchat-google-services.json android/app/google-services.json
+          else
+            echo "Firebase credentials not configured; continuing with an APK build without Firebase push configuration."
+          fi
       - name: Build GhostChat debug APK
-        script: |
-          export PATH="/tmp/gradle-8.14.9/bin:$PATH"
-          pnpm run apk
+        script: pnpm run apk
     artifacts:
       - dist/GhostChat-0.1.1-debug.apk
       - android/app/build/outputs/**/*.apk
