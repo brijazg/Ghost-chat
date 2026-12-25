@@ -23,6 +23,9 @@ workflows:
         - pattern: "maintenance/full-audit-2026-12-22"
           include: true
           source: true
+        - pattern: "security/hardening-0.1.2"
+          include: true
+          source: true
     scripts:
       - name: Install pnpm and dependencies
         script: |
