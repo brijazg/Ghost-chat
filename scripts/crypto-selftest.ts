@@ -1,4 +1,6 @@
-import { randomBytes } from "../src/lib/ghost/bytes";
+import { bytesToB64, randomBytes } from "../src/lib/ghost/bytes";
+import { box } from "../src/lib/ghost/crypto";
+import { validatePersistedRecord } from "../src/lib/ghost/vault";
 import {
   deriveKeys,
   fingerprintOf,
@@ -24,6 +26,35 @@ const bundle = await unwrapBundle(wrapKey, box);
 const priv = await importEcdhPrivate(bundle.ecdh);
 const signKey = await importEcdsaPrivate(bundle.ecdsa);
 const card = formatCard(identity.card);
+
+// Persisted vault records must reject attacker-controlled KDF downgrades,
+// excessive work factors, malformed salts, and malformed authenticated boxes.
+const vaultSalt = randomBytes(16);
+const { wrapKey: vaultWrapKey, vaultKey } = await deriveKeys(passphrase, vaultSalt);
+const validRecord = {
+  v: 1 as const,
+  iters: 600_000,
+  salt: bytesToB64(vaultSalt),
+  wrap: await wrapBundle(vaultWrapKey, identity.bundle),
+  card,
+  codename: await box(vaultKey, "test"),
+  threads: [],
+};
+validatePersistedRecord(validRecord);
+for (const invalid of [
+  { ...validRecord, iters: 599_999 },
+  { ...validRecord, iters: 2_000_001 },
+  { ...validRecord, salt: bytesToB64(randomBytes(8)) },
+  { ...validRecord, wrap: { ...validRecord.wrap, iv: bytesToB64(randomBytes(8)) } },
+]) {
+  let invalidRejected = false;
+  try {
+    validatePersistedRecord(invalid);
+  } catch {
+    invalidRejected = true;
+  }
+  if (!invalidRejected) throw new Error("invalid persisted vault record was accepted");
+}
 const fromFp = await fingerprintOf(card);
 const payload = JSON.stringify({
   body: "hello ghost",
