@@ -1,0 +1,25 @@
+name: GhostChat
+options:
+  bundleIdPrefix: chat.ghost
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.9"
+    PRODUCT_BUNDLE_IDENTIFIER: chat.ghost.app
+    MARKETING_VERSION: "0.1.2"
+    CURRENT_PROJECT_VERSION: "12"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    INFOPLIST_FILE: GhostChat/Info.plist
+    GENERATE_INFOPLIST_FILE: NO
+    CODE_SIGN_STYLE: Automatic
+targets:
+  GhostChat:
+    type: application
+    platform: iOS
+    sources:
+      - path: GhostChat
+    settings:
+      base:
+        PRODUCT_NAME: GhostChat
+        SWIFT_EMIT_LOC_STRINGS: YES
