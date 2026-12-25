@@ -1,6 +1,6 @@
 # GhostChat — product and developer documentation
 
-> Created by **brijazg-apps** · Copyright © 2026 brijazg-apps. All rights reserved. All rights reserved for original project material. See [LICENSE](LICENSE) for usage restrictions.
+> Created by **brijazg-apps** · Copyright © 2026 brijazg-apps. All rights reserved for original project material. See [LICENSE](LICENSE) for usage restrictions.
 
 ![GhostChat app artwork](assets/ghostchat-app-icon.svg)
 
@@ -118,7 +118,7 @@ The planned trial and paid entitlement flow is not implemented or verified in th
 
 ## Copyright and license
 
-Created by **brijazg-apps**. Copyright © 2026 brijazg-apps. All rights reserved. All rights reserved for original project material. Unauthorized copying, modification, or redistribution of original GhostChat material is prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
+Created by **brijazg-apps**. Copyright © 2026 brijazg-apps. All rights reserved for original project material. Unauthorized copying, modification, or redistribution of original GhostChat material is prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
 
 ## Validation status
 
