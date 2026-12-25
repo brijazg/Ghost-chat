@@ -21,8 +21,8 @@ const passphrase = "correct horse battery staple";
 const salt = randomBytes(16);
 const { wrapKey } = await deriveKeys(passphrase, salt, 1_000);
 const identity = await generateIdentity();
-const box = await wrapBundle(wrapKey, identity.bundle);
-const bundle = await unwrapBundle(wrapKey, box);
+const wrappedBundle = await wrapBundle(wrapKey, identity.bundle);
+const bundle = await unwrapBundle(wrapKey, wrappedBundle);
 const priv = await importEcdhPrivate(bundle.ecdh);
 const signKey = await importEcdsaPrivate(bundle.ecdsa);
 const card = formatCard(identity.card);
@@ -82,7 +82,7 @@ if (opened.payload.body !== "hello ghost") throw new Error("capsule body mismatc
 const { wrapKey: wrong } = await deriveKeys("not the passphrase", salt, 1_000);
 let wrongRejected = false;
 try {
-  await unwrapBundle(wrong, box);
+  await unwrapBundle(wrong, wrappedBundle);
 } catch {
   wrongRejected = true;
 }
