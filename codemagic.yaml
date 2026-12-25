@@ -58,13 +58,11 @@ workflows:
           exit 1
       - name: Run deployed web smoke tests
         script: pnpm exec playwright test e2e/ghostchat.spec.ts
-      - name: Install Gradle 8.14.9
+      - name: Prepare Gradle Wrapper
         script: |
-          curl -fsSLo /tmp/gradle-8.14.9-bin.zip https://services.gradle.org/distributions/gradle-8.14.9-bin.zip
-          unzip -q /tmp/gradle-8.14.9-bin.zip -d /tmp
-          echo 'export PATH="/tmp/gradle-8.14.9/bin:$PATH"' >> "$CM_ENV"
-          export PATH="/tmp/gradle-8.14.9/bin:$PATH"
-          gradle --version
+          set -euo pipefail
+          chmod +x android/gradlew
+          android/gradlew --version
       - name: Install Android SDK 36
         script: |
           set -euo pipefail
@@ -72,17 +70,19 @@ workflows:
           test -x "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses || true
           "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
-      - name: Validate Firebase Android configuration
+      - name: Configure Firebase when a secure config is available
         script: |
           set -euo pipefail
-          test -n "${GOOGLE_SERVICES_JSON_BASE64:-}" || { echo "Missing secure Codemagic variable GOOGLE_SERVICES_JSON_BASE64"; exit 1; }
+          if [ -z "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
+            echo "Firebase secret is not configured; continuing with a debug APK without FCM configuration."
+            exit 0
+          fi
           printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 --decode > /tmp/ghostchat-google-services.json
           python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); p=d.get("project_info",{}); c=d.get("client",[]); assert p.get("project_id")=="chat-ghost-crypted", "Unexpected Firebase project"; assert any(x.get("client_info",{}).get("android_client_info",{}).get("package_name")=="chat.ghost.app" for x in c), "Android package mismatch"; print("Firebase config validated for GhostChat.")' /tmp/ghostchat-google-services.json
           mkdir -p android/app
           cp /tmp/ghostchat-google-services.json android/app/google-services.json
       - name: Build GhostChat debug APK
         script: |
-          export PATH="/tmp/gradle-8.14.9/bin:$PATH"
           pnpm run apk
     artifacts:
       - dist/GhostChat-0.1.1-debug.apk
