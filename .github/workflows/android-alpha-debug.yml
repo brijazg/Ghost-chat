@@ -1,9 +1,9 @@
-name: Android 0.1.1 debug APK
+name: Android 0.1.2 debug APK
 
 on:
   workflow_dispatch:
   push:
-    branches: [main, release/0.1.1-stable]
+    branches: [main, release/0.1.1-stable, "security/**"]
   pull_request:
     branches: [main]
 
@@ -47,7 +47,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.14.9'
-      - name: Install dependencies and synchronize lockfile
+      - name: Install dependencies
         run: npm ci --no-audit --no-fund
       - name: Restore Firebase client configuration when available
         env:
@@ -66,8 +66,8 @@ jobs:
       - name: Upload APK artifact
         uses: actions/upload-artifact@v6
         with:
-          name: GhostChat-0.1.1-debug
-          path: dist/GhostChat-0.1.1-debug.apk
+          name: GhostChat-0.1.2-debug
+          path: dist/GhostChat-0.1.2-debug.apk
           if-no-files-found: error
           retention-days: 14
       - name: Remove Firebase client configuration
