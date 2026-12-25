@@ -31,7 +31,7 @@ Ghost Chat is an Android messenger with a passphrase-protected local vault, devi
 | Working branch | `security/hardening-0.1.2` |
 | Signaling service | [ghost-chat-1-r8bj.onrender.com](https://ghost-chat-1-r8bj.onrender.com) |
 
-## iPhone and iPad\n\nThe web app can be installed from Safari using the route `/?install=1&platform=ios` on the deployed GhostChat preview. The latest blue preview build is pending because the Vercel Hobby deployment API has reached its daily free-build limit. This is a Progressive Web App (PWA), not a signed native iOS App Store app.\n\n## Install and use
+## iPhone and iPad\n\nThe web app can be installed from Safari using the route `/?install=1&platform=ios` on the deployed GhostChat preview. The latest blue preview deployment is pending. This is a Progressive Web App (PWA), not a signed native iOS App Store app.\n\n## Install and use
 
 See **[INSTALLATION.md](INSTALLATION.md)** for Windows setup, Android APK build and installation, first-time vault creation, Ghost ID exchange, messaging, backup/restore, and troubleshooting.
 
