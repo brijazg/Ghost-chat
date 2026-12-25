@@ -82,7 +82,7 @@ function isMessageSeal(value: unknown): value is Seal {
  * Validate persisted input before using attacker-controlled KDF parameters or
  * passing ciphertext to WebCrypto. The v1 encryption format remains unchanged.
  */
-function validatePersistedRecord(value: unknown): Persisted {
+export function validatePersistedRecord(value: unknown): Persisted {
   if (!value || typeof value !== "object") throw new SealError("This vault cannot be read.");
   const record = value as Partial<Persisted>;
   if (
