@@ -1,6 +1,7 @@
 import { randomId } from "./bytes";
 import {
   KDF_ITERATIONS,
+  MIN_KDF_ITERATIONS,
   SealError,
   box,
   deriveKeys,
@@ -27,6 +28,28 @@ import {
 import { b64ToBytes, bytesToB64, randomBytes } from "./bytes";
 
 const STORAGE_KEY = "ghostchat.v1";
+export const TRIAL_DURATION_MS = 14 * 24 * 60 * 60 * 1000;
+
+export function trialStatus(record: Persisted, now = Date.now()) {
+  const startedAt = record.trialStartedAt ?? now;
+  const expiresAt = startedAt + TRIAL_DURATION_MS;
+  return {
+    startedAt,
+    expiresAt,
+    expired: now >= expiresAt,
+    daysRemaining: Math.max(0, Math.ceil((expiresAt - now) / (24 * 60 * 60 * 1000))),
+  };
+}
+
+export function isTrialExpired(record: Persisted, now = Date.now()): boolean {
+  return record.trialStartedAt !== undefined && now >= record.trialStartedAt + TRIAL_DURATION_MS;
+}
+
+function assertTrialActive(record: Persisted): void {
+  if (isTrialExpired(record)) {
+    throw new SealError("Your 14-day trial has ended. Google Play purchase activation is not available in this preview yet.");
+  }
+}
 
 export type StoredMessage = {
   id: string;
@@ -54,6 +77,8 @@ export type Persisted = {
   card: string;
   codename: SealBox;
   threads: PersistedThread[];
+  /** Local preview trial start; production enforcement requires server verification. */
+  trialStartedAt?: number;
 };
 
 function hasB64(value: unknown, minBytes: number, maxBytes: number): value is string {
@@ -88,7 +113,7 @@ export function validatePersistedRecord(value: unknown): Persisted {
   if (
     record.v !== 1 ||
     !Number.isInteger(record.iters) ||
-    (record.iters as number) < KDF_ITERATIONS ||
+    (record.iters as number) < MIN_KDF_ITERATIONS ||
     (record.iters as number) > 2_000_000 ||
     !hasB64(record.salt, 16, 16) ||
     !isSealBox(record.wrap) ||
@@ -96,7 +121,8 @@ export function validatePersistedRecord(value: unknown): Persisted {
     typeof record.card !== "string" ||
     record.card.length > 4096 ||
     !Array.isArray(record.threads) ||
-    record.threads.length > 5000
+    record.threads.length > 5000 ||
+    (record.trialStartedAt !== undefined && (!Number.isSafeInteger(record.trialStartedAt) || (record.trialStartedAt as number) <= 0))
   ) {
     throw new SealError("This vault has invalid or unsupported security parameters.");
   }
@@ -282,6 +308,7 @@ export async function createVault(codename: string, passphrase: string): Promise
     card,
     codename: await box(vaultKey, codename),
     threads: [],
+    trialStartedAt: Date.now(),
   };
   savePersisted(record);
   const ecdhPrivate = await importEcdhPrivate(identity.bundle.ecdh);
@@ -297,12 +324,47 @@ export async function unlockVault(passphrase: string): Promise<Unlocked> {
   const ecdhPrivate = await importEcdhPrivate(bundle.ecdh);
   const ecdsaPrivate = await importEcdsaPrivate(bundle.ecdsa);
   const codename = await unbox(vaultKey, record.codename);
+  const trialStartedAt = record.trialStartedAt ?? Date.now();
+  let upgradedRecord = record;
+  let activeVaultKey = vaultKey;
+
+  // Upgrade old 600k vaults only after the supplied passphrase has successfully opened them.
+  // Re-encrypt vault metadata under the new key before atomically saving the migrated record.
+  if (record.iters < KDF_ITERATIONS) {
+    const metadata = await Promise.all(record.threads.map(async (thread) => {
+      try {
+        return await unbox(vaultKey, thread.meta);
+      } catch {
+        return null;
+      }
+    }));
+    const nextSalt = randomBytes(16);
+    const nextKeys = await deriveKeys(passphrase, nextSalt, KDF_ITERATIONS);
+    const nextThreads = await Promise.all(record.threads.map(async (thread, index) => {
+      const plainMeta = metadata[index];
+      return plainMeta === null ? thread : { ...thread, meta: await box(nextKeys.vaultKey, plainMeta) };
+    }));
+    upgradedRecord = {
+      ...record,
+      iters: KDF_ITERATIONS,
+      salt: bytesToB64(nextSalt),
+      wrap: await wrapBundle(nextKeys.wrapKey, bundle),
+      codename: await box(nextKeys.vaultKey, codename),
+      threads: nextThreads,
+      trialStartedAt,
+    };
+    activeVaultKey = nextKeys.vaultKey;
+  } else if (record.trialStartedAt === undefined) {
+    upgradedRecord = { ...record, trialStartedAt };
+  }
+
+  if (upgradedRecord !== record) savePersisted(upgradedRecord);
   return hydrate(
-    record,
+    upgradedRecord,
     codename,
     ecdhPrivate,
     ecdsaPrivate,
-    vaultKey,
+    activeVaultKey,
     await fingerprintOf(record.card),
   );
 }
@@ -316,6 +378,7 @@ export async function createThread(
   vault: Unlocked,
   input: { title: string; burnSec: number | null; peerCard: string | null },
 ): Promise<{ vault: Unlocked; id: string }> {
+  assertTrialActive(vault.record);
   let peerCard: string | null = null;
   let peerFp: string | null = null;
   if (input.peerCard) {
@@ -358,6 +421,7 @@ export async function sendMessage(
   threadId: string,
   body: string,
 ): Promise<{ vault: Unlocked; capsule: string | null; message: StoredMessage; payload: Payload }> {
+  assertTrialActive(vault.record);
   const thread = vault.threads.find((item) => item.id === threadId);
   if (!thread) throw new SealError("That ghost is gone.");
   const payload: Payload = {
@@ -426,6 +490,7 @@ export async function acceptDrop(
   persistBurn = false,
   remoteId?: string,
 ): Promise<{ vault: Unlocked; payload: Payload; threadId: string; kept: boolean }> {
+  assertTrialActive(vault.record);
   const opened = await openCapsule(capsuleText, vault.ecdhPrivate);
   if (remoteId) {
     const duplicate = vault.threads.find((item) => item.messages.some((message) => message.remoteId === remoteId));
