@@ -2,7 +2,7 @@
 
 **Status: prerelease / migration candidate. Not approved for Google Play.**  
 **Created by:** brijazg-apps
-**Support contact:** brijazg-apps@brijazg.com  
+**Support contact:** brijazg99@gmail.com  
 **Copyright:** © 2026 brijazg-apps. All rights reserved for original project material.  
 **Android version:** 0.1.1 · **versionCode:** 11 · **Application ID:** `chat.ghost.app`  
 **SDK:** compile/target 36 · minimum 26
