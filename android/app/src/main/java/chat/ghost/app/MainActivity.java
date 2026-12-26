@@ -99,7 +99,7 @@ public class MainActivity extends FragmentActivity {
         requestNotificationPermission();
         refreshFcmToken();
         initializeBilling();
-
+        needsBiometricOnResume = isBiometricLockEnabled();
     }
 
     private void requestNotificationPermission() {
