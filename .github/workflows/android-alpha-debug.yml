@@ -16,7 +16,7 @@ env:
 
 jobs:
   build-debug-apk:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Configure Git for the repository SHA-256 object format
         run: git config --global init.defaultObjectFormat sha256
