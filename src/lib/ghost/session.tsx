@@ -437,7 +437,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
 
     const register = async (token: string | null) => {
       const current = vaultRef.current;
-      if (!current || !active) return;
+      if (!current || !active || isTrialExpired(current.record)) return;
       try {
         await registerOfflineDevice(current, token);
       } catch (err) {
@@ -450,7 +450,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       retryingOutgoing = true;
       try {
         const current = vaultRef.current;
-        if (!current) return;
+        if (!current || isTrialExpired(current.record)) return;
         for (const thread of current.threads) {
           if (!thread.peerFp) continue;
           for (const message of thread.messages) {
@@ -485,7 +485,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
     const sync = async () => {
       if (syncing || !navigator.onLine) return;
       const current = vaultRef.current;
-      if (!current || !active) return;
+      if (!current || !active || isTrialExpired(current.record)) return;
       syncing = true;
       try {
         const response = await signedOfflineRequest(current, "sync", "offline-sync");
