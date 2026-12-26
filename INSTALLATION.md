@@ -1,4 +1,4 @@
-# Ghost Chat 0.1.1 — Installation and usage
+# Ghost Chat — Installation and usage
 
 This guide covers building and installing the Android test version from Windows, creating a local vault, exchanging Ghost IDs, sending messages, and backing up the vault.
 
@@ -30,7 +30,7 @@ If `adb` is not found, add the Android SDK `platform-tools` directory to your Wi
 ```powershell
 git clone https://github.com/brijazg/Ghost-chat.git
 cd Ghost-chat
-git checkout release/0.1.1-stable
+git checkout ui/blue-vault-onboarding
 ```
 
 Install dependencies:
@@ -157,4 +157,4 @@ npm run apk
 
 A successful local build does not prove that two-device messaging, Firebase push, offline delivery, TURN, or Google Play release signing works. Record each test separately and do not mark it passed unless it was actually performed.
 
-© 2026 brijazg-apps.
+Created by brijaZG · © 2026 brijaZG. Contact: brijazgapps@gmail.com.
