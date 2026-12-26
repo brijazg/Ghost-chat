@@ -47,3 +47,8 @@ secret-scanning alerts.
 
 Never commit Firebase Admin SDK service-account JSON, private keys, upload keystores,
 or passwords. Those are server/build secrets and must remain outside the repository.
+
+
+## Security reports and support
+
+For app support, security concerns, or responsible vulnerability reports, contact **brijazg-apps@brijazg.com**. Do not include passwords, private keys, Firebase service-account files, upload keystores, or other secrets in email. Share only the minimum information needed to describe the issue. This contact address does not represent a 24/7 security response service.
