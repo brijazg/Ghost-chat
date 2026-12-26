@@ -1,8 +1,10 @@
 import { bytesToB64, randomBytes } from "../src/lib/ghost/bytes";
-import { validatePersistedRecord } from "../src/lib/ghost/vault";
+import { trialStatus, validatePersistedRecord } from "../src/lib/ghost/vault";
 import {
   box,
   deriveKeys,
+  KDF_ITERATIONS,
+  MIN_KDF_ITERATIONS,
   fingerprintOf,
   formatCapsule,
   formatCard,
@@ -18,6 +20,8 @@ import {
 } from "../src/lib/ghost/crypto";
 
 const passphrase = "correct horse battery staple";
+if (KDF_ITERATIONS !== 1_000_000) throw new Error("new vault KDF work factor is not one million");
+if (MIN_KDF_ITERATIONS !== 600_000) throw new Error("legacy vault compatibility floor changed unexpectedly");
 const salt = randomBytes(16);
 const { wrapKey } = await deriveKeys(passphrase, salt, 1_000);
 const identity = await generateIdentity();
@@ -33,7 +37,8 @@ const vaultSalt = randomBytes(16);
 const { wrapKey: vaultWrapKey, vaultKey } = await deriveKeys(passphrase, vaultSalt);
 const validRecord = {
   v: 1 as const,
-  iters: 600_000,
+  iters: MIN_KDF_ITERATIONS,
+  trialStartedAt: 1_000,
   salt: bytesToB64(vaultSalt),
   wrap: await wrapBundle(vaultWrapKey, identity.bundle),
   card,
@@ -41,8 +46,12 @@ const validRecord = {
   threads: [],
 };
 validatePersistedRecord(validRecord);
+const trialAtDay13 = trialStatus(validRecord, 1_000 + 13 * 24 * 60 * 60 * 1000);
+if (trialAtDay13.expired || trialAtDay13.daysRemaining !== 1) throw new Error("14-day trial should have one day remaining on day 13");
+const trialAtDay14 = trialStatus(validRecord, 1_000 + 14 * 24 * 60 * 60 * 1000);
+if (!trialAtDay14.expired || trialAtDay14.daysRemaining !== 0) throw new Error("14-day trial should expire after fourteen days");
 for (const invalid of [
-  { ...validRecord, iters: 599_999 },
+  { ...validRecord, iters: MIN_KDF_ITERATIONS - 1 },
   { ...validRecord, iters: 2_000_001 },
   { ...validRecord, salt: bytesToB64(randomBytes(8)) },
   { ...validRecord, wrap: { ...validRecord.wrap, iv: bytesToB64(randomBytes(8)) } },
