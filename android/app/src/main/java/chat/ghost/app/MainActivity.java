@@ -36,6 +36,7 @@ public class MainActivity extends FragmentActivity {
     private static final String LOCK_PREFS = "ghostchat-security";
     private static final String BIOMETRIC_LOCK_KEY = "biometric_lock_enabled";
     private boolean biometricPromptShown = false;
+    private boolean needsBiometricOnResume = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -98,7 +99,7 @@ public class MainActivity extends FragmentActivity {
         requestNotificationPermission();
         refreshFcmToken();
         initializeBilling();
-        if (isBiometricLockEnabled()) authenticateBiometric();
+
     }
 
     private void requestNotificationPermission() {
@@ -125,6 +126,13 @@ public class MainActivity extends FragmentActivity {
     protected void onResume() {
         super.onResume();
         refreshFcmToken();
+        if (needsBiometricOnResume && isBiometricLockEnabled()) authenticateBiometric();
+    }
+
+    @Override
+    protected void onPause() {
+        if (isBiometricLockEnabled()) needsBiometricOnResume = true;
+        super.onPause();
     }
 
 
@@ -145,6 +153,8 @@ public class MainActivity extends FragmentActivity {
         BiometricPrompt prompt = new BiometricPrompt(this, ContextCompat.getMainExecutor(this),
             new BiometricPrompt.AuthenticationCallback() {
                 @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                    needsBiometricOnResume = false;
+                    biometricPromptShown = false;
                     dispatchBilling("security-unlocked", "GhostChat je otključan.");
                 }
                 @Override public void onAuthenticationError(int code, CharSequence message) {
