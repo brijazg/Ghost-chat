@@ -68,6 +68,12 @@ Zaporka se koristi na vašem uređaju za izvođenje ključeva za šifriranje. Pr
 
 Odaberite snažnu, jedinstvenu zaporku i zaštitite svoj uređaj. Možete izvesti šifriranu sigurnosnu kopiju trezora za migraciju; za otključavanje je potrebna izvorna zaporka.
 
+## Support contact
+
+**Support email:** brijazg-apps@brijazg.com
+
+Use this address for app support and user feedback. Do not promise 24/7 coverage or a response time unless a staffed support process is established.
+
 ## Publisher notes — not for the public listing
 
 - Do not advertise the planned 7-day trial, 5-minute chat limit, €4.99 purchase, or 24/7 support as active: the existing release record says these are not implemented or verified.
