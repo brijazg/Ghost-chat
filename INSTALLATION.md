@@ -1,8 +1,8 @@
-# Ghost Chat 0.1.1 — Installation and usage
+# Ghost Chat 0.1.2 — Installation and usage
 
 This guide covers building and installing the Android test version from Windows, creating a local vault, exchanging Ghost IDs, sending messages, and backing up the vault.
 
-> **Important:** 0.1.1 is a test candidate. Use non-sensitive test data only. The app has not had an independent security audit. Live two-device messaging, offline delivery, Firebase push notifications, and release signing must be verified before production use.
+> **Important:** 0.1.2 is a preview candidate. Use non-sensitive test data only. The app has not had an independent security audit. Live two-device messaging, offline delivery, Firebase push notifications, Google Play Billing, and release signing must be verified before production use.
 
 ## 1. What you need
 
@@ -30,7 +30,7 @@ If `adb` is not found, add the Android SDK `platform-tools` directory to your Wi
 ```powershell
 git clone https://github.com/brijazg/Ghost-chat.git
 cd Ghost-chat
-git checkout release/0.1.1-stable
+git checkout security/hardening-0.1.2
 ```
 
 Install dependencies:
@@ -73,12 +73,18 @@ Alternatively, transfer the APK to the phone and open it. Android may ask you to
 
 1. Open Ghost Chat.
 2. On first launch, enter a codename.
-3. Create a strong passphrase of at least 8 characters and confirm it.
+3. Create a strong passphrase of at least 12 characters and confirm it.
 4. Select **Seal this device**.
 5. Keep the passphrase private. It is not recoverable by the developer or server.
 6. On later launches, enter the same passphrase and select **Unseal**.
 
-The vault is stored locally on the device. If the local vault is lost and no encrypted backup exists, the data cannot be recovered.
+The vault is stored locally on the device. New vaults use PBKDF2-SHA-256 with 1,000,000 iterations and AES-256-GCM. Existing 600,000-iteration vaults are upgraded on the next successful unlock while preserving the vault and encrypted conversations. If the local vault is lost and no encrypted backup exists, the data cannot be recovered.
+
+## 6A. 14-day preview trial and full version
+
+The 14-day preview starts when a new vault is created. After it expires, the app pauses creating chats, sending messages, and accepting incoming messages; you can still unlock the vault and export an encrypted backup. Existing vaults from earlier preview builds start their 14-day period on the first successful unlock after this update.
+
+**Important:** this preview trial timestamp is stored locally and is not tamper-proof. It is not a production-grade subscription or entitlement system. The €4.99 one-time full-version button is shown as a disabled placeholder until Google Play Billing, a Play Console product, and server-side purchase verification are connected. Do not treat the disabled button as a working payment flow.
 
 ## 6. Start a chat
 
@@ -95,7 +101,7 @@ Each person needs their own Ghost Chat vault.
 
 A local **Note** is sealed to the current device and is not a conversation with another person.
 
-## 7. Use Drop
+## 8. Use Drop
 
 Open the **Drop** tab:
 
@@ -105,7 +111,7 @@ Open the **Drop** tab:
 
 A received capsule is encrypted for its recipient. Do not share your passphrase or private vault backup with anyone.
 
-## 8. Back up or move your vault
+## 9. Back up or move your vault
 
 1. Open **Vault**.
 2. Select **Export encrypted vault backup**.
@@ -116,7 +122,7 @@ A received capsule is encrypted for its recipient. Do not share your passphrase 
 
 Treat the backup as sensitive data. Anyone who obtains it and the passphrase may be able to access the vault.
 
-## 9. Troubleshooting
+## 10. Troubleshooting
 
 ### App says it cannot connect
 - Check that the phone has internet access.
@@ -136,7 +142,7 @@ The APK may have a different signing key from the installed copy. Do not uninsta
 ### Vault cannot be opened
 Check the passphrase carefully. The app does not provide a server-side password reset. Do not erase the vault unless you accept permanent data loss.
 
-## 10. Developer validation commands
+## 11. Developer validation commands
 
 From the repository root:
 
