@@ -35,7 +35,7 @@ export function Me() {
       }).then(async (response) => {
         const result = await response.json() as { allowed?: boolean; premium?: boolean; trialRemainingMs?: number; error?: string };
         if (!active) return;
-        if (result.premium) setTrialMessage("Puna verzija je aktivna.");
+        if (result.premium) { setLifetimeActive(true); setTrialMessage("Puna verzija je aktivna."); }
         else if (result.allowed && result.trialRemainingMs) {
           const days = Math.ceil(result.trialRemainingMs / 86400000);
           setTrialMessage("Probno razdoblje: još " + days + " dana. Svaki razgovor traje do 5 minuta.");
@@ -123,6 +123,7 @@ export function Me() {
   }
 
   async function exportBackup() {
+    if (!lifetimeActive) { setIdNotice("Izvoz sigurnosne kopije dostupan je u Full verziji."); return; }
     if (!ghost.vault) return;
     const result = await shareText("Ghost Chat encrypted vault backup", exportVaultBackup(ghost.vault));
     setIdNotice(
@@ -135,6 +136,7 @@ export function Me() {
   }
 
   async function runProof() {
+    if (!lifetimeActive) { setLocalError("Napredna provjera sefa dostupna je u Full verziji."); return; }
     if (!ghost.vault || !sample.trim()) return;
     setRunning(true);
     setLocalError(null);
@@ -236,9 +238,9 @@ export function Me() {
         <Button className="mt-3 w-full" variant="quiet" onClick={() => void exportBackup()}>
           Export encrypted vault backup
         </Button>
-      </section>
+      </section> : <p className="mt-6 rounded-xl border border-border p-3 text-sm text-muted">Izvoz i vraćanje šifrirane sigurnosne kopije otključavaju se u Full verziji.</p>}
 
-      <section className="mt-6 flex flex-col gap-3">
+      {lifetimeActive ? <section className="mt-6 flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Prove the seal</h2>
         <p className="text-sm leading-6 text-muted">
           Ghost Chat encrypts this line to your own key, opens it, then flips one byte. A wrong
@@ -264,7 +266,7 @@ export function Me() {
           </div>
         ) : null}
         <ErrorNote text={localError} />
-      </section>
+      </section> : null}
 
       <section className="mt-6 flex flex-col gap-2 text-sm leading-6 text-muted">
         <h2 className="text-lg font-semibold text-fg">What is stored</h2>
