@@ -1,10 +1,10 @@
 # GhostChat — product and developer documentation
 
-> Created by **brijazg-apps** · Copyright © 2026 brijazg-apps. All rights reserved for original project material. See [LICENSE](LICENSE) for usage restrictions.
+> Created by **brijaZG** · Copyright © 2026 brijaZG. All rights reserved for original project material. Contact: **brijazgapps@gmail.com**. See [LICENSE](LICENSE) for source-code terms.
 
 ![GhostChat app artwork](assets/ghostchat-app-icon.svg)
 
-**Release status:** development update in progress. This page does not announce a final release.
+**Release status:** blue UI update in progress on `ui/blue-vault-onboarding`. This is a prerelease development branch, not a Google Play release.
 
 Ghost Chat is an Android messenger with a passphrase-protected local vault, device-side message encryption, peer-to-peer live messaging, and an encrypted offline-delivery candidate.
 
@@ -104,7 +104,7 @@ Android force-stop prevents background FCM delivery until the app is launched ag
 
 The repository includes a manual signed AAB workflow. It requires the GitHub Actions secrets `GHOSTCHAT_UPLOAD_KEY_BASE64` and `GHOSTCHAT_KEY_PASS`. Never commit the keystore or password. A responsible publisher must also complete the Play Console declarations and review the privacy policy.
 
-The planned trial and paid entitlement flow is not implemented or verified in this release candidate. Do not advertise paid features or a working trial until Google Play Billing and server-side entitlement verification are implemented and tested.
+The proposed offer is a 7-day trial with a 5-minute per-chat limit and a €4.99 one-time full-version purchase. Trial enforcement, automatic trial-data clearing on sign-out, Google Play Billing, purchase verification, and entitlement restoration are not implemented or verified. Do not advertise the trial or purchase button as active until the complete flow is implemented and tested.
 
 ## Project files
 
@@ -118,7 +118,7 @@ The planned trial and paid entitlement flow is not implemented or verified in th
 
 ## Copyright and license
 
-Created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original project material. Unauthorized copying, modification, or redistribution of original GhostChat material is prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
+Created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original project material. Contact: **brijazgapps@gmail.com**. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
 
 ## Validation status
 
@@ -126,7 +126,7 @@ Historical baseline checks on the earlier 0.1.1 candidate passed:
 - [Web/server CI and Android debug build](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872).
 - [Additional Android debug APK build](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665).
 
-© 2026 brijazg-apps.
+© 2026 brijaZG.
 These are historical results and do not certify the current branch. CI corrections from [PR #79](https://github.com/brijazg/Ghost-chat/pull/79) were merged into `main` on 23 December 2026 in commit [`0e7cedf`](https://github.com/brijazg/Ghost-chat/commit/0e7cedfd8050d20f6674606d51b6260e9448dcb8e4bb1fdf26b2053e35be6b8f). Current GitHub Actions attempts on that commit are **not green**: the Android debug, Security/test, and CodeQL workflows report failures; the first axe and E2E attempts also report failures, while later axe/E2E runs were skipped. The available job records contain no executed steps and downloadable logs were unavailable, so these results do not establish that the source tests themselves ran or passed. The PR record reports a GitHub billing-authorization lock; restore Actions access and obtain fresh runs before claiming validation. Vercel commit statuses are mixed (some successful and some failed). Do not treat Actions, accessibility, signed AAB, Render production configuration, Firebase/FCM delivery, or two-device testing as passed until fresh evidence is available.
 
 ## Release documentation
