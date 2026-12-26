@@ -31,7 +31,7 @@ export function Me() {
       try {
         const response = await fetch("/api/billing/verify", {
           method: "POST", headers: { "content-type": "application/json" },
-          body: JSON.stringify(purchase),
+          body: JSON.stringify({ ...purchase, fingerprint: ghost.fingerprint }),
         });
         const result = await response.json() as { verified?: boolean; error?: string };
         if (!active) return;
