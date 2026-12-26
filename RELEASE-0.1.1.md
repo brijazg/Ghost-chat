@@ -1,7 +1,7 @@
 # GhostChat 0.1.1 — consolidated release record
 
 **Status: prerelease / migration candidate. Not approved for Google Play.**  
-**Created by:** brijaZG  
+**Created by:** brijaZG · **Contact:** brijazgapps@gmail.com  
 **Copyright:** © 2026 brijaZG. All rights reserved for original project material.  
 **Android version:** 0.1.1 · **versionCode:** 11 · **Application ID:** `chat.ghost.app`  
 **SDK:** compile/target 36 · minimum 26
@@ -15,6 +15,22 @@ The requested model is a **7-day trial** with a planned **5-minute per-chat sess
 ### Short public update (draft — not a release announcement)
 
 GhostChat 0.1.1 remains in prerelease testing. The planned offer is a 7-day trial and a €4.99 one-time full version. The 5-minute trial chat cap, sign-out data clearing, and purchase verification are not active yet. Revolut remains a voluntary donation option only. Security, device, billing, and store-release checks remain in progress.
+
+## Blue interface update — development branch
+
+The branch `ui/blue-vault-onboarding` contains a visual refresh of the onboarding screen: dark navy and blue palette, cyan-blue accent, updated wallpaper, improved input and backup card styling, and corrected codename prompt. The change intentionally leaves vault creation, passphrase handling, encrypted backup import, and cryptographic modules unchanged.
+
+This is source-level work only. The Android APK/AAB has not yet been built or tested from this branch. Do not treat the interface update as a signed release.
+
+## Trial and purchase status
+
+The requested commercial proposal remains:
+- 7-day trial.
+- 5-minute limit per chat during trial.
+- Clear trial conversations/messages when the trial ends or the user signs out, while preserving the vault identity only if the product design and user disclosure explicitly permit it.
+- €4.99 one-time full-version purchase.
+
+The existing session layer contains an `endTrial` helper that clears conversation data, but there is no verified time-based trial entitlement or Google Play purchase verification in this release. The buy button must not be presented as working until Google Play Billing is integrated, product IDs are configured in Play Console, purchase tokens are verified by a trusted backend, and restore/refund/reinstall cases are tested. Do not use a Revolut link to unlock digital features.
 
 ## Release contents
 
