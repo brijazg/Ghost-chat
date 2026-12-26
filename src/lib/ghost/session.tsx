@@ -363,7 +363,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
           const trialResponse = await fetch("/api/billing/trial", {
             method: "POST",
             headers: { "content-type": "application/json" },
-            body: JSON.stringify({ op: "check", fingerprint: current.fingerprint, chatId: threadId }),
+            body: JSON.stringify({ op: "check", fingerprint: current.fingerprint, chatId: thread.peerFp || threadId }),
           });
           const trialResult = await trialResponse.json() as { allowed?: boolean; premium?: boolean; error?: string; expired?: boolean };
           if (!trialResponse.ok || !trialResult.allowed) {
