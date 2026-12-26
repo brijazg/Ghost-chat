@@ -43,6 +43,6 @@ Ghost Chat uses client-side encryption, but no software or network can guarantee
 Ghost Chat is not designed for children under 13. The publisher must set the intended age group accurately in Google Play Console and comply with the applicable child-safety and privacy requirements.
 
 ## Contact
-For privacy questions or support, contact the publisher at **brijalec@gmail.com**.
+For privacy questions or support, contact the publisher at **brijazgapps@gmail.com**.
 
 The publisher must review this draft against the final released app, Play Console Data safety answers, third-party SDK behaviour, and applicable law before publication.
