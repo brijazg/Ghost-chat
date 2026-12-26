@@ -9,4 +9,8 @@ For release attribution, use:
 
 `© 2026 brijazg-apps. All rights reserved.`
 
+**Support contact:** brijazg-apps@brijazg.com
+
+This address is the published contact for app support and project enquiries. It does not imply 24/7 support or guaranteed response times.
+
 This notice does not imply that the application has been approved by Google Play or independently security-audited.
