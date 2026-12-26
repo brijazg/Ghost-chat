@@ -35,7 +35,7 @@ public class MainActivity extends Activity {
         settings.setAllowFileAccess(false);
         settings.setAllowContentAccess(false);
         settings.setGeolocationEnabled(false);
-        webView.setBackgroundColor(Color.parseColor("#0C0F0D"));
+        webView.setBackgroundColor(Color.parseColor("#07142E"));
         webView.addJavascriptInterface(new Bridge(), "GhostAndroid");
 
         // Serve bundled app assets on the same HTTPS origin as the signaling API.
