@@ -17,6 +17,7 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.net.Uri;
 import androidx.webkit.WebViewAssetLoader;
+import androidx.fragment.app.FragmentActivity;
 import androidx.biometric.BiometricManager;
 import androidx.biometric.BiometricPrompt;
 import androidx.core.content.ContextCompat;
@@ -27,7 +28,7 @@ import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
 import java.util.HashMap;
 
-public class MainActivity extends Activity {
+public class MainActivity extends FragmentActivity {
     private WebView webView;
     private BillingClient billingClient;
     private ProductDetails lifetimeProduct;
