@@ -12,7 +12,7 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1, viewport-fit=cover" },
       { title: APP_NAME },
       { name: "description", content: "Ghost Chat seals messages on the device with AES-256-GCM. Without the passphrase, they do not open." },
-      { name: "theme-color", content: "#050b18" },
+      { name: "theme-color", content: "#082653" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
