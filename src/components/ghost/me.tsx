@@ -148,6 +148,13 @@ export function Me() {
         >
           Privacy policy
         </a>
+        <p className="mt-3 text-xs leading-5 text-muted">
+          Developer: brijazg · Publisher: brijazg-apps
+          <br />
+          Copyright © 2026 brijazg-apps. All rights reserved.
+          <br />
+          Contact: <a className="text-accent underline" href="mailto:brijazgapps@gmail.com">brijazgapps@gmail.com</a>
+        </p>
       </div>
       <div className="mt-6 flex flex-col gap-2">
         <Button variant="quiet" onClick={ghost.lock}>
