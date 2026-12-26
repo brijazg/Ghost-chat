@@ -157,4 +157,8 @@ npm run apk
 
 A successful local build does not prove that two-device messaging, Firebase push, offline delivery, TURN, or Google Play release signing works. Record each test separately and do not mark it passed unless it was actually performed.
 
+## 11. Support
+
+For installation help, troubleshooting, or app feedback, email **brijazg-apps@brijazg.com**. Do not send your vault passphrase, private keys, or unencrypted message contents.
+
 © 2026 brijazg-apps.
