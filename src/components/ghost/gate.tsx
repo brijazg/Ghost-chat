@@ -37,8 +37,8 @@ function Create() {
       setLocalError("Codename needs at least 2 characters.");
       return;
     }
-    if (passphrase.length < 8) {
-      setLocalError("Use at least 8 characters. A sentence is stronger than a word.");
+    if (passphrase.length < 12) {
+      setLocalError("Use at least 12 characters. A longer passphrase is stronger.");
       return;
     }
     if (passphrase !== confirm) {
