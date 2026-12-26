@@ -22,8 +22,13 @@ jobs:
         run: git config --global init.defaultObjectFormat sha256
       - name: Check out source
         uses: actions/checkout@v6
+      - name: Set up pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 12.29.0
+          run_install: false
       - name: Set up Node.js
-        uses: actions/setup-node@v7
+        uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
@@ -32,28 +37,16 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
       - name: Install Android SDK packages
-        shell: bash
-        run: |
-          SDK_ROOT="/usr/local/lib/android/sdk"
-          SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
-          test -x "$SDKMANAGER"
-          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
-          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
-          yes | "$SDKMANAGER" --licenses || true
-          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+        run: sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.14.9'
-      - name: Install pnpm and frozen dependencies
-        shell: bash
-        run: |
-          corepack enable
-          corepack prepare pnpm@12.29.0 --activate
-          pnpm --version
-          pnpm install --frozen-lockfile
+      - name: Install frozen dependencies
+        run: pnpm install --frozen-lockfile
       - name: Run unit tests
         run: pnpm test
       - name: TypeScript validation
