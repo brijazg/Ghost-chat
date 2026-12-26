@@ -5,8 +5,7 @@ import { copyText, shareText } from "@/lib/ghost/share";
 import { Button, ErrorNote, Field, FingerprintText } from "./ui";
 
 type GhostSecurityBridge = { enableBiometricLock?: () => void; disableBiometricLock?: () => void; isBiometricLockEnabled?: () => boolean };
-function billingBridge() { return (window as unknown as { GhostAndroid?: GhostBillingBridge & { refreshBilling?: () => void } }).GhostAndroid; }
-type BillingPurchase = { productId?: string; purchaseToken?: string };
+function securityBridge() { return (window as unknown as { GhostAndroid?: GhostSecurityBridge }).GhostAndroid; }
 
 export function Me() {
   const ghost = useGhost();
@@ -123,40 +122,18 @@ export function Me() {
         <p role="status" className="mt-2 text-xs text-muted">{securityMessage || (biometricEnabled ? "Zaključavanje je uključeno." : "Zaključavanje je isključeno.")}</p>
       </section>
 
-      <section className="mt-6 rounded-2xl border border-sky-400/30 bg-surface p-4 shadow-lg shadow-black/20">
-        <p className="text-xs font-semibold tracking-widest text-accent uppercase">GhostChat premium</p>
-        <h2 className="mt-1 text-lg font-semibold">Puna verzija — ${billingPrice} jednokratno</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">7 dana probnog razdoblja, uz najviše 5 minuta po razgovoru. Nakon toga puna verzija dostupna je jednokratnom kupnjom. Kupnja se obrađuje isključivo putem Google Play Billinga.</p>
-        <p className="mt-2 text-xs text-accent">{trialMessage}</p>
-        <p role="status" aria-live="polite" className="mt-2 text-xs text-accent">{lifetimeActive ? "✓ " : ""}{billingMessage}</p>
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <Button onClick={() => billingBridge()?.buyFullVersion?.()} disabled={lifetimeActive}>
-            {lifetimeActive ? "Puna verzija aktivna" : "Kupi punu verziju"}
-          </Button>
-          <Button variant="quiet" onClick={() => billingBridge()?.restorePurchases?.()}>
-            Vrati kupnju
-          </Button>
-        </div>
-        {!billingBridge() ? <p className="mt-2 text-xs text-muted">Naplata je dostupna samo u Android aplikaciji instaliranoj iz Google Play testiranja.</p> : null}
-      </section>
-
-      <section className="mt-6 rounded-2xl border border-border bg-surface p-4">
-        <h2 className="text-lg font-semibold">Trial i Full — što je uključeno?</h2>
-        <h3 className="mt-3 font-semibold text-accent">TRIAL — 7 dana</h3>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
-          <li>Osnovni privatni chat i slanje poruka.</li>
-          <li>Najviše 5 minuta razgovora po kontaktu.</li>
-          <li>Osnovni Ghost ID i lokalni sef.</li>
-          <li>Bez izvoza i vraćanja sigurnosne kopije te bez naprednih opcija.</li>
+      <section className="mt-6 rounded-2xl border border-sky-400/30 bg-surface p-4">
+        <p className="text-xs font-semibold tracking-widest text-accent uppercase">GhostChat — besplatno</p>
+        <h2 className="mt-1 text-lg font-semibold">Sve funkcije besplatno</h2>
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-sm text-muted">
+          <li>Privatni chat bez vremenskog ograničenja.</li>
+          <li>Ghost ID i dijeljenje javnog ključa.</li>
+          <li>Lokalni sef zaštićen zaporkom.</li>
+          <li>Izvoz i uvoz šifrirane sigurnosne kopije.</li>
+          <li>Poruke koje nestaju i kontrole razgovora.</li>
+          <li>Biometrijsko zaključavanje na podržanim Android uređajima.</li>
         </ul>
-        <h3 className="mt-4 font-semibold text-accent">FULL — jednokratna kupnja</h3>
-        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
-          <li>Bez isteka Triala i bez vremenskog ograničenja razgovora.</li>
-          <li>Izvoz i vraćanje šifrirane sigurnosne kopije.</li>
-          <li>Dijeljenje Ghost ID-a i napredne kontrole razgovora.</li>
-          <li>Poruke koje nestaju i vraćanje kupnje putem Google Playa.</li>
-        </ul>
-        <p className="mt-3 text-xs text-muted">Ovo je planirana podjela; sve funkcije moraju biti tehnički ograničene i testirane prije objave.</p>
+        <p className="mt-3 text-xs text-accent">Bez Trial isteka, pretplate i kupnje unutar aplikacije.</p>
       </section>
 
       <section className="mt-6 rounded-2xl border border-border bg-surface p-3">
@@ -218,8 +195,8 @@ export function Me() {
         <Button variant="quiet" onClick={ghost.lock}>
           Lock
         </Button>
-        <Button variant="quiet" onClick={ghost.endTrial}>
-          End trial &amp; clear chats
+        <Button variant="quiet" onClick={ghost.lock}>
+          Lock vault &amp; clear chats
         </Button>
         {armed ? (
           <div className="flex flex-col gap-2 rounded-2xl border border-danger p-3">
