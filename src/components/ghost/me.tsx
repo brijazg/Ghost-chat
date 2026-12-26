@@ -1,8 +1,12 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useGhost } from "@/lib/ghost/session";
 import { exportVaultBackup, proveSeal } from "@/lib/ghost/vault";
 import { copyText, shareText } from "@/lib/ghost/share";
 import { Button, ErrorNote, Field, FingerprintText } from "./ui";
+
+type GhostBillingBridge = { buyFullVersion?: () => void; restorePurchases?: () => void };
+declare global { interface Window { GhostAndroid?: GhostBillingBridge } }
+type BillingPurchase = { productId?: string; purchaseToken?: string };
 
 export function Me() {
   const ghost = useGhost();
@@ -15,6 +19,61 @@ export function Me() {
   const [phrase, setPhrase] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
   const [idNotice, setIdNotice] = useState<string | null>(null);
+  const [billingMessage, setBillingMessage] = useState("Provjera dostupnosti Google Playa…");
+  const [billingPrice, setBillingPrice] = useState("4,99 €");
+  const [lifetimeActive, setLifetimeActive] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    const verify = async (purchase: BillingPurchase) => {
+      if (purchase.productId !== "ghostchat_full_lifetime" || !purchase.purchaseToken) return;
+      setBillingMessage("Google Play kupnja se provjerava…");
+      try {
+        const response = await fetch("/api/billing/verify", {
+          method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify(purchase),
+        });
+        const result = await response.json() as { verified?: boolean; error?: string };
+        if (!active) return;
+        if (response.ok && result.verified) {
+          localStorage.setItem("ghostchat.billing.purchaseToken", purchase.purchaseToken!);
+          setLifetimeActive(true);
+          setBillingMessage("Puna verzija je aktivirana putem Google Playa.");
+        } else {
+          setLifetimeActive(false);
+          setBillingMessage(result.error || "Kupnja nije potvrđena. Pokušaj vrati kupnju.");
+        }
+      } catch {
+        if (active) setBillingMessage("Nije moguće provjeriti kupnju. Provjeri internetsku vezu.");
+      }
+    };
+    const onPurchase = (event: Event) => { void verify((event as CustomEvent<BillingPurchase>).detail); };
+    const onReady = (event: Event) => {
+      const price = (event as CustomEvent<string>).detail;
+      if (active) { setBillingPrice(price || "4,99 €"); setBillingMessage("Google Play naplata je dostupna."); }
+    };
+    const onError = (event: Event) => {
+      const detail = (event as CustomEvent<{message?: string}>).detail;
+      if (active) setBillingMessage(detail?.message || "Google Play naplata trenutačno nije dostupna.");
+    };
+    const onInfo = (event: Event) => {
+      const detail = (event as CustomEvent<{message?: string}>).detail;
+      if (active) setBillingMessage(detail?.message || "Nema dodatnih informacija o kupnji.");
+    };
+    window.addEventListener("ghostchat:billing-purchase", onPurchase);
+    window.addEventListener("ghostchat:billing-ready", onReady);
+    window.addEventListener("ghostchat:billing-error", onError);
+    window.addEventListener("ghostchat:billing-info", onInfo);
+    const savedToken = localStorage.getItem("ghostchat.billing.purchaseToken");
+    if (savedToken) void verify({ productId: "ghostchat_full_lifetime", purchaseToken: savedToken });
+    return () => {
+      active = false;
+      window.removeEventListener("ghostchat:billing-purchase", onPurchase);
+      window.removeEventListener("ghostchat:billing-ready", onReady);
+      window.removeEventListener("ghostchat:billing-error", onError);
+      window.removeEventListener("ghostchat:billing-info", onInfo);
+    };
+  }, []);
 
   async function copyGhostId() {
     if (!ghost.vault?.card) return;
@@ -93,6 +152,22 @@ export function Me() {
           not looking at the same ghost.
         </p>
       </div>
+
+      <section className="mt-6 rounded-2xl border border-sky-400/30 bg-surface p-4 shadow-lg shadow-black/20">
+        <p className="text-xs font-semibold tracking-widest text-accent uppercase">GhostChat premium</p>
+        <h2 className="mt-1 text-lg font-semibold">Puna verzija — ${billingPrice} jednokratno</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">Kupnja se obrađuje isključivo putem Google Play Billinga. Kupljena licenca može se vratiti istim Google računom.</p>
+        <p role="status" aria-live="polite" className="mt-2 text-xs text-accent">{lifetimeActive ? "✓ " : ""}{billingMessage}</p>
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <Button onClick={() => window.GhostAndroid?.buyFullVersion?.()} disabled={lifetimeActive}>
+            {lifetimeActive ? "Puna verzija aktivna" : "Kupi punu verziju"}
+          </Button>
+          <Button variant="quiet" onClick={() => window.GhostAndroid?.restorePurchases?.()}>
+            Vrati kupnju
+          </Button>
+        </div>
+        {!window.GhostAndroid ? <p className="mt-2 text-xs text-muted">Naplata je dostupna samo u Android aplikaciji instaliranoj iz Google Play testiranja.</p> : null}
+      </section>
 
       <section className="mt-6 rounded-2xl border border-border bg-surface p-3">
         <h2 className="text-lg font-semibold">Move to a new installation</h2>
