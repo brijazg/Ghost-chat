@@ -17,11 +17,9 @@ GhostChat 0.1.1 trenutačno je priprema za testiranje. APK/AAB još nije potvrđ
 5. Pokreni GhostChat, izradi Ghost ID i postavi zaporku sefa.
 6. Testiraj izradu sefa, slanje/primanje poruka, offline ponašanje i biometrijsko zaključavanje.
 
-## Trial i Full
+## Besplatno izdanje
 
-- **Trial:** 7 dana, osnovni privatni chat, najviše 5 minuta po kontaktu, osnovni Ghost ID i lokalni sef. Izvoz sigurnosne kopije i napredna provjera sefa ograničeni su na Full.
-- **Full:** bez isteka Triala i bez vremenskog ograničenja razgovora, izvoz/vraćanje šifrirane sigurnosne kopije i napredne kontrole.
-- Kupnja je predviđena kao jednokratni proizvod Google Play Billinga. Cijena, proizvod i poslužiteljska verifikacija moraju biti podešeni u Play Consoleu prije aktivacije.
+GhostChat je besplatan: nema probnog isteka, premium zaključavanja, pretplate, oglasa ni kupnje unutar aplikacije. Sve funkcije dostupne su bez plaćanja.
 
 ## Biometrija
 
@@ -32,10 +30,10 @@ Androidov sistemski prozor obrađuje otisak prsta, prepoznavanje lica ako ga ure
 - [ ] Uspješan debug APK build.
 - [ ] Uspješan release AAB build i potpisivanje upload ključem.
 - [ ] Test instalacije i nadogradnje na fizičkom Android uređaju.
-- [ ] Test Trial roka i ograničenja po kontaktu.
-- [ ] Test Full entitlementa i Google Play testne kupnje/obnove.
+- [ ] Test neograničenog besplatnog chata.
+- [ ] Potvrditi da aplikacija ne prikazuje kupnju niti traži plaćanje.
 - [ ] Test zaključavanja pri pokretanju, povratku iz pozadine i otkazivanju biometrije.
-- [ ] Test push obavijesti, offline poruka i brisanja Trial podataka.
+- [ ] Test push obavijesti i offline poruka.
 - [ ] Produkcijska pravila privatnosti, Data safety obrazac, sadržajna ocjena i Play listing.
 - [ ] Provjera pristupačnosti, rušenja i performansi.
 
