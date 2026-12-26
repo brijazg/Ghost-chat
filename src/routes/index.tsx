@@ -13,7 +13,7 @@ function Home() {
           <p className="text-sm font-semibold tracking-[0.24em] text-accent uppercase">Ghost Chat</p>
           <span className="rounded-full border border-accent/30 px-2.5 py-1 text-[10px] font-medium tracking-wider text-accent uppercase">Version 0.1.1</span>
         </div>
-        <p className="mt-2 text-[11px] text-muted">Created by brijazg-apps · Copyright © 2026 brijazg-apps</p>
+        <p className="mt-2 text-[11px] text-muted">Developer: brijazg · Publisher: brijazg-apps · Copyright © 2026</p>
         <h1 className="mt-5 max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Private messages. Your keys stay on your device.</h1>
         <p className="mt-4 max-w-lg text-base leading-7 text-muted sm:text-lg">Ghost Chat is a privacy-focused messenger. Your vault is sealed locally, and message content is encrypted on your device before it is sent.</p>
         <ul className="mt-7 grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
@@ -57,7 +57,7 @@ function Home() {
           </ol>
           <a href="/privacy" className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-accent underline underline-offset-4">Read the privacy policy <ArrowDown className="size-4 rotate-[-45deg]" /></a>
         </section>
-        <p className="mt-5 text-xs leading-5 text-muted">Created by <strong>brijazg-apps</strong>. Copyright © 2026 brijazg-apps. All rights reserved for original project material. Offline delivery and notifications still require production configuration and real-device testing.</p>
+        <p className="mt-5 text-xs leading-5 text-muted">Developer: <strong>brijazg</strong> · Publisher: <strong>brijazg-apps</strong>. Copyright © 2026 brijazg-apps. All rights reserved for original project material. Contact: <a className="text-accent underline" href="mailto:brijazgapps@gmail.com">brijazgapps@gmail.com</a>. Offline delivery and notifications still require production configuration and real-device testing.</p>
       </aside>
       <section id="app-preview" aria-label="Interactive Ghost Chat app preview" className="relative mx-auto flex w-full md:max-w-[420px] md:py-8 lg:max-w-none lg:py-0"><GhostApp /></section>
     </main>
