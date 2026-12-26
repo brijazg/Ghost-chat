@@ -6,7 +6,7 @@ const PRIVACY_URL = "https://ghost-chat-1-r8bj.onrender.com/privacy";
 
 export function Gate() {
   const ghost = useGhost();
-  if (ghost.status === "boot") return <Splash label="Sealed messenger" />;
+  if (ghost.status === "boot") return <Splash label="Sigurni messenger" />;
   if (ghost.status === "broken") return <Broken />;
   if (ghost.status === "locked") return <Unlock />;
   return <Create />;
@@ -34,15 +34,15 @@ function Create() {
     event.preventDefault();
     const name = codename.trim();
     if (name.length < 2) {
-      setLocalError("Codename needs at least 2 characters.");
+      setLocalError("Ime mora imati najmanje 2 znaka.");
       return;
     }
     if (passphrase.length < 8) {
-      setLocalError("Use at least 8 characters. A sentence is stronger than a word.");
+      setLocalError("Upotrijebi najmanje 8 znakova. Duga rečenica bolja je od jedne riječi.");
       return;
     }
     if (passphrase !== confirm) {
-      setLocalError("The two passphrases do not match.");
+      setLocalError("Lozinke se ne podudaraju.");
       return;
     }
     setLocalError(null);
@@ -55,30 +55,30 @@ function Create() {
         <Mark />
         <div>
           <h1 className="text-3xl font-semibold">Ghost Chat</h1>
-          <p className="mt-1 text-sm text-muted">A vault that does not exist anywhere else.</p>
+          <p className="mt-1 text-sm text-muted">Tvoj privatni trezor postoji samo na ovom uređaju.</p>
         </div>
       </div>
       <div className="flex flex-col gap-4">
         {ghost.notice ? <p className="text-sm text-accent">{ghost.notice}</p> : null}
         <Field
-          label="Codename"
+          label="Ime za chat"
           name="codename"
           autoComplete="nickname"
           maxLength={24}
           value={codename}
           onChange={(event) => setCodename(event.target.value)}
-          placeholder="How drops should name you"
+          placeholder="Ime koje će drugi vidjeti"
         />
         <SecretField
-          label="Passphrase"
+          label="Lozinka"
           name="new-passphrase"
           autoComplete="new-password"
           value={passphrase}
           onChange={(event) => setPassphrase(event.target.value)}
-          placeholder="Not stored. Not recoverable."
+          placeholder="Ne pohranjuje se i ne može se vratiti."
         />
         <SecretField
-          label="Confirm passphrase"
+          label="Potvrdi lozinku"
           name="confirm-passphrase"
           autoComplete="new-password"
           value={confirm}
@@ -86,20 +86,20 @@ function Create() {
         />
         <ErrorNote text={localError ?? ghost.error} />
         <Button type="submit" disabled={ghost.busy} className="w-full">
-          {ghost.busy ? "Stretching passphrase…" : "Seal this device"}
+          {ghost.busy ? "Postavljam lozinku…" : "Zaključaj ovaj uređaj"}
         </Button>
         <div className="mt-4 rounded-2xl border border-border bg-surface p-3">
-          <h2 className="text-sm font-semibold">Restore an encrypted backup</h2>
+          <h2 className="text-sm font-semibold">Vrati šifriranu sigurnosnu kopiju</h2>
           <p className="mt-1 text-xs leading-5 text-muted">
-            Paste the complete Ghost Chat backup exported from your previous installation.
-            After importing, unlock it with the original passphrase.
+            Zalijepi cijelu Ghost Chat sigurnosnu kopiju izvezenu iz prethodne instalacije.
+            Nakon uvoza otključaj je izvornom lozinkom.
           </p>
           <textarea
-            aria-label="Encrypted vault backup"
+            aria-label="Šifrirana sigurnosna kopija trezora"
             value={backupText}
             onChange={(event) => setBackupText(event.target.value)}
-            placeholder="Paste ghostchat-vault-backup JSON here"
-            className="mt-3 min-h-28 w-full rounded-xl border border-border bg-background p-3 font-mono text-xs text-fg"
+            placeholder="Ovdje zalijepi ghostchat-vault-backup JSON"
+            className="mt-3 min-h-28 w-full rounded-xl border border-border bg-field p-3 font-mono text-xs text-fg"
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
@@ -111,19 +111,20 @@ function Create() {
             disabled={ghost.busy || backupText.trim().length === 0}
             onClick={() => void ghost.importBackup(backupText)}
           >
-            {ghost.busy ? "Restoring…" : "Import encrypted backup"}
+            {ghost.busy ? "Vraćam kopiju…" : "Uvezi šifriranu kopiju"}
           </Button>
         </div>
       </div>
       <div className="mt-auto pt-8 text-xs leading-5 text-muted">
         <p>
-          Your passphrase and private keys stay on this device. Temporary connection details are sent
-          to the signaling server to find another online device. Message content is encrypted before
-          it is sent.
+          Lozinka i privatni ključevi ostaju na ovom uređaju. Poslužitelju za povezivanje šalju se
+          samo privremeni podaci potrebni za pronalazak drugog uređaja na mreži. Sadržaj poruka
+          šifrira se prije slanja.
         </p>
         <a className="mt-3 inline-block text-accent underline" href={PRIVACY_URL}>
-          Privacy policy
+          Pravila privatnosti
         </a>
+        <p className="mt-4 text-[11px] text-muted">© 2026 brijazg-apps. Sva prava pridržana.</p>
       </div>
     </form>
   );
@@ -143,14 +144,14 @@ function Unlock() {
       <div className="mb-8 flex flex-col gap-3">
         <Mark />
         <div>
-          <h1 className="text-3xl font-semibold">Unseal</h1>
-          <p className="mt-1 text-sm text-muted">This device is holding a vault.</p>
+          <h1 className="text-3xl font-semibold">Otključaj trezor</h1>
+          <p className="mt-1 text-sm text-muted">Na ovom uređaju nalazi se zaključani trezor.</p>
         </div>
         {ghost.fingerprint ? <FingerprintText hex={ghost.fingerprint} /> : null}
       </div>
       <div className="flex flex-col gap-4">
         <SecretField
-          label="Passphrase"
+          label="Lozinka"
           name="passphrase"
           autoComplete="current-password"
           value={passphrase}
@@ -158,10 +159,10 @@ function Unlock() {
         />
         <ErrorNote text={ghost.error} />
         <Button type="submit" disabled={ghost.busy || passphrase.length === 0} className="w-full">
-          {ghost.busy ? "Stretching passphrase…" : "Unseal"}
+          {ghost.busy ? "Otključavam…" : "Otključaj"}
         </Button>
         <a className="text-center text-xs text-accent underline" href={PRIVACY_URL}>
-          Privacy policy
+          Pravila privatnosti
         </a>
       </div>
     </form>
@@ -173,16 +174,15 @@ function Broken() {
   return (
     <div className="flex flex-1 flex-col justify-center gap-4 px-5">
       <Mark />
-      <h1 className="text-3xl font-semibold">Vault unreadable</h1>
+      <h1 className="text-3xl font-semibold">Trezor nije čitljiv</h1>
       <p className="text-sm leading-6 text-muted">
-        The sealed record on this device is damaged. It cannot be decrypted, and it cannot be
-        repaired.
+        Zaključani zapis na ovom uređaju je oštećen. Ne može se dešifrirati ni popraviti.
       </p>
       <Button variant="danger" onClick={ghost.shred}>
-        Erase damaged vault
+        Izbriši oštećeni trezor
       </Button>
       <a className="text-center text-xs text-accent underline" href={PRIVACY_URL}>
-        Privacy policy
+        Pravila privatnosti
       </a>
     </div>
   );
