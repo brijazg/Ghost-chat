@@ -13,7 +13,7 @@ function Home() {
           <p className="text-sm font-semibold tracking-[0.24em] text-accent uppercase">Ghost Chat</p>
           <span className="rounded-full border border-accent/30 px-2.5 py-1 text-[10px] font-medium tracking-wider text-accent uppercase">Version 0.1.1</span>
         </div>
-        <p className="mt-2 text-[11px] text-muted">Created by brijazg-apps · Copyright © 2026 brijazg-apps</p>
+        <p className="mt-2 text-[11px] text-muted">Founder & Developer: brijaZG · Copyright © 2026 brijaZG</p>
         <h1 className="mt-5 max-w-xl text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">Private messages. Your keys stay on your device.</h1>
         <p className="mt-4 max-w-lg text-base leading-7 text-muted sm:text-lg">Ghost Chat is a privacy-focused messenger. Your vault is sealed locally, and message content is encrypted on your device before it is sent.</p>
         <ul className="mt-7 grid gap-4 sm:grid-cols-3 lg:grid-cols-1">
@@ -23,26 +23,19 @@ function Home() {
         </ul>
         <p className="mt-6 text-xs leading-5 text-muted">Test version — the app is still being validated. Do not use it for highly sensitive information until independent security review and device testing are complete.</p>
         <a className="mt-4 text-sm text-accent underline" href="/privacy">Privacy policy</a>
-        <p className="mt-8 border-t border-white/10 pt-4 text-xs text-muted">© 2026 brijazg-apps. All rights reserved.</p>
-        <section id="pricing" className="mt-8 scroll-mt-8 rounded-3xl border border-border bg-surface/90 p-5 sm:p-6">
-          <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">Choose your version</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <article className="rounded-2xl border border-border bg-elevated p-4">
-              <p className="text-xs font-semibold tracking-widest text-accent uppercase">Trial</p>
-              <h2 className="mt-2 text-2xl font-semibold">7 days free</h2>
-              <p className="mt-2 text-sm leading-6 text-muted">Planned trial limits: up to 5 minutes per chat session. Trial data-clearing on sign-out is not implemented or verified yet.</p>
-              <a href="#app-preview" className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-ink">Open trial preview</a>
-            </article>
-            <article className="rounded-2xl border border-accent/40 bg-surface p-4">
-              <p className="text-xs font-semibold tracking-widest text-accent uppercase">Full version</p>
-              <h2 className="mt-2 text-2xl font-semibold">€4.99 <span className="text-sm font-normal text-muted">one-time</span></h2>
-              <p className="mt-2 text-sm leading-6 text-muted">Planned lifetime version. Purchase and entitlement are not active in this preview.</p>
-              <ul className="mt-3 space-y-1 text-xs leading-5 text-muted">
-                <li>• Full chat experience</li><li>• Enhanced encryption: not implemented or independently verified</li><li>• 24/7 and live-chat support: not currently available</li>
-              </ul>
-              <button type="button" disabled aria-disabled="true" className="mt-4 w-full cursor-not-allowed rounded-xl border border-border px-4 py-3 text-sm font-semibold text-muted opacity-70">Coming after Play Billing setup</button>
-            </article>
-          </div>
+        <p className="mt-8 border-t border-white/10 pt-4 text-xs text-muted">© 2026 brijaZG. All rights reserved.</p>
+        <section id="free-edition" className="mt-8 scroll-mt-8 rounded-3xl border border-accent/30 bg-surface/90 p-5 sm:p-6">
+          <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">GhostChat · Free edition</p>
+          <h2 className="mt-2 text-2xl font-semibold">Every core feature, free.</h2>
+          <p className="mt-2 text-sm leading-6 text-muted">No trial countdown, subscriptions, in-app purchases, or advertising. Create your local vault, exchange Ghost IDs, chat, and export encrypted backups without paying.</p>
+          <ul className="mt-4 grid gap-2 text-sm text-muted sm:grid-cols-2">
+            <li>• Private peer-to-peer chat</li>
+            <li>• Local passphrase-protected vault</li>
+            <li>• Ghost ID and public-key fingerprints</li>
+            <li>• Encrypted backup export and restore</li>
+            <li>• Disappearing-message controls</li>
+            <li>• Android biometric lock on supported devices</li>
+          </ul>
         </section>
         <section id="how-it-works" className="mt-8 scroll-mt-8 rounded-3xl border border-border bg-surface/80 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
@@ -57,7 +50,7 @@ function Home() {
           </ol>
           <a href="/privacy" className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-accent underline underline-offset-4">Read the privacy policy <ArrowDown className="size-4 rotate-[-45deg]" /></a>
         </section>
-        <p className="mt-5 text-xs leading-5 text-muted">Created by <strong>brijazg-apps</strong>. Copyright © 2026 brijazg-apps. All rights reserved for original project material. Offline delivery and notifications still require production configuration and real-device testing.</p>
+        <p className="mt-5 text-xs leading-5 text-muted">Created by <strong>brijaZG</strong>. Copyright © 2026 brijaZG. All rights reserved for original project material. Contact: <a href="mailto:brijazgapps@gmail.com">brijazgapps@gmail.com</a>. Offline delivery and notifications still require production configuration and real-device testing.</p>
       </aside>
       <section id="app-preview" aria-label="Interactive Ghost Chat app preview" className="relative mx-auto flex w-full md:max-w-[420px] md:py-8 lg:max-w-none lg:py-0"><GhostApp /></section>
     </main>
