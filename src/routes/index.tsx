@@ -30,8 +30,8 @@ function Home() {
           <div className="mt-4 grid gap-3 sm:grid-cols-2">
             <article className="rounded-2xl border border-border bg-elevated p-4">
               <p className="text-xs font-semibold tracking-widest text-accent uppercase">Trial</p>
-              <h2 className="mt-2 text-2xl font-semibold">7 days free</h2>
-              <p className="mt-2 text-sm leading-6 text-muted">Planned trial limits: up to 5 minutes per chat session. Trial data-clearing on sign-out is not implemented or verified yet.</p>
+              <h2 className="mt-2 text-2xl font-semibold">14 days free</h2>
+              <p className="mt-2 text-sm leading-6 text-muted">The preview lasts 14 days from vault creation. After expiry, new chats and message delivery pause; vault export remains available.</p>
               <a href="#app-preview" className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-accent px-4 py-3 text-sm font-semibold text-accent-ink">Open trial preview</a>
             </article>
             <article className="rounded-2xl border border-accent/40 bg-surface p-4">
@@ -39,11 +39,12 @@ function Home() {
               <h2 className="mt-2 text-2xl font-semibold">€4.99 <span className="text-sm font-normal text-muted">one-time</span></h2>
               <p className="mt-2 text-sm leading-6 text-muted">Planned lifetime version. Purchase and entitlement are not active in this preview.</p>
               <ul className="mt-3 space-y-1 text-xs leading-5 text-muted">
-                <li>• Full chat experience</li><li>• Enhanced encryption: not implemented or independently verified</li><li>• 24/7 and live-chat support: not currently available</li>
+                <li>• Full chat experience</li><li>• PBKDF2-SHA-256 (1,000,000 rounds) and AES-256-GCM</li><li>• 24/7 and live-chat support: not currently available</li>
               </ul>
-              <button type="button" disabled aria-disabled="true" className="mt-4 w-full cursor-not-allowed rounded-xl border border-border px-4 py-3 text-sm font-semibold text-muted opacity-70">Coming after Play Billing setup</button>
+              <button type="button" disabled aria-disabled="true" className="mt-4 w-full cursor-not-allowed rounded-xl border border-border px-4 py-3 text-sm font-semibold text-muted opacity-70">Google Play purchase coming soon</button>
             </article>
           </div>
+          <p className="mt-3 text-xs leading-5 text-muted">Preview limitation: the trial timestamp is stored locally and is not tamper-proof. Google Play Billing and server-side purchase verification are not connected yet.</p>
         </section>
         <section id="how-it-works" className="mt-8 scroll-mt-8 rounded-3xl border border-border bg-surface/80 p-5 sm:p-6">
           <div className="flex items-center justify-between gap-3">
