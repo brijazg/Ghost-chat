@@ -1,10 +1,11 @@
 # GhostChat — product and developer documentation
 
-> Created by **brijazg-apps** · Copyright © 2026 brijazg-apps. All rights reserved for original project material. See [LICENSE](LICENSE) for usage restrictions.
+> **Developer:** brijazg · **Publisher:** brijazg-apps  
+> Copyright © 2026 brijazg-apps. All rights reserved for original project material. See [LICENSE](LICENSE) for license terms.
 
 ![GhostChat app artwork](assets/ghostchat-app-icon.svg)
 
-**Support:** [brijazgapps@gmail.com](mailto:brijazgapps@gmail.com) · For app support, setup questions, or feedback.
+**Developer contact / support:** [brijazgapps@gmail.com](mailto:brijazgapps@gmail.com) · Official contact for app support, setup questions, and feedback.
 
 **Release status:** 0.1.1 release candidate. Google Play publication and signed release artifact are not yet verified.
 
@@ -114,4 +115,4 @@ These are historical results and do not certify the current branch. Current GitH
 
 ## Copyright and license
 
-Created by **brijazg-apps**. Copyright © 2026 brijazg-apps. All rights reserved for original project material. Unauthorized copying, modification, or redistribution of original GhostChat material is prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
+**Developer:** brijazg · **Publisher:** brijazg-apps. Copyright © 2026 brijazg-apps. All rights reserved for original project material. Contact: [brijazgapps@gmail.com](mailto:brijazgapps@gmail.com). Unauthorized copying, modification, or redistribution of original GhostChat material is prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
