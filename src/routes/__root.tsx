@@ -22,7 +22,7 @@ export const Route = createRootRoute({
     ],
   }),
   component: () => (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="hr" suppressHydrationWarning>
       <head><HeadContent /></head>
       <body>
         <PreviewHostBridge />
