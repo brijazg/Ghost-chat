@@ -17,6 +17,7 @@
 ## Required before release
 
 - [ ] Obtain a fresh successful Android debug build and inspect the APK. The latest GitHub Actions attempt failed before producing a verified artifact; no successful build is claimed.
+- [ ] Run crypto self-tests for the 1,000,000-iteration KDF and verify 600,000-iteration legacy vault migration on a real backup copy.
 - [ ] Restore reliable CI runner execution and get green unit tests, typecheck, lint, and security checks.
 - [ ] Run browser E2E and accessibility audits against the actual deployed preview URL.
 - [ ] Test vault creation, unlock, wrong-passphrase handling, lock, export, restore, and deletion on physical Android devices.
@@ -35,9 +36,9 @@
 
 ## Features that must not be advertised as available until implemented and tested
 
-- 7-day trial and 5-minute per-chat limit.
-- Automatic trial data deletion on sign-out.
-- €4.99 paid unlock and verified Google Play Billing entitlements.
+- The 14-day local preview timer is not tamper-proof and must not be represented as production-grade trial enforcement.
+- The €4.99 one-time Google Play purchase button is a disabled placeholder; native BillingClient integration, Play Console product setup, server-side purchase-token verification, acknowledgement and restore are still required.
+- No automatic deletion of vault or chat data on trial expiry is performed; users retain access to unlock and export their encrypted vault.
 - 24/7 or live human support.
 - Independent security audit or Signal Double Ratchet compatibility.
 
