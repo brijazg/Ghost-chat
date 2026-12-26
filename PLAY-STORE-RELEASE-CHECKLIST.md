@@ -27,6 +27,7 @@
 - [ ] Confirm the Render production signaling service and PostgreSQL migration state. The PR preview being live does not by itself prove production configuration.
 - [ ] Confirm the permanent Play upload key is held by the Play Console account owner and backed up securely. Do not commit or share the keystore or password.
 - [ ] Add the required repository secrets for the manual signed AAB workflow: `GHOSTCHAT_UPLOAD_KEY_BASE64`, `GHOSTCHAT_KEY_PASS`, and `GOOGLE_SERVICES_JSON_BASE64`.
+- [ ] Complete the steps in [Google Play Billing integration plan](docs/PLAY-BILLING-SETUP.md); keep the in-app purchase button disabled until native BillingClient and server verification pass.
 - [ ] Run the manual signed AAB workflow, inspect the AAB signature, package ID, versionCode, target SDK, and APK install/update behavior.
 - [ ] Resolve compatibility and vault migration for existing 0.1.0 / 0.1.1 installations before asking users to uninstall or update.
 - [ ] Finalize and publish the privacy policy at a stable public HTTPS URL after verifying actual production data flows, providers, and retention.
