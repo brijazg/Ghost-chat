@@ -45,8 +45,6 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/privacy': typeof PrivacyRoute
   '/downloads': typeof DownloadsRoute
-  '/downloads': typeof DownloadsRoute
-  '/downloads': typeof DownloadsRoute
   '/api/rtc': typeof ApiRtcRoute
   '/api/feedback/$id': typeof ApiFeedbackIdRoute
 }
