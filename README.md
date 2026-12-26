@@ -6,7 +6,9 @@
 
 **Support:** [brijazgapps@gmail.com](mailto:brijazgapps@gmail.com) · For app support, setup questions, or feedback.
 
-**Release status:** 0.1.1 release candidate. Google Play publication and signed release artifact are not yet verified.\n\n**Downloads:** [Open the GhostChat downloads page](https://ghost-chat-1-r8bj.onrender.com/downloads) for web access and current Android/iOS package availability.
+**Release status:** 0.1.1 release candidate. Google Play publication and signed release artifact are not yet verified.
+
+**Downloads:** [Open the GhostChat downloads page](https://ghost-chat-1-r8bj.onrender.com/downloads) for web access and current Android/iOS package availability.
 
 Ghost Chat is an Android messenger with a passphrase-protected local vault, device-side message encryption, peer-to-peer live messaging, and an encrypted offline-delivery candidate.
 
