@@ -4,7 +4,7 @@ import { exportVaultBackup, proveSeal } from "@/lib/ghost/vault";
 import { copyText, shareText } from "@/lib/ghost/share";
 import { Button, ErrorNote, Field, FingerprintText } from "./ui";
 
-type GhostBillingBridge = { buyFullVersion?: () => void; restorePurchases?: () => void; enableBiometricLock?: () => void; disableBiometricLock?: () => void; isBiometricLockEnabled?: () => boolean };
+type GhostSecurityBridge = { enableBiometricLock?: () => void; disableBiometricLock?: () => void; isBiometricLockEnabled?: () => boolean };
 function billingBridge() { return (window as unknown as { GhostAndroid?: GhostBillingBridge & { refreshBilling?: () => void } }).GhostAndroid; }
 type BillingPurchase = { productId?: string; purchaseToken?: string };
 
@@ -19,90 +19,22 @@ export function Me() {
   const [phrase, setPhrase] = useState("");
   const [localError, setLocalError] = useState<string | null>(null);
   const [idNotice, setIdNotice] = useState<string | null>(null);
-  const [billingMessage, setBillingMessage] = useState("Provjera dostupnosti Google Playa…");
-  const [billingPrice, setBillingPrice] = useState("4,99 €");
-  const [lifetimeActive, setLifetimeActive] = useState(false);
-  const [trialMessage, setTrialMessage] = useState("Provjera probnog razdoblja…");
-  const [biometricEnabled, setBiometricEnabled] = useState(() => billingBridge()?.isBiometricLockEnabled?.() ?? false);
+  const [biometricEnabled, setBiometricEnabled] = useState(() => securityBridge()?.isBiometricLockEnabled?.() ?? false);
   const [securityMessage, setSecurityMessage] = useState("");
 
   useEffect(() => {
-    let active = true;
-    if (ghost.fingerprint) {
-      void fetch("/api/billing/trial", {
-        method: "POST", headers: { "content-type": "application/json" },
-        body: JSON.stringify({ op: "start", fingerprint: ghost.fingerprint }),
-      }).then(async (response) => {
-        const result = await response.json() as { allowed?: boolean; premium?: boolean; trialRemainingMs?: number; error?: string };
-        if (!active) return;
-        if (result.premium) { setLifetimeActive(true); setTrialMessage("Puna verzija je aktivna."); }
-        else if (result.allowed && result.trialRemainingMs) {
-          const days = Math.ceil(result.trialRemainingMs / 86400000);
-          setTrialMessage("Probno razdoblje: još " + days + " dana. Svaki razgovor traje do 5 minuta.");
-        } else setTrialMessage(result.error || "Probno razdoblje nije dostupno.");
-      }).catch(() => { if (active) setTrialMessage("Probno razdoblje zahtijeva internetsku vezu."); });
-    }
-    const verify = async (purchase: BillingPurchase) => {
-      if (purchase.productId !== "ghostchat_full_lifetime" || !purchase.purchaseToken) return;
-      setBillingMessage("Google Play kupnja se provjerava…");
-      try {
-        const response = await fetch("/api/billing/verify", {
-          method: "POST", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ ...purchase, fingerprint: ghost.fingerprint }),
-        });
-        const result = await response.json() as { verified?: boolean; error?: string };
-        if (!active) return;
-        if (response.ok && result.verified) {
-          localStorage.setItem("ghostchat.billing.purchaseToken", purchase.purchaseToken!);
-          setLifetimeActive(true);
-          setBillingMessage("Puna verzija je aktivirana putem Google Playa.");
-          setTrialMessage("Puna verzija je aktivna.");
-        } else {
-          setLifetimeActive(false);
-          setBillingMessage(result.error || "Kupnja nije potvrđena. Pokušaj vrati kupnju.");
-        }
-      } catch {
-        if (active) setBillingMessage("Nije moguće provjeriti kupnju. Provjeri internetsku vezu.");
-      }
-    };
     const onSecurityEnabled = () => { setBiometricEnabled(true); setSecurityMessage("Zaključavanje aplikacije je uključeno."); };
     const onSecurityDisabled = () => { setBiometricEnabled(false); setSecurityMessage("Zaključavanje aplikacije je isključeno."); };
     const onSecurityError = (event: Event) => setSecurityMessage((event as CustomEvent<{message?:string}>).detail?.message || "Biometrija nije dostupna.");
-    const onPurchase = (event: Event) => { void verify((event as CustomEvent<BillingPurchase>).detail); };
-    const onReady = (event: Event) => {
-      const price = (event as CustomEvent<{message?: string}>).detail?.message;
-      if (active) { setBillingPrice(price || "4,99 €"); setBillingMessage("Google Play naplata je dostupna."); }
-    };
-    const onError = (event: Event) => {
-      const detail = (event as CustomEvent<{message?: string}>).detail;
-      if (active) setBillingMessage(detail?.message || "Google Play naplata trenutačno nije dostupna.");
-    };
-    const onInfo = (event: Event) => {
-      const detail = (event as CustomEvent<{message?: string}>).detail;
-      if (active) setBillingMessage(detail?.message || "Nema dodatnih informacija o kupnji.");
-    };
     window.addEventListener("ghostchat:security-enabled", onSecurityEnabled);
     window.addEventListener("ghostchat:security-disabled", onSecurityDisabled);
     window.addEventListener("ghostchat:security-error", onSecurityError);
-    window.addEventListener("ghostchat:billing-purchase", onPurchase);
-    window.addEventListener("ghostchat:billing-ready", onReady);
-    window.addEventListener("ghostchat:billing-error", onError);
-    window.addEventListener("ghostchat:billing-info", onInfo);
-    billingBridge()?.refreshBilling?.();
-    billingBridge()?.refreshBilling?.();
-    const savedToken = localStorage.getItem("ghostchat.billing.purchaseToken");
-    if (savedToken) void verify({ productId: "ghostchat_full_lifetime", purchaseToken: savedToken });
     return () => {
-      active = false;
       window.removeEventListener("ghostchat:security-enabled", onSecurityEnabled);
       window.removeEventListener("ghostchat:security-disabled", onSecurityDisabled);
       window.removeEventListener("ghostchat:security-error", onSecurityError);
-      window.removeEventListener("ghostchat:billing-purchase", onPurchase);
-      window.removeEventListener("ghostchat:billing-ready", onReady);
-      window.removeEventListener("ghostchat:billing-error", onError);
-      window.removeEventListener("ghostchat:billing-info", onInfo);
     };
-  }, [ghost.fingerprint]);
+  }, []);
 
   async function copyGhostId() {
     if (!ghost.vault?.card) return;
@@ -123,7 +55,6 @@ export function Me() {
   }
 
   async function exportBackup() {
-    if (!lifetimeActive) { setIdNotice("Izvoz sigurnosne kopije dostupan je u Full verziji."); return; }
     if (!ghost.vault) return;
     const result = await shareText("Ghost Chat encrypted vault backup", exportVaultBackup(ghost.vault));
     setIdNotice(
@@ -136,7 +67,6 @@ export function Me() {
   }
 
   async function runProof() {
-    if (!lifetimeActive) { setLocalError("Napredna provjera sefa dostupna je u Full verziji."); return; }
     if (!ghost.vault || !sample.trim()) return;
     setRunning(true);
     setLocalError(null);
@@ -187,7 +117,7 @@ export function Me() {
       <section className="mt-6 rounded-2xl border border-border bg-surface p-4">
         <h2 className="text-lg font-semibold">Zaključavanje aplikacije</h2>
         <p className="mt-2 text-sm leading-6 text-muted">Koristi Androidovu biometrijsku provjeru: otisak prsta ili prepoznavanje lica ako ih uređaj podržava. GhostChat ne snima, ne prenosi i ne sprema fotografiju lica.</p>
-        <Button className="mt-3 w-full" variant="quiet" onClick={() => biometricEnabled ? billingBridge()?.disableBiometricLock?.() : billingBridge()?.enableBiometricLock?.()}>
+        <Button className="mt-3 w-full" variant="quiet" onClick={() => biometricEnabled ? securityBridge()?.disableBiometricLock?.() : securityBridge()?.enableBiometricLock?.()}>
           {biometricEnabled ? "Isključi biometrijsko zaključavanje" : "Uključi biometrijsko zaključavanje"}
         </Button>
         <p role="status" className="mt-2 text-xs text-muted">{securityMessage || (biometricEnabled ? "Zaključavanje je uključeno." : "Zaključavanje je isključeno.")}</p>
@@ -238,9 +168,9 @@ export function Me() {
         <Button className="mt-3 w-full" variant="quiet" onClick={() => void exportBackup()}>
           Export encrypted vault backup
         </Button>
-      </section> : <p className="mt-6 rounded-xl border border-border p-3 text-sm text-muted">Izvoz i vraćanje šifrirane sigurnosne kopije otključavaju se u Full verziji.</p>}
+      </section>
 
-      {lifetimeActive ? <section className="mt-6 flex flex-col gap-3">
+      <section className="mt-6 flex flex-col gap-3">
         <h2 className="text-lg font-semibold">Prove the seal</h2>
         <p className="text-sm leading-6 text-muted">
           Ghost Chat encrypts this line to your own key, opens it, then flips one byte. A wrong
@@ -266,7 +196,7 @@ export function Me() {
           </div>
         ) : null}
         <ErrorNote text={localError} />
-      </section> : null}
+      </section>
 
       <section className="mt-6 flex flex-col gap-2 text-sm leading-6 text-muted">
         <h2 className="text-lg font-semibold text-fg">What is stored</h2>
