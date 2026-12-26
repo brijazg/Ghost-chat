@@ -10,6 +10,27 @@ Ghost Chat is an Android messenger with a passphrase-protected local vault, devi
 
 > **Testing status:** 0.1.1 is a release candidate, not a security-audited production release. Test with non-sensitive data only. Two-device delivery, Firebase push delivery, signed release packaging, and Play Store readiness still require verification.
 
+## Trial and Full editions
+
+**Trial — 7 days**
+- Basic private chat and message exchange.
+- Up to 5 minutes per conversation with each contact.
+- Basic Ghost ID and local vault.
+- Advanced features such as encrypted vault export/restore and extended conversation controls are reserved for Full.
+- Trial expiry clears trial conversation data as described in the in-app notice.
+
+**Full — one-time Google Play purchase**
+- No trial expiry and no per-conversation time limit.
+- Encrypted vault export and restore.
+- Ghost ID sharing and advanced privacy/conversation controls.
+- Disappearing-message controls and purchase restoration through Google Play.
+
+The current implementation is still prerelease. The exact feature gates must be verified in the app before release; do not advertise a feature as restricted until its backend and UI enforcement have been tested.
+
+## App lock and biometrics
+
+On supported Android devices, GhostChat can request Android's native biometric/device-credential prompt (fingerprint, face authentication where supported, or device PIN). GhostChat does not capture, upload, or store face photographs or biometric templates; Android handles authentication. Users must configure a supported screen lock/biometric method in Android settings.
+
 ## Features
 
 - Local vault protected by a passphrase.
