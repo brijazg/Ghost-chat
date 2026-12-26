@@ -1,0 +1,30 @@
+name: GhostChat iOS simulator build
+
+on:
+  push:
+    branches:
+      - feature/ios-native-app
+  pull_request:
+    branches:
+      - main
+      - security/hardening-0.1.2
+
+jobs:
+  ios-simulator:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate Xcode project
+        working-directory: ios
+        run: xcodegen generate
+      - name: Build for iOS Simulator
+        run: |
+          xcodebuild -project ios/GhostChat.xcodeproj \
+            -scheme GhostChat \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            CODE_SIGNING_ALLOWED=NO build
