@@ -1,12 +1,15 @@
 # Copyright notice
 
 **Ghost Chat**  
-Copyright © 2026 **brijazg-apps**. All rights reserved.
+Created by **brijaZG**.  
+Copyright © 2026 **brijaZG**. All rights reserved for original GhostChat project material owned by the author.
 
-The source code is distributed under the MIT License in the `LICENSE` file. The copyright notice identifies the project publisher/maintainer; the MIT License grants the permissions described in that license and must remain with copies or substantial portions of the software.
+Contact: brijazgapps@gmail.com
+
+The repository includes third-party libraries and components that remain subject to their own licenses and notices. This copyright notice does not claim ownership of third-party material. The repository's `LICENSE` file governs the permissions granted for the source code; this notice does not override that license.
 
 For release attribution, use:
 
-`© 2026 brijazg-apps. All rights reserved.`
+`Created by brijaZG · © 2026 brijaZG. All rights reserved for original project material.`
 
-This notice does not imply that the application has been approved by Google Play or independently security-audited.
+This notice does not imply Google Play approval, a completed security audit, or verified production billing.
