@@ -1,0 +1,64 @@
+format_version: "23.0.0"
+default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
+
+workflows:
+  android-debug:
+    title: GhostChat Android debug APK
+    summary: Run project checks and build a test APK without signing keys.
+    description: Uses the existing Android build script and keeps release signing secrets out of the debug workflow.
+    envs:
+      - VITE_GHOSTCHAT_SIGNALING_URL: https://ghost-chat-1-r8bj.onrender.com
+      - GHOSTCHAT_BUILD_TYPE: debug
+    steps:
+      - git-clone@8: {}
+      - script@1:
+          title: Install Node 22 and pnpm
+          inputs:
+            - content: |-
+                set -euo pipefail
+                node --version
+                corepack enable
+                corepack prepare pnpm@12.29.0 --activate
+                pnpm --version
+      - script@1:
+          title: Install dependencies and run checks
+          inputs:
+            - content: |-
+                set -euo pipefail
+                pnpm install --no-frozen-lockfile
+                pnpm test
+                pnpm run typecheck
+                pnpm run lint
+      - script@1:
+          title: Install Gradle and Android SDK 36
+          inputs:
+            - content: |-
+                set -euo pipefail
+                curl -fsSLo /tmp/gradle-8.14.9-bin.zip https://services.gradle.org/distributions/gradle-8.14.9-bin.zip
+                unzip -q /tmp/gradle-8.14.9-bin.zip -d /tmp
+                export PATH="/tmp/gradle-8.14.9/bin:$PATH"
+                echo "export PATH=\"/tmp/gradle-8.14.9/bin:\$PATH\"" >> "$BITRISE_ENV_FILE"
+                SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+                test -n "$SDK_ROOT"
+                SDKMANAGER="$(find "$SDK_ROOT/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+                test -x "$SDKMANAGER"
+                yes | "$SDKMANAGER" --licenses || true
+                "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+                gradle --version
+      - script@1:
+          title: Build GhostChat debug APK
+          inputs:
+            - content: |-
+                set -euo pipefail
+                pnpm run apk
+                test -s dist/GhostChat-0.1.1-debug.apk
+                ls -lh dist/GhostChat-0.1.1-debug.apk
+      - deploy-to-bitrise-io@2:
+          inputs:
+            - deploy_path: dist/GhostChat-0.1.1-debug.apk
+
+trigger_map:
+  - push_branch: main
+    workflow: android-debug
+  - pull_request_source_branch: "*"
+    workflow: android-debug
