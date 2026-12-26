@@ -43,7 +43,7 @@ async function handleTrial(request: Request): Promise<Response> {
     if (!rows.length) return Response.json({ allowed: false, error: "Could not start trial." }, { status: 503 });
     const trialStarted = new Date(rows[0].started_at).getTime();
     const trialRemaining = trialStarted + TRIAL_MS - Date.now();
-    if (trialRemaining <= 0) return Response.json({ allowed: false, expired: true, error: "Your 7-day trial has ended. Purchase the full version to continue." }, { status: 403 });
+    if (trialRemaining <= 0) return Response.json({ allowed: false, trialExpired: true, error: "Your 7-day trial has ended. Purchase the full version to continue." }, { status: 403 });
     if (body.op === "start") return Response.json({ allowed: true, premium: false, trialRemainingMs: trialRemaining });
     await sql.query(
       "INSERT INTO ghostchat_trial_chats (fingerprint, chat_id) VALUES ($1, $2) ON CONFLICT (fingerprint, chat_id) DO NOTHING",
@@ -54,7 +54,7 @@ async function handleTrial(request: Request): Promise<Response> {
       [body.fingerprint, body.chatId],
     );
     const chatRemaining = new Date(chatRows[0].started_at).getTime() + CHAT_MS - Date.now();
-    if (chatRemaining <= 0) return Response.json({ allowed: false, expired: true, premium: false, error: "This 5-minute trial chat has ended. Purchase the full version to continue." }, { status: 403 });
+    if (chatRemaining <= 0) return Response.json({ allowed: false, chatExpired: true, premium: false, error: "This 5-minute trial chat has ended. Purchase the full version to continue." }, { status: 403 });
     return Response.json({ allowed: true, premium: false, trialRemainingMs: trialRemaining, chatRemainingMs: chatRemaining });
   } catch (error) {
     return Response.json({ allowed: false, error: error instanceof Error ? error.message : "Trial check failed." }, { status: 500 });
