@@ -5,7 +5,7 @@ import { copyText, shareText } from "@/lib/ghost/share";
 import { Button, ErrorNote, Field, FingerprintText } from "./ui";
 
 type GhostBillingBridge = { buyFullVersion?: () => void; restorePurchases?: () => void };
-function billingBridge() { return (window as unknown as { GhostAndroid?: GhostBillingBridge }).GhostAndroid; }
+function billingBridge() { return (window as unknown as { GhostAndroid?: GhostBillingBridge & { refreshBilling?: () => void } }).GhostAndroid; }
 type BillingPurchase = { productId?: string; purchaseToken?: string };
 
 export function Me() {
@@ -22,6 +22,7 @@ export function Me() {
   const [billingMessage, setBillingMessage] = useState("Provjera dostupnosti Google Playa…");
   const [billingPrice, setBillingPrice] = useState("4,99 €");
   const [lifetimeActive, setLifetimeActive] = useState(false);
+  const [trialMessage, setTrialMessage] = useState("Provjera probnog razdoblja…");
   const [trialMessage, setTrialMessage] = useState("Provjera probnog razdoblja…");
 
   useEffect(() => {
@@ -80,6 +81,7 @@ export function Me() {
     window.addEventListener("ghostchat:billing-ready", onReady);
     window.addEventListener("ghostchat:billing-error", onError);
     window.addEventListener("ghostchat:billing-info", onInfo);
+    billingBridge()?.refreshBilling?.();
     const savedToken = localStorage.getItem("ghostchat.billing.purchaseToken");
     if (savedToken) void verify({ productId: "ghostchat_full_lifetime", purchaseToken: savedToken });
     return () => {
