@@ -18,12 +18,17 @@ import android.webkit.WebViewClient;
 import android.net.Uri;
 import androidx.webkit.WebViewAssetLoader;
 import com.google.firebase.messaging.FirebaseMessaging;
+import com.android.billingclient.api.*;
+import java.util.Collections;
 import org.json.JSONObject;
 import java.io.ByteArrayInputStream;
 import java.util.HashMap;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private BillingClient billingClient;
+    private ProductDetails lifetimeProduct;
+    private static final String LIFETIME_PRODUCT_ID = "ghostchat_full_lifetime";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -85,6 +90,7 @@ public class MainActivity extends Activity {
         setContentView(webView);
         requestNotificationPermission();
         refreshFcmToken();
+        initializeBilling();
     }
 
     private void requestNotificationPermission() {
@@ -113,6 +119,132 @@ public class MainActivity extends Activity {
         refreshFcmToken();
     }
 
+
+    private void initializeBilling() {
+        billingClient = BillingClient.newBuilder(this)
+            .setListener((result, purchases) -> {
+                if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && purchases != null) {
+                    for (Purchase purchase : purchases) verifyAndAcknowledge(purchase);
+                } else if (result.getResponseCode() != BillingClient.BillingResponseCode.USER_CANCELED) {
+                    dispatchBilling("billing-error", result.getDebugMessage());
+                }
+            })
+            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+            .build();
+        connectBilling();
+    }
+
+    private void connectBilling() {
+        if (billingClient == null) return;
+        if (billingClient.isReady()) { queryLifetimeProduct(); return; }
+        billingClient.startConnection(new BillingClientStateListener() {
+            @Override public void onBillingSetupFinished(BillingResult result) {
+                if (result.getResponseCode() == BillingClient.BillingResponseCode.OK) queryLifetimeProduct();
+                else dispatchBilling("billing-error", result.getDebugMessage());
+            }
+            @Override public void onBillingServiceDisconnected() {
+                dispatchBilling("billing-error", "Google Play Billing disconnected. Try again.");
+            }
+        });
+    }
+
+    private void queryLifetimeProduct() {
+        QueryProductDetailsParams.Product product = QueryProductDetailsParams.Product.newBuilder()
+            .setProductId(LIFETIME_PRODUCT_ID).setProductType(BillingClient.ProductType.INAPP).build();
+        QueryProductDetailsParams params = QueryProductDetailsParams.newBuilder()
+            .setProductList(Collections.singletonList(product)).build();
+        billingClient.queryProductDetailsAsync(params, (result, details) -> {
+            if (result.getResponseCode() == BillingClient.BillingResponseCode.OK && details != null && !details.isEmpty()) {
+                lifetimeProduct = details.get(0);
+                String price = lifetimeProduct.getOneTimePurchaseOfferDetails() == null
+                    ? "4,99 €" : lifetimeProduct.getOneTimePurchaseOfferDetails().getFormattedPrice();
+                dispatchBilling("billing-ready", price);
+            } else {
+                lifetimeProduct = null;
+                dispatchBilling("billing-error", "Create active product " + LIFETIME_PRODUCT_ID + " in Google Play Console.");
+            }
+        });
+    }
+
+    private void launchLifetimePurchase() {
+        runOnUiThread(() -> {
+            if (billingClient == null || !billingClient.isReady()) {
+                connectBilling();
+                dispatchBilling("billing-error", "Connecting to Google Play. Try again shortly.");
+                return;
+            }
+            if (lifetimeProduct == null) {
+                queryLifetimeProduct();
+                dispatchBilling("billing-error", "The lifetime product is not available in Play Console.");
+                return;
+            }
+            BillingFlowParams.ProductDetailsParams details = BillingFlowParams.ProductDetailsParams.newBuilder()
+                .setProductDetails(lifetimeProduct).build();
+            BillingFlowParams flow = BillingFlowParams.newBuilder()
+                .setProductDetailsParamsList(Collections.singletonList(details)).build();
+            BillingResult result = billingClient.launchBillingFlow(this, flow);
+            if (result.getResponseCode() != BillingClient.BillingResponseCode.OK)
+                dispatchBilling("billing-error", result.getDebugMessage());
+        });
+    }
+
+    private void restoreLifetimePurchase() {
+        if (billingClient == null || !billingClient.isReady()) {
+            connectBilling();
+            dispatchBilling("billing-error", "Connecting to Google Play. Try restore again.");
+            return;
+        }
+        QueryPurchasesParams params = QueryPurchasesParams.newBuilder()
+            .setProductType(BillingClient.ProductType.INAPP).build();
+        billingClient.queryPurchasesAsync(params, (result, purchases) -> {
+            if (result.getResponseCode() != BillingClient.BillingResponseCode.OK) {
+                dispatchBilling("billing-error", result.getDebugMessage()); return;
+            }
+            boolean found = false;
+            for (Purchase purchase : purchases) {
+                if (purchase.getProducts().contains(LIFETIME_PRODUCT_ID)) {
+                    found = true; verifyAndAcknowledge(purchase);
+                }
+            }
+            if (!found) dispatchBilling("billing-info", "No lifetime purchase found for this Google account.");
+        });
+    }
+
+    private void verifyAndAcknowledge(Purchase purchase) {
+        if (!purchase.getProducts().contains(LIFETIME_PRODUCT_ID)) return;
+        if (purchase.getPurchaseState() != Purchase.PurchaseState.PURCHASED) {
+            dispatchBilling("billing-info", "Purchase is pending. Full access is not active."); return;
+        }
+        try {
+            JSONObject detail = new JSONObject();
+            detail.put("productId", LIFETIME_PRODUCT_ID);
+            detail.put("purchaseToken", purchase.getPurchaseToken());
+            dispatchBillingJson("billing-purchase", detail);
+            if (!purchase.isAcknowledged()) {
+                AcknowledgePurchaseParams params = AcknowledgePurchaseParams.newBuilder()
+                    .setPurchaseToken(purchase.getPurchaseToken()).build();
+                billingClient.acknowledgePurchase(params, result -> {
+                    if (result.getResponseCode() != BillingClient.BillingResponseCode.OK)
+                        dispatchBilling("billing-error", "Purchase acknowledgement failed: " + result.getDebugMessage());
+                });
+            }
+        } catch (Exception ignored) {
+            dispatchBilling("billing-error", "Could not process Google Play purchase.");
+        }
+    }
+
+    private void dispatchBilling(String event, String message) {
+        try { JSONObject detail = new JSONObject(); detail.put("message", message); dispatchBillingJson(event, detail); }
+        catch (Exception ignored) {}
+    }
+
+    private void dispatchBillingJson(String event, JSONObject detail) {
+        if (webView == null) return;
+        String js = "window.dispatchEvent(new CustomEvent(" + JSONObject.quote(event) +
+            ",{detail:" + detail.toString() + "}))";
+        webView.post(() -> webView.evaluateJavascript(js, null));
+    }
+
     private boolean isAllowedSignalingRequest(Uri uri) {
         String allowedHost = BuildConfig.SIGNALING_HOST;
         return !allowedHost.isEmpty()
@@ -120,6 +252,12 @@ public class MainActivity extends Activity {
                 && allowedHost.equalsIgnoreCase(uri.getHost())
                 && "/api/rtc".equals(uri.getPath())
                 && (uri.getPort() == -1 || uri.getPort() == 443);
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (billingClient != null) billingClient.endConnection();
+        super.onDestroy();
     }
 
     @Override
@@ -143,6 +281,12 @@ public class MainActivity extends Activity {
                 startActivity(Intent.createChooser(send, title));
             });
         }
+
+        @JavascriptInterface
+        public void buyFullVersion() { launchLifetimePurchase(); }
+
+        @JavascriptInterface
+        public void restorePurchases() { restoreLifetimePurchase(); }
 
         @JavascriptInterface
         public String getFcmToken() {
