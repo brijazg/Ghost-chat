@@ -275,7 +275,7 @@ public class MainActivity extends Activity {
 
     private void dispatchBillingJson(String event, JSONObject detail) {
         if (webView == null) return;
-        String js = "window.dispatchEvent(new CustomEvent(" + JSONObject.quote(event) +
+        String js = "window.dispatchEvent(new CustomEvent(" + JSONObject.quote(event.startsWith("ghostchat:") ? event : "ghostchat:" + event) +
             ",{detail:" + detail.toString() + "}))";
         webView.post(() -> webView.evaluateJavascript(js, null));
     }
