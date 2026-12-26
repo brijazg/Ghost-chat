@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as PrivacyRouteImport } from './routes/privacy'
+import { Route as DownloadsRouteImport } from './routes/downloads'
 import { Route as ApiRtcRouteImport } from './routes/api/rtc'
 import { Route as ApiFeedbackIdRouteImport } from './routes/api/feedback/$id'
 
@@ -22,6 +23,11 @@ const IndexRoute = IndexRouteImport.update({
 const PrivacyRoute = PrivacyRouteImport.update({
   id: '/privacy',
   path: '/privacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DownloadsRoute = DownloadsRouteImport.update({
+  id: '/downloads',
+  path: '/downloads',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiRtcRoute = ApiRtcRouteImport.update({
@@ -38,6 +44,9 @@ const ApiFeedbackIdRoute = ApiFeedbackIdRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/privacy': typeof PrivacyRoute
+  '/downloads': typeof DownloadsRoute
+  '/downloads': typeof DownloadsRoute
+  '/downloads': typeof DownloadsRoute
   '/api/rtc': typeof ApiRtcRoute
   '/api/feedback/$id': typeof ApiFeedbackIdRoute
 }
@@ -65,6 +74,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   PrivacyRoute: typeof PrivacyRoute
+  DownloadsRoute: typeof DownloadsRoute
   ApiRtcRoute: typeof ApiRtcRoute
   ApiFeedbackIdRoute: typeof ApiFeedbackIdRoute
 }
@@ -83,6 +93,13 @@ declare module '@tanstack/react-router' {
       path: '/privacy'
       fullPath: '/privacy'
       preLoaderRoute: typeof PrivacyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/downloads': {
+      id: '/downloads'
+      path: '/downloads'
+      fullPath: '/downloads'
+      preLoaderRoute: typeof DownloadsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/rtc': {
@@ -105,6 +122,7 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   PrivacyRoute: PrivacyRoute,
+  DownloadsRoute: DownloadsRoute,
   ApiRtcRoute: ApiRtcRoute,
   ApiFeedbackIdRoute: ApiFeedbackIdRoute,
 }
