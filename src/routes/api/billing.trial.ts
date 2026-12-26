@@ -19,6 +19,7 @@ async function handleTrial(request: Request): Promise<Response> {
       return Response.json({ allowed: false, error: "Invalid chat session." }, { status: 400 });
     }
     const sql = await getSql();
+    await sql.query("CREATE TABLE IF NOT EXISTS ghostchat_entitlements (fingerprint TEXT PRIMARY KEY, product_id TEXT NOT NULL, purchase_token_hash TEXT NOT NULL, verified_at TIMESTAMPTZ NOT NULL DEFAULT now())");
     await sql.query(`CREATE TABLE IF NOT EXISTS ghostchat_trials (
       fingerprint TEXT PRIMARY KEY,
       started_at TIMESTAMPTZ NOT NULL DEFAULT now()
