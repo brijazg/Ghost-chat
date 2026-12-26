@@ -14,7 +14,6 @@ import { bytesToB64, randomId } from "./bytes";
 import {
   acceptDrop,
   clearPersisted,
-  clearConversationData,
   importVaultBackup,
   createThread,
   createVault,
@@ -44,7 +43,6 @@ type GhostApi = {
   create: (codename: string, passphrase: string) => Promise<boolean>;
   unlock: (passphrase: string) => Promise<boolean>;
   lock: () => void;
-  endTrial: () => void;
   shred: () => void;
   createThread: (input: {
     title: string;
@@ -126,22 +124,6 @@ async function registerOfflineDevice(vault: Unlocked, token: string | null): Pro
   });
 }
 
-async function beginTrial(fingerprint: string): Promise<void> {
-  try {
-    const response = await fetch("/api/billing/trial", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ op: "start", fingerprint }),
-    });
-    if (!response.ok) {
-      const result = await response.json() as { error?: string };
-      console.warn("[GhostChat] Trial could not be started:", result.error || response.status);
-    }
-  } catch (error) {
-    console.warn("[GhostChat] Trial service unavailable:", error);
-  }
-}
-
 function messageOf(error: unknown): string {
   if (error instanceof SealError) return error.message;
   if (error instanceof Error && error.message) return error.message;
@@ -199,7 +181,6 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       try {
         const next = await createVault(codename.trim(), passphrase);
         replaceVault(next);
-        void beginTrial(next.fingerprint);
         setStatus("open");
         return true;
       } catch (err) {
@@ -265,20 +246,6 @@ export function GhostProvider({ children }: { children: ReactNode }) {
         .then((fp) => setFingerprint(fp))
         .catch(() => setFingerprint(null));
     }
-  }, []);
-
-  const endTrial = useCallback(() => {
-    clearBurns();
-    const current = vaultRef.current;
-    if (current) {
-      clearConversationData(current);
-      setFingerprint(current.fingerprint);
-    }
-    vaultRef.current = null;
-    setVault(null);
-    setError(null);
-    setNotice("Trial ended. Conversations and messages were cleared; your Ghost ID and keys were kept.");
-    setStatus("locked");
   }, []);
 
   const shred = useCallback(() => {
@@ -360,23 +327,6 @@ export function GhostProvider({ children }: { children: ReactNode }) {
           if (!current) return null;
           const thread = current.threads.find((item) => item.id === threadId);
           if (!thread) return null;
-          const trialResponse = await fetch("/api/billing/trial", {
-            method: "POST",
-            headers: { "content-type": "application/json" },
-            body: JSON.stringify({ op: "check", fingerprint: current.fingerprint, chatId: thread.peerFp || threadId }),
-          });
-          const trialResult = await trialResponse.json() as { allowed?: boolean; premium?: boolean; error?: string; trialExpired?: boolean; chatExpired?: boolean };
-          if (!trialResponse.ok || !trialResult.allowed) {
-            const message = trialResult.error || "Could not verify the trial. Connect to the internet and try again.";
-            if (trialResult.trialExpired) {
-              clearConversationData(current);
-              endTrial();
-            } else if (trialResult.chatExpired) {
-              replaceVault(removeThread(current, threadId));
-            }
-            setError(message);
-            return null;
-          }
           const room = rooms.current.get(threadId);
           const peer = room?.peerList().find((item) => item.connectionState === "connected");
           const result = await sendMessage(current, threadId, body);
@@ -418,7 +368,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
         return null;
       }
     },
-    [replaceVault, runExclusive, endTrial],
+    [replaceVault, runExclusive],
   );
 
   const openDrop = useCallback(
@@ -670,7 +620,6 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       create,
       unlock,
       lock,
-      endTrial,
       shred,
       createThread: makeThread,
       send,
@@ -691,7 +640,6 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       create,
       unlock,
       lock,
-      endTrial,
       shred,
       makeThread,
       send,
