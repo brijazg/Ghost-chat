@@ -51,6 +51,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/privacy': typeof PrivacyRoute
+  '/downloads': typeof DownloadsRoute
   '/api/rtc': typeof ApiRtcRoute
   '/api/feedback/$id': typeof ApiFeedbackIdRoute
 }
@@ -58,15 +59,16 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/privacy': typeof PrivacyRoute
+  '/downloads': typeof DownloadsRoute
   '/api/rtc': typeof ApiRtcRoute
   '/api/feedback/$id': typeof ApiFeedbackIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/privacy' | '/api/rtc' | '/api/feedback/$id'
+  fullPaths: '/' | '/privacy' | '/downloads' | '/api/rtc' | '/api/feedback/$id'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/privacy' | '/api/rtc' | '/api/feedback/$id'
-  id: '__root__' | '/' | '/privacy' | '/api/rtc' | '/api/feedback/$id'
+  to: '/' | '/privacy' | '/downloads' | '/api/rtc' | '/api/feedback/$id'
+  id: '__root__' | '/' | '/privacy' | '/downloads' | '/api/rtc' | '/api/feedback/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
