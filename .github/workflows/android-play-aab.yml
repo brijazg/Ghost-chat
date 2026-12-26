@@ -72,10 +72,10 @@ jobs:
       - name: Upload Play Store bundle
         uses: actions/upload-artifact@v6
         with:
-          name: GhostChat-0.1.1-play-aab
+          name: GhostChat-0.1.2-play-aab
           path: |
-            dist/GhostChat-0.1.1.aab
-            dist/GhostChat-0.1.1.apk
+            dist/GhostChat-0.1.2.aab
+            dist/GhostChat-0.1.2.apk
           if-no-files-found: error
           retention-days: 7
       - name: Remove signing and Firebase material
