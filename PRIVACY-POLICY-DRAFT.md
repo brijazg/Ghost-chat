@@ -42,6 +42,10 @@ Ghost Chat uses client-side encryption, but no software or network can guarantee
 ## Children's privacy
 Ghost Chat is not designed for children under 13. The publisher must set the intended age group accurately in Google Play Console and comply with the applicable child-safety and privacy requirements.
 
+## Google Play purchases and trial records
+
+If you use the paid version, Google Play processes the purchase through your Google account. Ghost Chat's server receives a Google Play purchase token for verification, checks it with the Google Play Android Publisher API, and stores a hash of the token together with your Ghost ID fingerprint and entitlement status. The server does not store the raw purchase token. The trial service stores your Ghost ID fingerprint, trial start time, and per-peer chat start times to enforce the seven-day trial and five-minute chat limit. These records are stored in the configured PostgreSQL database. The publisher must verify the final data retention period, Google Play disclosures, and applicable legal requirements before publishing this policy.
+
 ## Contact
 For privacy questions or support, contact the publisher at **brijazgapps@gmail.com**.
 
