@@ -104,7 +104,11 @@ Android force-stop prevents background FCM delivery until the app is launched ag
 
 The repository includes a manual signed AAB workflow. It requires the GitHub Actions secrets `GHOSTCHAT_UPLOAD_KEY_BASE64` and `GHOSTCHAT_KEY_PASS`. Never commit the keystore or password. A responsible publisher must also complete the Play Console declarations and review the privacy policy.
 
-The proposed offer is a 7-day trial with a 5-minute per-chat limit and a €4.99 one-time full-version purchase. Trial enforcement, automatic trial-data clearing on sign-out, Google Play Billing, purchase verification, and entitlement restoration are not implemented or verified. Do not advertise the trial or purchase button as active until the complete flow is implemented and tested.
+Google Play Billing client integration is present on the development branch. The one-time in-app product ID is `ghostchat_full_lifetime`; create it in Play Console as a managed one-time product and set its localized price (target €4.99). The Android app launches the Play purchase sheet and exposes restore purchases. The server verifies purchase tokens through the Google Play Developer API before returning a lifetime entitlement and acknowledging the purchase.
+
+Before enabling production sales, set the Render environment variable `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` to a service-account JSON with Google Play Android Publisher access, link that service account to the Play Console app, and grant the required API access. Test with Play license testers using an internal testing track. Never commit the service-account JSON or paste it into chat.
+
+The requested 7-day trial with a 5-minute per-chat limit is not yet implemented. A seven-day free trial is not automatically attached to a one-time lifetime product by Play Billing; it requires a separately designed and server-enforced trial policy. Do not advertise a trial until its server-side start/expiry and chat limits are implemented and tested. The client purchase UI alone does not grant premium access.
 
 ## Project files
 
