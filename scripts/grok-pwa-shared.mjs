@@ -171,9 +171,10 @@ export function renderWebManifest(hostHeader) {
       theme_color: "#082653",
       icons: [
         {
-          src: "/__grok/icon-180.png",
-          sizes: "180x180",
-          type: "image/png",
+          src: "/ghostchat-app-icon.svg",
+          sizes: "any",
+          type: "image/svg+xml",
+          purpose: "any maskable",
         },
       ],
     },
