@@ -70,7 +70,9 @@ Odaberite snažnu, jedinstvenu zaporku i zaštitite svoj uređaj. Možete izvest
 
 ## Support contact
 
-**Support email:** brijazg-apps@gmail.com
+**Developer:** brijazg  
+**Publisher:** brijazg-apps  
+**Developer contact / support email:** brijazgapps@gmail.com
 
 Use this address for app support and user feedback. Do not promise 24/7 coverage or a response time unless a staffed support process is established.
 
@@ -79,4 +81,4 @@ Use this address for app support and user feedback. Do not promise 24/7 coverage
 - Do not advertise the planned 7-day trial, 5-minute chat limit, €4.99 purchase, or 24/7 support as active: the existing release record says these are not implemented or verified.
 - Do not claim “unhackable”, “military-grade”, Signal protocol, or independent certification.
 - The privacy policy is still a draft and must be checked against production data flows before publication.
-- Copyright: © 2026 brijazg-apps. All rights reserved for original project material.
+- Developer: brijazg · Publisher: brijazg-apps. Copyright: © 2026 brijazg-apps. All rights reserved for original project material.
