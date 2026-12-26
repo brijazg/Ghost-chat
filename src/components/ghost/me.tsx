@@ -4,7 +4,7 @@ import { exportVaultBackup, proveSeal } from "@/lib/ghost/vault";
 import { copyText, shareText } from "@/lib/ghost/share";
 import { Button, ErrorNote, Field, FingerprintText } from "./ui";
 
-type GhostBillingBridge = { buyFullVersion?: () => void; restorePurchases?: () => void };
+type GhostBillingBridge = { buyFullVersion?: () => void; restorePurchases?: () => void; enableBiometricLock?: () => void; disableBiometricLock?: () => void; isBiometricLockEnabled?: () => boolean };
 function billingBridge() { return (window as unknown as { GhostAndroid?: GhostBillingBridge & { refreshBilling?: () => void } }).GhostAndroid; }
 type BillingPurchase = { productId?: string; purchaseToken?: string };
 
@@ -23,6 +23,8 @@ export function Me() {
   const [billingPrice, setBillingPrice] = useState("4,99 €");
   const [lifetimeActive, setLifetimeActive] = useState(false);
   const [trialMessage, setTrialMessage] = useState("Provjera probnog razdoblja…");
+  const [biometricEnabled, setBiometricEnabled] = useState(() => billingBridge()?.isBiometricLockEnabled?.() ?? false);
+  const [securityMessage, setSecurityMessage] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -63,6 +65,9 @@ export function Me() {
         if (active) setBillingMessage("Nije moguće provjeriti kupnju. Provjeri internetsku vezu.");
       }
     };
+    const onSecurityEnabled = () => { setBiometricEnabled(true); setSecurityMessage("Zaključavanje aplikacije je uključeno."); };
+    const onSecurityDisabled = () => { setBiometricEnabled(false); setSecurityMessage("Zaključavanje aplikacije je isključeno."); };
+    const onSecurityError = (event: Event) => setSecurityMessage((event as CustomEvent<{message?:string}>).detail?.message || "Biometrija nije dostupna.");
     const onPurchase = (event: Event) => { void verify((event as CustomEvent<BillingPurchase>).detail); };
     const onReady = (event: Event) => {
       const price = (event as CustomEvent<{message?: string}>).detail?.message;
@@ -76,6 +81,9 @@ export function Me() {
       const detail = (event as CustomEvent<{message?: string}>).detail;
       if (active) setBillingMessage(detail?.message || "Nema dodatnih informacija o kupnji.");
     };
+    window.addEventListener("ghostchat:security-enabled", onSecurityEnabled);
+    window.addEventListener("ghostchat:security-disabled", onSecurityDisabled);
+    window.addEventListener("ghostchat:security-error", onSecurityError);
     window.addEventListener("ghostchat:billing-purchase", onPurchase);
     window.addEventListener("ghostchat:billing-ready", onReady);
     window.addEventListener("ghostchat:billing-error", onError);
@@ -86,6 +94,9 @@ export function Me() {
     if (savedToken) void verify({ productId: "ghostchat_full_lifetime", purchaseToken: savedToken });
     return () => {
       active = false;
+      window.removeEventListener("ghostchat:security-enabled", onSecurityEnabled);
+      window.removeEventListener("ghostchat:security-disabled", onSecurityDisabled);
+      window.removeEventListener("ghostchat:security-error", onSecurityError);
       window.removeEventListener("ghostchat:billing-purchase", onPurchase);
       window.removeEventListener("ghostchat:billing-ready", onReady);
       window.removeEventListener("ghostchat:billing-error", onError);
@@ -171,6 +182,15 @@ export function Me() {
         </p>
       </div>
 
+      <section className="mt-6 rounded-2xl border border-border bg-surface p-4">
+        <h2 className="text-lg font-semibold">Zaključavanje aplikacije</h2>
+        <p className="mt-2 text-sm leading-6 text-muted">Koristi Androidovu biometrijsku provjeru: otisak prsta ili prepoznavanje lica ako ih uređaj podržava. GhostChat ne snima, ne prenosi i ne sprema fotografiju lica.</p>
+        <Button className="mt-3 w-full" variant="quiet" onClick={() => biometricEnabled ? billingBridge()?.disableBiometricLock?.() : billingBridge()?.enableBiometricLock?.()}>
+          {biometricEnabled ? "Isključi biometrijsko zaključavanje" : "Uključi biometrijsko zaključavanje"}
+        </Button>
+        <p role="status" className="mt-2 text-xs text-muted">{securityMessage || (biometricEnabled ? "Zaključavanje je uključeno." : "Zaključavanje je isključeno.")}</p>
+      </section>
+
       <section className="mt-6 rounded-2xl border border-sky-400/30 bg-surface p-4 shadow-lg shadow-black/20">
         <p className="text-xs font-semibold tracking-widest text-accent uppercase">GhostChat premium</p>
         <h2 className="mt-1 text-lg font-semibold">Puna verzija — ${billingPrice} jednokratno</h2>
@@ -186,6 +206,25 @@ export function Me() {
           </Button>
         </div>
         {!billingBridge() ? <p className="mt-2 text-xs text-muted">Naplata je dostupna samo u Android aplikaciji instaliranoj iz Google Play testiranja.</p> : null}
+      </section>
+
+      <section className="mt-6 rounded-2xl border border-border bg-surface p-4">
+        <h2 className="text-lg font-semibold">Trial i Full — što je uključeno?</h2>
+        <h3 className="mt-3 font-semibold text-accent">TRIAL — 7 dana</h3>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+          <li>Osnovni privatni chat i slanje poruka.</li>
+          <li>Najviše 5 minuta razgovora po kontaktu.</li>
+          <li>Osnovni Ghost ID i lokalni sef.</li>
+          <li>Bez izvoza i vraćanja sigurnosne kopije te bez naprednih opcija.</li>
+        </ul>
+        <h3 className="mt-4 font-semibold text-accent">FULL — jednokratna kupnja</h3>
+        <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-muted">
+          <li>Bez isteka Triala i bez vremenskog ograničenja razgovora.</li>
+          <li>Izvoz i vraćanje šifrirane sigurnosne kopije.</li>
+          <li>Dijeljenje Ghost ID-a i napredne kontrole razgovora.</li>
+          <li>Poruke koje nestaju i vraćanje kupnje putem Google Playa.</li>
+        </ul>
+        <p className="mt-3 text-xs text-muted">Ovo je planirana podjela; sve funkcije moraju biti tehnički ograničene i testirane prije objave.</p>
       </section>
 
       <section className="mt-6 rounded-2xl border border-border bg-surface p-3">
