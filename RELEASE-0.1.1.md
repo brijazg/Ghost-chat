@@ -14,7 +14,7 @@ The requested model is a **7-day trial** with a planned **5-minute per-chat sess
 
 ### Short public update (draft — not a release announcement)
 
-GhostChat 0.1.1 remains in prerelease testing. The planned offer is a 7-day trial and a €4.99 one-time full version. The 5-minute trial chat cap, sign-out data clearing, and purchase verification are not active yet. Revolut remains a voluntary donation option only. Security, device, billing, and store-release checks remain in progress.
+GhostChat 0.1.1 remains in prerelease testing. The development branch now contains server-backed 7-day trial and 5-minute per-peer-chat checks plus Google Play Billing client and server-verification code. The Play Console product, service-account configuration, and physical-device purchase tests are still outstanding. Revolut remains a voluntary donation option only. Security, device, billing, and store-release checks remain in progress.
 
 ## Blue interface update — development branch
 
