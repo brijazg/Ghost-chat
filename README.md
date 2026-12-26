@@ -4,11 +4,13 @@
 
 ![GhostChat app artwork](assets/ghostchat-app-icon.svg)
 
+**Support:** [brijazgapps@gmail.com](mailto:brijazgapps@gmail.com)
+
 **Release status:** development update in progress. This page does not announce a final release.
 
 Ghost Chat is an Android messenger with a passphrase-protected local vault, device-side message encryption, peer-to-peer live messaging, and an encrypted offline-delivery candidate.
 
-> **Testing status:** 0.1.1 is a release candidate, not a security-audited production release. Test with non-sensitive data only. Two-device delivery, Firebase push delivery, signed release packaging, and Play Store readiness still require verification.
+> **Testing status:** 0.1.2 is a preview candidate, not a security-audited production release. Test with non-sensitive data only. Two-device delivery, Firebase push delivery, signed release packaging, and Play Store readiness still require verification.
 
 ## Features
 
