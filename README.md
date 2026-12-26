@@ -4,7 +4,7 @@
 
 ![GhostChat app artwork](assets/ghostchat-app-icon.svg)
 
-**Support:** [brijazg-apps@gmail.com](mailto:brijazg-apps@gmail.com) · For app support, setup questions, or feedback.
+**Support:** [brijazgapps@gmail.com](mailto:brijazgapps@gmail.com) · For app support, setup questions, or feedback.
 
 **Release status:** development update in progress. This page does not announce a final release.
 
@@ -35,7 +35,7 @@ Ghost Chat is an Android messenger with a passphrase-protected local vault, devi
 
 ## Install and use
 
-See **[INSTALLATION.md](INSTALLATION.md)** for Android APK build and installation, first-time vault creation, Ghost ID exchange, messaging, backup/restore, and troubleshooting. For help, contact [brijazg-apps@gmail.com](mailto:brijazg-apps@gmail.com).
+See **[INSTALLATION.md](INSTALLATION.md)** for Android APK build and installation, first-time vault creation, Ghost ID exchange, messaging, backup/restore, and troubleshooting. For help, contact [brijazgapps@gmail.com](mailto:brijazgapps@gmail.com).
 
 ## Quick build (Windows PowerShell)
 
