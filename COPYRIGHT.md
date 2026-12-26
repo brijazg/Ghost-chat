@@ -9,7 +9,7 @@ For release attribution, use:
 
 `© 2026 brijazg-apps. All rights reserved.`
 
-**Support contact:** brijazg99@gmail.com
+**Support contact:** brijazg-apps@gmail.com
 
 This address is the published contact for app support and project enquiries. It does not imply 24/7 support or guaranteed response times.
 
