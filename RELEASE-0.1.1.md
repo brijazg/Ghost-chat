@@ -10,7 +10,7 @@ This file is the single release record for version 0.1.1. It consolidates the fo
 
 ## Product and pricing update — 23 December 2026
 
-The requested model is a **7-day trial** with a planned **5-minute per-chat session limit**, plus a **€4.99 one-time full version**. Automatic deletion of trial chat data on sign-out, trial enforcement, paid entitlements, and purchase verification are **not implemented or verified**. The Revolut link is reserved for voluntary development donations only and must not unlock app features. Digital-feature purchases for a Play-distributed app generally require Google Play Billing unless an applicable exception/program is approved and enrolled. Do not publish paid access until the billing and entitlement flow passes testing.
+The requested model is a **7-day trial** with a planned **5-minute per-chat session limit**, plus a **$4.99 USD one-time full version**. Automatic deletion of trial chat data on sign-out, trial enforcement, paid entitlements, and purchase verification are **not implemented or verified**. The Revolut link is reserved for voluntary development donations only and must not unlock app features. Google Play Billing is required for in-app digital-feature purchases unless a valid exception/program applies. Digital-feature purchases for a Play-distributed app generally require Google Play Billing unless an applicable exception/program is approved and enrolled. Do not publish paid access until the billing and entitlement flow passes testing.
 
 ### Short public update (draft — not a release announcement)
 
@@ -152,3 +152,13 @@ Odaberite snažnu, jedinstvenu zaporku i zaštitite svoj uređaj. Možete izvest
 GhostChat was created by **brijaZG**. Copyright © 2026 brijaZG. All rights reserved for original GhostChat code, documentation, branding, and assets owned by the copyright holder. See the repository `LICENSE` for the restrictions and permission process.
 
 Third-party libraries, tools, fonts, assets, and other components remain subject to their respective owners' licenses and notices. This project copyright notice does not claim ownership of third-party material.
+
+
+## Public links and support
+
+- Web app preview: https://ghost-chat-wheat.vercel.app
+- Android build/release page: https://github.com/brijazg/Ghost-chat/releases (latest prerelease currently has no APK/AAB assets attached).
+- Source and documentation: https://github.com/brijazg/Ghost-chat
+- Voluntary development donations: https://revolut.me/krunos70u8
+- Open Collective: link pending confirmation of the exact public collective URL.
+- Copyright: © 2026 brijaZG. All rights reserved for original project material; third-party dependencies remain under their respective licenses.

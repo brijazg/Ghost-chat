@@ -10,15 +10,13 @@ Ghost Chat is an Android messenger with a passphrase-protected local vault, devi
 
 > **Testing status:** 0.1.1 is a release candidate, not a security-audited production release. Test with non-sensitive data only. Two-device delivery, Firebase push delivery, signed release packaging, and Play Store readiness still require verification.
 
-## Features
+- **Trial:** planned 7-day trial with a 5-minute maximum per chat session. Clearing trial chats and local data on sign-out is a requested behavior, not implemented or verified yet.
+- **Full version:** planned one-time price **$4.99 USD** for lifetime access. The purchase flow and entitlement verification are not active in this build.
+- **Enhanced encryption:** the current code uses PBKDF2-SHA-256 (600,000 rounds), P-256, HKDF-SHA-256, and AES-256-GCM. A separate enhanced-encryption upgrade has not been implemented or independently audited.
+- **Support:** 24/7 and live-chat support are not currently staffed or available; do not promise these services in store copy until a real support operation exists.
+- **Donations:** the Revolut link is for voluntary development donations only. A donation does not unlock paid features or extend a trial.
 
-- Local vault protected by a passphrase.
-- Ghost ID and public-key fingerprint sharing.
-- Encrypted notes and encrypted message drops.
-- Live peer-to-peer chat when both people are online.
-- Encrypted offline mailbox and generic FCM notification support, subject to server configuration and device testing.
-- Optional disappearing-message timer.
-- Encrypted vault export and restore.
+[Donate to support GhostChat development via Revolut](https://revolut.me/krunos70u8) (voluntary donations only; no feature unlock)
 
 ## Current Android build
 
@@ -35,7 +33,13 @@ Ghost Chat is an Android messenger with a passphrase-protected local vault, devi
 
 See **[INSTALLATION.md](INSTALLATION.md)** for Windows setup, Android APK build and installation, first-time vault creation, Ghost ID exchange, messaging, backup/restore, and troubleshooting.
 
-## Quick build (Windows PowerShell)
+**Project:** [GitHub repository](https://github.com/brijazg/Ghost-chat) · **Web app:** [Open GhostChat](https://ghost-chat-wheat.vercel.app) · **Android builds:** [GitHub Releases](https://github.com/brijazg/Ghost-chat/releases) (no current APK/AAB asset is attached to the latest prerelease) · **Signaling service:** [GhostChat service](https://ghost-chat-1-r8bj.onrender.com)
+
+## Open Collective and project support
+
+GhostChat is an independently developed project by brijaZG. Open Collective support is being prepared; the public collective URL has not yet been confirmed, so no unverified donation link is published here. The Revolut link above is a separate voluntary donation option and does not unlock paid features. See [Open Collective launch and registration guide](docs/OPENCOLLECTIVE-LAUNCH.md).
+
+![GhostChat launch artwork](docs/ghostchat-launch-banner.svg)
 
 Requirements: Node.js 22, JDK 17+, Android SDK 36, and Android build-tools 36.0.0.
 
