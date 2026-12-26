@@ -113,6 +113,7 @@ Never commit the upload keystore or password. Before submission, the publisher m
 
 - [Installation and usage guide](INSTALLATION.md)
 - [Google Play release checklist](PLAY-STORE-RELEASE-CHECKLIST.md)
+- [Google Play Billing integration plan](docs/PLAY-BILLING-SETUP.md)
 - [Release audit](RELEASE-AUDIT-0.1.1.md)
 - [Privacy policy draft](PRIVACY-POLICY-DRAFT.md)
 - [Security model](SECURITY.md)
