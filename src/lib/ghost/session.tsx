@@ -365,12 +365,14 @@ export function GhostProvider({ children }: { children: ReactNode }) {
             headers: { "content-type": "application/json" },
             body: JSON.stringify({ op: "check", fingerprint: current.fingerprint, chatId: thread.peerFp || threadId }),
           });
-          const trialResult = await trialResponse.json() as { allowed?: boolean; premium?: boolean; error?: string; expired?: boolean };
+          const trialResult = await trialResponse.json() as { allowed?: boolean; premium?: boolean; error?: string; trialExpired?: boolean; chatExpired?: boolean };
           if (!trialResponse.ok || !trialResult.allowed) {
             const message = trialResult.error || "Could not verify the trial. Connect to the internet and try again.";
-            if (trialResult.expired) {
+            if (trialResult.trialExpired) {
               clearConversationData(current);
               endTrial();
+            } else if (trialResult.chatExpired) {
+              replaceVault(removeThread(current, threadId));
             }
             setError(message);
             return null;
