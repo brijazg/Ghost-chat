@@ -21,30 +21,30 @@
 }
 
 @theme {
-  --color-field: #050b18;
-  --color-bg: #071426;
-  --color-surface: #0d1d35;
-  --color-elevated: #142a49;
-  --color-fg: #eaf3ff;
-  --color-muted: #9db5d4;
-  --color-accent: #3b82f6;
-  --color-accent-ink: #06152b;
+  --color-field: #061735;
+  --color-bg: #082653;
+  --color-surface: #0b3470;
+  --color-elevated: #12458f;
+  --color-fg: #f3f8ff;
+  --color-muted: #c1d8f7;
+  --color-accent: #60a5fa;
+  --color-accent-ink: #061735;
   --color-danger: #ff6d7a;
   --color-danger-ink: #2a0a10;
-  --color-border: #23456f;
+  --color-border: #2861a8;
   --font-sans: "Outfit", Roboto, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
-  --shadow-phone: 0 30px 80px rgb(0 0 0 / 0.55);
+  --shadow-phone: 0 30px 80px rgb(0 0 0 / 0.4);
 }
 
 .ghost-background {
-  background-color: #050b18;
+  background-color: #0757c8;
   background-image:
     url("/ghostchat-wallpaper.svg"),
-    radial-gradient(ellipse at 50% 38%, rgb(37 99 235 / 0.22), transparent 38%),
-    radial-gradient(ellipse at 8% 82%, rgb(29 78 216 / 0.18), transparent 34%),
-    radial-gradient(ellipse at 92% 18%, rgb(14 165 233 / 0.16), transparent 32%),
-    linear-gradient(135deg, #030817 0%, #071a35 48%, #030b18 100%);
+    radial-gradient(ellipse at 50% 35%, rgb(96 165 250 / 0.34), transparent 42%),
+    radial-gradient(ellipse at 8% 82%, rgb(29 78 216 / 0.24), transparent 34%),
+    radial-gradient(ellipse at 92% 18%, rgb(14 165 233 / 0.2), transparent 32%),
+    linear-gradient(135deg, #063b91 0%, #0757c8 48%, #082653 100%);
   background-attachment: fixed;
   background-size: cover, auto, auto, auto, auto;
 }
