@@ -28,7 +28,7 @@
 - [ ] Prepare final 512 × 512 PNG app icon.
 - [ ] Prepare 1024 × 500 feature graphic.
 - [ ] Capture genuine screenshots from the final app on real devices.
-- [ ] Add **brijazg99@gmail.com** as the support contact in Google Play Console and verify that the mailbox receives and can answer messages.
+- [ ] Add **brijazg-apps@gmail.com** as the support contact in Google Play Console and verify that the mailbox receives and can answer messages.
 - [ ] Complete internal testing and required Play Console testing tracks.
 - [ ] Submit for Google Play review only after all blockers are closed.
 
