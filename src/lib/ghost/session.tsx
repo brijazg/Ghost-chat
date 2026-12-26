@@ -221,7 +221,6 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       try {
         const next = await unlockVault(passphrase);
         replaceVault(next);
-        void beginTrial(next.fingerprint);
         setStatus("open");
         return true;
       } catch (err) {
