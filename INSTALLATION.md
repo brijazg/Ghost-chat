@@ -159,6 +159,6 @@ A successful local build does not prove that two-device messaging, Firebase push
 
 ## 11. Support
 
-For installation help, troubleshooting, or app feedback, email **brijazg99@gmail.com**. Do not send your vault passphrase, private keys, or unencrypted message contents.
+For installation help, troubleshooting, or app feedback, email **brijazg-apps@gmail.com**. Do not send your vault passphrase, private keys, or unencrypted message contents.
 
 © 2026 brijazg-apps.
