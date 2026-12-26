@@ -23,7 +23,6 @@ export function Me() {
   const [billingPrice, setBillingPrice] = useState("4,99 €");
   const [lifetimeActive, setLifetimeActive] = useState(false);
   const [trialMessage, setTrialMessage] = useState("Provjera probnog razdoblja…");
-  const [trialMessage, setTrialMessage] = useState("Provjera probnog razdoblja…");
 
   useEffect(() => {
     let active = true;
@@ -82,6 +81,7 @@ export function Me() {
     window.addEventListener("ghostchat:billing-error", onError);
     window.addEventListener("ghostchat:billing-info", onInfo);
     billingBridge()?.refreshBilling?.();
+    billingBridge()?.refreshBilling?.();
     const savedToken = localStorage.getItem("ghostchat.billing.purchaseToken");
     if (savedToken) void verify({ productId: "ghostchat_full_lifetime", purchaseToken: savedToken });
     return () => {
@@ -91,7 +91,7 @@ export function Me() {
       window.removeEventListener("ghostchat:billing-error", onError);
       window.removeEventListener("ghostchat:billing-info", onInfo);
     };
-  }, []);
+  }, [ghost.fingerprint]);
 
   async function copyGhostId() {
     if (!ghost.vault?.card) return;
