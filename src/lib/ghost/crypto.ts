@@ -1,7 +1,9 @@
 import { b64ToBytes, bytesToB64, randomBytes, utf8, utf8dec } from "./bytes";
 
-/** PBKDF2-SHA-256 iterations. OWASP-aligned; stretching is supposed to be slow. */
-export const KDF_ITERATIONS = 600_000;
+/** PBKDF2-SHA-256 work factor for newly created or upgraded vaults. */
+export const KDF_ITERATIONS = 1_000_000;
+/** Minimum accepted legacy work factor; successful unlocks upgrade these vaults. */
+export const MIN_KDF_ITERATIONS = 600_000;
 
 const ECIES_INFO = utf8.encode("ghostchat-ecies-v1");
 
