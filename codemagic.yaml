@@ -22,6 +22,9 @@ workflows:
         - pattern: "codemagic/**"
           include: true
           source: true
+        - pattern: "release/**"
+          include: true
+          source: true
     scripts:
       - name: Install pnpm and dependencies
         script: |
@@ -37,7 +40,7 @@ workflows:
           grep -q "Copyright © 2026 brijazg-apps" README.md
           grep -q "Copyright © 2026" src/routes/index.tsx
           grep -q "brijazg-apps" COPYRIGHT.md
-          echo "Copyright notice verified in project documentation and app landing screen."
+          echo "Copyright notice verified."
       - name: Run unit tests
         script: pnpm test
       - name: TypeScript typecheck
@@ -81,6 +84,93 @@ workflows:
     artifacts:
       - dist/GhostChat-0.1.1-debug.apk
       - android/app/build/outputs/apk/**/*.apk
+    publishing:
+      email:
+        notify:
+          success: true
+          failure: true
+
+  ghostchat-playstore-aab:
+    name: GhostChat signed Android App Bundle for Google Play
+    max_build_duration: 120
+    instance_type: mac_mini_m2
+    environment:
+      groups:
+        - ghostchat-playstore
+      node: 22
+      java: 21
+      vars:
+        VITE_GHOSTCHAT_SIGNALING_URL: "https://ghost-chat-1-r8bj.onrender.com"
+        GHOSTCHAT_BUILD_TYPE: "release"
+        BASE_URL: "https://ghost-chat-1-r8bj.onrender.com"
+    triggering:
+      events:
+        - tag
+      tag_patterns:
+        - pattern: "playstore-*"
+          include: true
+    scripts:
+      - name: Validate release secrets
+        script: |
+          set -euo pipefail
+          test -n "${GHOSTCHAT_UPLOAD_KEY_BASE64:-}" || (echo "Missing GHOSTCHAT_UPLOAD_KEY_BASE64 in Codemagic group ghostchat-playstore" && exit 1)
+          test -n "${GHOSTCHAT_KEY_PASS:-}" || (echo "Missing GHOSTCHAT_KEY_PASS in Codemagic group ghostchat-playstore" && exit 1)
+      - name: Install pnpm and dependencies
+        script: |
+          set -euo pipefail
+          export COREPACK_ENABLE_PROJECT_SPEC=0
+          corepack enable
+          corepack prepare pnpm@12.29.0 --activate
+          pnpm install --no-frozen-lockfile
+      - name: Run release validation
+        script: |
+          set -euo pipefail
+          pnpm test
+          pnpm run typecheck
+          pnpm run lint
+      - name: Install Gradle 8.14.9 and Android SDK 36
+        script: |
+          set -euo pipefail
+          curl -fsSLo /tmp/gradle-8.14.9-bin.zip https://services.gradle.org/distributions/gradle-8.14.9-bin.zip
+          unzip -q /tmp/gradle-8.14.9-bin.zip -d /tmp
+          echo 'export PATH="/tmp/gradle-8.14.9/bin:$PATH"' >> "$CM_ENV"
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses || true
+          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+      - name: Restore signing key and Firebase client configuration
+        script: |
+          set -euo pipefail
+          printf '%s' "$GHOSTCHAT_UPLOAD_KEY_BASE64" | base64 -D > android/ghostchat-upload.jks
+          chmod 600 android/ghostchat-upload.jks
+          cat > android/keystore.properties <<'EOF'
+          storeFile=ghostchat-upload.jks
+          storeType=PKCS12
+          keyAlias=ghostchat-upload
+          EOF
+          if [ -n "${GOOGLE_SERVICES_JSON_BASE64:-}" ]; then
+            printf '%s' "$GOOGLE_SERVICES_JSON_BASE64" | base64 -D > android/app/google-services.json
+            python3 -m json.tool android/app/google-services.json > /dev/null
+          else
+            echo "Missing GOOGLE_SERVICES_JSON_BASE64: Firebase client configuration is required for this Play release."
+            exit 1
+          fi
+          keytool -list -keystore android/ghostchat-upload.jks -storetype PKCS12 -storepass:env GHOSTCHAT_KEY_PASS -alias ghostchat-upload
+      - name: Build signed AAB and APK
+        script: |
+          set -euo pipefail
+          export PATH="/tmp/gradle-8.14.9/bin:$PATH"
+          pnpm run apk
+          test -s dist/GhostChat-0.1.1.aab
+          test -s dist/GhostChat-0.1.1.apk
+          jarsigner -verify -verbose -certs dist/GhostChat-0.1.1.aab
+          shasum -a 256 dist/GhostChat-0.1.1.aab dist/GhostChat-0.1.1.apk
+      - name: Remove temporary signing and Firebase files
+        script: |
+          rm -f android/ghostchat-upload.jks android/keystore.properties android/app/google-services.json
+    artifacts:
+      - dist/GhostChat-0.1.1.aab
+      - dist/GhostChat-0.1.1.apk
     publishing:
       email:
         notify:
