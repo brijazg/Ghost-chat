@@ -108,7 +108,7 @@ Google Play Billing client integration is present on the development branch. The
 
 Before enabling production sales, set the Render environment variable `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` to a service-account JSON with Google Play Android Publisher access, link that service account to the Play Console app, and grant the required API access. Test with Play license testers using an internal testing track. Never commit the service-account JSON or paste it into chat.
 
-The requested 7-day trial with a 5-minute per-chat limit is not yet implemented. A seven-day free trial is not automatically attached to a one-time lifetime product by Play Billing; it requires a separately designed and server-enforced trial policy. Do not advertise a trial until its server-side start/expiry and chat limits are implemented and tested. The client purchase UI alone does not grant premium access.
+The development branch now includes a server-backed 7-day trial and a 5-minute elapsed-time limit per peer chat, stored in PostgreSQL. It requires a persistent Render PostgreSQL database and should be tested on a deployed build before public use. The trial starts when a vault is activated; chat time starts with the first message to that peer. The one-time €4.99 lifetime product is a separate Play Console product and does not receive Google's subscription free-trial treatment.
 
 ## Project files
 
