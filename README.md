@@ -33,7 +33,7 @@ Ghost Chat is an Android messenger with a passphrase-protected local vault, devi
 
 ## Install and use
 
-See **[INSTALLATION.md](INSTALLATION.md)** for Windows setup, Android APK build and installation, first-time vault creation, Ghost ID exchange, messaging, backup/restore, and troubleshooting.
+See **[INSTALLATION.md](INSTALLATION.md)** for Android APK build and installation, first-time vault creation, Ghost ID exchange, messaging, backup/restore, and troubleshooting.
 
 ## Quick build (Windows PowerShell)
 
@@ -46,7 +46,6 @@ npm run apk
 ```
 
 The debug APK is written to:
-Set the Render environment variable `FIREBASE_SERVICE_ACCOUNT_JSON` to the complete Firebase service-account JSON (one-line JSON is fine). The server also accepts the existing legacy key name `FIREBASE_SERVICE_ACCOUNT`; if that key is already configured, the updated server can use it without exposing or copying its secret value. Create the service account in Firebase / Google Cloud with permission to send Firebase Cloud Messaging messages. Keep this private key only in Render's encrypted environment settings; never commit it, put it in the Android app, or paste it into chat.
 
 ```text
 dist/GhostChat-0.1.1-debug.apk
@@ -83,53 +82,32 @@ The offline mailbox migration is `migrations/202612170001_offline_delivery.sql`.
 - The service can still observe metadata such as sender/recipient fingerprints, delivery times, message sizes, and device tokens.
 - WebRTC may expose participants' public IP addresses to one another.
 - This app does not implement the Signal Double Ratchet protocol and has not had an independent security audit. Do not describe it as unhackable or suitable for highly sensitive communications.
-- A hosted web client is not equivalent to a fixed APK: the host can change the JavaScript it serves.
-
-## Validation status
-
-Automated CI is currently **not confirmed green**. The latest workflow attempt on 24 December 2026 failed before any job steps ran (GitHub reported no runner assignment), so it did not test the source code. Previous successful CI results are historical and do not validate the current commit.
-A successful debug build is only one release gate. Before submission, the publisher still needs to build and inspect the signed AAB, test it on physical devices, publish a complete privacy policy, complete the Data safety and other Play Console declarations, and prepare the store graphics and screenshots. See the consolidated [RELEASE-0.1.1.md](RELEASE-0.1.1.md) for the release notes, test history, Play listing copy, and remaining release checklist.
-
-The following still need explicit verification:
-
-1. Re-run GitHub Actions on a functioning runner and confirm tests, typecheck, lint, production build, and Android debug build.
-2. Install the APK on two physical Android devices and test live chat on different networks.
-3. Test offline queue, reconnect, duplicate handling, FCM notifications, permission denial, token refresh, and Android force-stop behavior.
-4. Build and inspect a signed AAB using the permanent upload key.
-5. Publish and review a complete privacy policy and finish Google Play Data safety and other declarations.
-
-Android force-stop prevents background FCM delivery until the app is launched again. Ordinary app swiping-away is a different test case.
 
 ## Google Play release
 
-The repository includes a manual signed AAB workflow. It requires the GitHub Actions secrets `GHOSTCHAT_UPLOAD_KEY_BASE64` and `GHOSTCHAT_KEY_PASS`. Never commit the keystore or password. A responsible publisher must also complete the Play Console declarations and review the privacy policy.
+Codemagic now has a dedicated `ghostchat-playstore-aab` workflow for a signed Android App Bundle. It is not a public release or automatic Play Store publication. Configure the `ghostchat-playstore` environment group with `GHOSTCHAT_UPLOAD_KEY_BASE64`, `GHOSTCHAT_KEY_PASS`, and `GOOGLE_SERVICES_JSON_BASE64` before running a `playstore-*` tag build.
+
+- [Google Play listing draft](PLAY-STORE-LISTING.md)
+- [Google Play release checklist](PLAY-STORE-RELEASE-CHECKLIST.md)
+- [Consolidated release record](RELEASE-0.1.1.md)
+- [Privacy policy draft](PRIVACY-POLICY-DRAFT.md)
 
 The planned trial and paid entitlement flow is not implemented or verified in this release candidate. Do not advertise paid features or a working trial until Google Play Billing and server-side entitlement verification are implemented and tested.
 
-## Project files
+## iPhone / iOS
 
-- [Installation and usage guide](INSTALLATION.md)
-- [Release audit](RELEASE-AUDIT-0.1.1.md)
-- [Release checklist](PLAY-STORE-RELEASE-CHECKLIST.md)
-- [Privacy policy draft](PRIVACY-POLICY-DRAFT.md)
-- [Security model](SECURITY.md)
-- [Copyright](COPYRIGHT.md)
-- [License](LICENSE)
-
-## Copyright and license
-
-Created by **brijazg-apps**. Copyright © 2026 brijazg-apps. All rights reserved for original project material. Unauthorized copying, modification, or redistribution of original GhostChat material is prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
+There is no verified native iOS build or App Store / TestFlight download link yet. The repository has an iOS PWA installation-help route, but it requires the actual public GhostChat web-app URL to be confirmed and deployed. See [iPhone installation status](IOS-INSTALLATION.md). Do not use the Render signaling-server URL as an app download link.
 
 ## Validation status
+
+Automated CI is currently **not confirmed green**. The latest workflow attempt on 24 December 2026 failed before any job steps ran (GitHub reported no runner assignment), so it did not test the source code. Previous successful CI results are historical and do not validate the current commit. A successful debug build is only one release gate. Before submission, the publisher still needs to build and inspect the signed AAB, test it on physical devices, publish a complete privacy policy, complete the Data safety and other Play Console declarations, and prepare the store graphics and screenshots.
 
 Historical baseline checks on the earlier 0.1.1 candidate passed:
 - [Web/server CI and Android debug build](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872).
 - [Additional Android debug APK build](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665).
 
-© 2026 brijazg-apps. All rights reserved.
-These are historical results and do not certify the current branch. CI corrections from [PR #79](https://github.com/brijazg/Ghost-chat/pull/79) were merged into `main` on 23 December 2026 in commit [`0e7cedf`](https://github.com/brijazg/Ghost-chat/commit/0e7cedfd8050d20f6674606d51b6260e9448dcb8e4bb1fdf26b2053e35be6b8f). Current GitHub Actions attempts on that commit are **not green**: the Android debug, Security/test, and CodeQL workflows report failures; the first axe and E2E attempts also report failures, while later axe/E2E runs were skipped. The available job records contain no executed steps and downloadable logs were unavailable, so these results do not establish that the source tests themselves ran or passed. The PR record reports a GitHub billing-authorization lock; restore Actions access and obtain fresh runs before claiming validation. Vercel commit statuses are mixed (some successful and some failed). Do not treat Actions, accessibility, signed AAB, Render production configuration, Firebase/FCM delivery, or two-device testing as passed until fresh evidence is available.
+These are historical results and do not certify the current branch. Current GitHub Actions attempts on the later commit were not green; available job records did not establish that the source tests themselves ran or passed. Do not treat Actions, accessibility, signed AAB, Render production configuration, Firebase/FCM delivery, or two-device testing as passed until fresh evidence is available.
 
-## Release documentation
+## Copyright and license
 
-All version 0.1.1 release information, historical test evidence, bilingual Play listing copy, known limitations, and the remaining release checklist are consolidated in [RELEASE-0.1.1.md](RELEASE-0.1.1.md). The privacy policy remains a separate draft in [PRIVACY-POLICY-DRAFT.md](PRIVACY-POLICY-DRAFT.md).
-
+Created by **brijazg-apps**. Copyright © 2026 brijazg-apps. All rights reserved for original project material. Unauthorized copying, modification, or redistribution of original GhostChat material is prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
