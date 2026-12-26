@@ -2,42 +2,42 @@
 <title id="title">GhostChat mobile interface preview</title>
 <desc id="desc">Illustrative GhostChat onboarding screen in a dark phone frame, showing codename and passphrase fields, a seal device button, and encrypted backup restore.</desc>
 <defs>
- <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#0b1410"/><stop offset="1" stop-color="#071019"/></linearGradient>
- <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#91f2c8"/><stop offset="1" stop-color="#53cda1"/></linearGradient>
+ <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#061735"/><stop offset="1" stop-color="#082653"/></linearGradient>
+ <linearGradient id="accent" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></linearGradient>
  <filter id="shadow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="30"/></filter>
 </defs>
-<rect width="1080" height="1920" fill="#070908"/>
+<rect width="1080" height="1920" fill="#061735"/>
 <circle cx="850" cy="250" r="290" fill="#1c7256" opacity=".22" filter="url(#shadow)"/>
 <circle cx="160" cy="1680" r="300" fill="#234e75" opacity=".18" filter="url(#shadow)"/>
 <rect x="115" y="55" width="850" height="1810" rx="100" fill="#111a16" stroke="#33453b" stroke-width="5"/>
 <rect x="145" y="85" width="790" height="1750" rx="76" fill="url(#bg)"/>
-<rect x="435" y="105" width="210" height="18" rx="9" fill="#28352e"/>
-<text x="195" y="170" fill="#a5b8ad" font-family="Arial,sans-serif" font-size="26">9:41</text>
-<text x="885" y="170" text-anchor="end" fill="#a5b8ad" font-family="Arial,sans-serif" font-size="24">LTE  •••</text>
+<rect x="435" y="105" width="210" height="18" rx="9" fill="#12458f"/>
+<text x="195" y="170" fill="#c1d8f7" font-family="Arial,sans-serif" font-size="26">9:41</text>
+<text x="885" y="170" text-anchor="end" fill="#c1d8f7" font-family="Arial,sans-serif" font-size="24">LTE  •••</text>
 <g transform="translate(200 255)">
- <rect width="112" height="112" rx="30" fill="#1c2b23" stroke="#375244" stroke-width="3"/>
+ <rect width="112" height="112" rx="30" fill="#0b3470" stroke="#2861a8" stroke-width="3"/>
  <path d="M56 20c-21 0-35 15-35 37v33c0 5 6 7 10 3l8-8 9 10c4 4 10 4 14 0l9-10 8 8c4 4 10 2 10-3V57c0-22-14-37-33-37z" fill="url(#accent)"/>
- <circle cx="45" cy="58" r="4.5" fill="#0b1711"/><circle cx="68" cy="58" r="4.5" fill="#0b1711"/>
+ <circle cx="45" cy="58" r="4.5" fill="#061735"/><circle cx="68" cy="58" r="4.5" fill="#061735"/>
 </g>
-<text x="200" y="445" fill="#e7f2ec" font-family="Arial,sans-serif" font-size="64" font-weight="700">Ghost Chat</text>
-<text x="200" y="495" fill="#8ea399" font-family="Arial,sans-serif" font-size="29">A vault that does not exist anywhere else.</text>
-<text x="200" y="590" fill="#7ee0b8" font-family="Arial,sans-serif" font-size="22" letter-spacing="4">CREATE YOUR LOCAL VAULT</text>
-<text x="200" y="670" fill="#e7f2ec" font-family="Arial,sans-serif" font-size="27">Codename</text>
-<rect x="200" y="695" width="680" height="88" rx="18" fill="#141e19" stroke="#2b3c32" stroke-width="3"/>
-<text x="230" y="750" fill="#7e9387" font-family="Arial,sans-serif" font-size="25">How drops should name you</text>
-<text x="200" y="850" fill="#e7f2ec" font-family="Arial,sans-serif" font-size="27">Passphrase</text>
-<rect x="200" y="875" width="680" height="88" rx="18" fill="#141e19" stroke="#2b3c32" stroke-width="3"/>
-<text x="230" y="930" fill="#7e9387" font-family="Arial,sans-serif" font-size="25">Not stored. Not recoverable.</text>
-<text x="200" y="1030" fill="#e7f2ec" font-family="Arial,sans-serif" font-size="27">Confirm passphrase</text>
-<rect x="200" y="1055" width="680" height="88" rx="18" fill="#141e19" stroke="#2b3c32" stroke-width="3"/>
-<text x="230" y="1110" fill="#7e9387" font-family="Arial,sans-serif" font-size="25">Enter your passphrase again</text>
+<text x="200" y="445" fill="#f3f8ff" font-family="Arial,sans-serif" font-size="64" font-weight="700">Ghost Chat</text>
+<text x="200" y="495" fill="#c1d8f7" font-family="Arial,sans-serif" font-size="29">A vault that does not exist anywhere else.</text>
+<text x="200" y="590" fill="#93c5fd" font-family="Arial,sans-serif" font-size="22" letter-spacing="4">CREATE YOUR LOCAL VAULT</text>
+<text x="200" y="670" fill="#f3f8ff" font-family="Arial,sans-serif" font-size="27">Codename</text>
+<rect x="200" y="695" width="680" height="88" rx="18" fill="#0b3470" stroke="#2861a8" stroke-width="3"/>
+<text x="230" y="750" fill="#c1d8f7" font-family="Arial,sans-serif" font-size="25">How drops should name you</text>
+<text x="200" y="850" fill="#f3f8ff" font-family="Arial,sans-serif" font-size="27">Passphrase</text>
+<rect x="200" y="875" width="680" height="88" rx="18" fill="#0b3470" stroke="#2861a8" stroke-width="3"/>
+<text x="230" y="930" fill="#c1d8f7" font-family="Arial,sans-serif" font-size="25">Not stored. Not recoverable.</text>
+<text x="200" y="1030" fill="#f3f8ff" font-family="Arial,sans-serif" font-size="27">Confirm passphrase</text>
+<rect x="200" y="1055" width="680" height="88" rx="18" fill="#0b3470" stroke="#2861a8" stroke-width="3"/>
+<text x="230" y="1110" fill="#c1d8f7" font-family="Arial,sans-serif" font-size="25">Enter your passphrase again</text>
 <rect x="200" y="1200" width="680" height="92" rx="22" fill="url(#accent)"/>
-<text x="540" y="1258" text-anchor="middle" fill="#062117" font-family="Arial,sans-serif" font-size="29" font-weight="700">Seal this device</text>
-<rect x="200" y="1340" width="680" height="270" rx="25" fill="#121b16" stroke="#2b3c32" stroke-width="3"/>
-<text x="235" y="1400" fill="#e7f2ec" font-family="Arial,sans-serif" font-size="27" font-weight="700">Restore an encrypted backup</text>
-<text x="235" y="1450" fill="#8ea399" font-family="Arial,sans-serif" font-size="22">Paste a backup exported from Ghost Chat.</text>
-<rect x="235" y="1480" width="610" height="70" rx="14" fill="#0a100d" stroke="#2b3c32" stroke-width="2"/>
-<text x="260" y="1525" fill="#61776a" font-family="Arial,sans-serif" font-size="20">ghostchat-vault-backup JSON</text>
-<text x="200" y="1680" fill="#8ea399" font-family="Arial,sans-serif" font-size="20">Illustrative UI preview • GhostChat 0.1.1</text>
-<text x="200" y="1720" fill="#8ea399" font-family="Arial,sans-serif" font-size="20">Your passphrase and private keys stay on this device.</text>
+<text x="540" y="1258" text-anchor="middle" fill="#061735" font-family="Arial,sans-serif" font-size="29" font-weight="700">Seal this device</text>
+<rect x="200" y="1340" width="680" height="270" rx="25" fill="#0b3470" stroke="#2861a8" stroke-width="3"/>
+<text x="235" y="1400" fill="#f3f8ff" font-family="Arial,sans-serif" font-size="27" font-weight="700">Restore an encrypted backup</text>
+<text x="235" y="1450" fill="#c1d8f7" font-family="Arial,sans-serif" font-size="22">Paste a backup exported from Ghost Chat.</text>
+<rect x="235" y="1480" width="610" height="70" rx="14" fill="#061735" stroke="#2861a8" stroke-width="2"/>
+<text x="260" y="1525" fill="#c1d8f7" font-family="Arial,sans-serif" font-size="20">ghostchat-vault-backup JSON</text>
+<text x="200" y="1680" fill="#c1d8f7" font-family="Arial,sans-serif" font-size="20">Illustrative UI preview • GhostChat 0.1.1</text>
+<text x="200" y="1720" fill="#c1d8f7" font-family="Arial,sans-serif" font-size="20">Your passphrase and private keys stay on this device.</text>
 </svg>
