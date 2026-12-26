@@ -1,5 +1,5 @@
 import { bytesToB64, randomBytes } from "../src/lib/ghost/bytes";
-import { trialStatus, validatePersistedRecord } from "../src/lib/ghost/vault";
+import { loadPersisted, savePersisted, trialStatus, unlockVault, validatePersistedRecord } from "../src/lib/ghost/vault";
 import {
   box,
   deriveKeys,
@@ -64,6 +64,47 @@ for (const invalid of [
   }
   if (!invalidRejected) throw new Error("invalid persisted vault record was accepted");
 }
+const storage = new Map<string, string>();
+if (typeof localStorage === "undefined") {
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => { storage.set(key, value); },
+      removeItem: (key: string) => { storage.delete(key); },
+    },
+  });
+}
+
+// Simulate an existing 600k vault and verify successful unlock upgrades its
+// key wrapping and encrypted thread metadata without losing the vault.
+const legacySalt = randomBytes(16);
+const legacyKeys = await deriveKeys(passphrase, legacySalt, MIN_KDF_ITERATIONS);
+const legacyIdentity = await generateIdentity();
+const legacyRecord = {
+  v: 1 as const,
+  iters: MIN_KDF_ITERATIONS,
+  salt: bytesToB64(legacySalt),
+  wrap: await wrapBundle(legacyKeys.wrapKey, legacyIdentity.bundle),
+  card: formatCard(legacyIdentity.card),
+  codename: await box(legacyKeys.vaultKey, "legacy codename"),
+  threads: [{
+    id: "legacy-thread",
+    meta: await box(legacyKeys.vaultKey, JSON.stringify({
+      title: "legacy thread", burnSec: null, created: 1, peerCard: null, peerFp: null,
+    })),
+    messages: [],
+  }],
+};
+savePersisted(legacyRecord);
+const migratedVault = await unlockVault(passphrase);
+const migratedRecord = loadPersisted();
+if (!migratedRecord || migratedRecord.iters !== KDF_ITERATIONS) throw new Error("legacy vault KDF was not upgraded");
+if (migratedVault.codename !== "legacy codename" || migratedVault.threads[0]?.title !== "legacy thread") {
+  throw new Error("legacy vault migration did not preserve encrypted metadata");
+}
+if (!migratedRecord.trialStartedAt) throw new Error("legacy vault did not receive a 14-day trial start");
+
 const fromFp = await fingerprintOf(card);
 const payload = JSON.stringify({
   body: "hello ghost",
