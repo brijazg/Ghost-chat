@@ -126,6 +126,22 @@ async function registerOfflineDevice(vault: Unlocked, token: string | null): Pro
   });
 }
 
+async function beginTrial(fingerprint: string): Promise<void> {
+  try {
+    const response = await fetch("/api/billing/trial", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ op: "start", fingerprint }),
+    });
+    if (!response.ok) {
+      const result = await response.json() as { error?: string };
+      console.warn("[GhostChat] Trial could not be started:", result.error || response.status);
+    }
+  } catch (error) {
+    console.warn("[GhostChat] Trial service unavailable:", error);
+  }
+}
+
 function messageOf(error: unknown): string {
   if (error instanceof SealError) return error.message;
   if (error instanceof Error && error.message) return error.message;
@@ -183,6 +199,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       try {
         const next = await createVault(codename.trim(), passphrase);
         replaceVault(next);
+        void beginTrial(next.fingerprint);
         setStatus("open");
         return true;
       } catch (err) {
@@ -223,6 +240,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
       try {
         const next = await unlockVault(passphrase);
         replaceVault(next);
+        void beginTrial(next.fingerprint);
         setStatus("open");
         return true;
       } catch (err) {
