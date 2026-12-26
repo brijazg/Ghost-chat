@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useGhost } from "@/lib/ghost/session";
-import { exportVaultBackup, proveSeal } from "@/lib/ghost/vault";
+import { exportVaultBackup, proveSeal, trialStatus } from "@/lib/ghost/vault";
 import { copyText, shareText } from "@/lib/ghost/share";
 import { Button, ErrorNote, Field, FingerprintText } from "./ui";
 
@@ -94,6 +94,28 @@ export function Me() {
         </p>
       </div>
 
+      {ghost.vault ? (
+        <section className="mt-4 rounded-2xl border border-accent/40 bg-surface p-3">
+          <p className="text-xs tracking-widest text-accent uppercase">Ghost Chat trial</p>
+          <h2 className="mt-1 text-lg font-semibold">
+            {trialStatus(ghost.vault.record).expired
+              ? "14-day trial ended"
+              : `${trialStatus(ghost.vault.record).daysRemaining} days remaining`}
+          </h2>
+          <p className="mt-2 text-xs leading-5 text-muted">
+            {trialStatus(ghost.vault.record).expired
+              ? "You can still unlock this vault and export your encrypted backup. New chats and message delivery are paused."
+              : "The trial starts when this vault is created. Your vault and encryption keys remain on this device."}
+          </p>
+          <Button className="mt-3 w-full" variant="quiet" disabled>
+            Full version · €4.99 · Google Play setup pending
+          </Button>
+          <p className="mt-2 text-[11px] leading-5 text-muted">
+            Preview only: trial timing is stored on this device and is not tamper-proof. Google Play Billing and server-side purchase verification are not connected yet.
+          </p>
+        </section>
+      ) : null}
+
       <section className="mt-6 rounded-2xl border border-border bg-surface p-3">
         <h2 className="text-lg font-semibold">Move to a new installation</h2>
         <p className="mt-2 text-sm leading-6 text-muted">
@@ -135,7 +157,7 @@ export function Me() {
 
       <section className="mt-6 flex flex-col gap-2 text-sm leading-6 text-muted">
         <h2 className="text-lg font-semibold text-fg">What is stored</h2>
-        <p>Passphrase stretched with PBKDF2-SHA-256, 600,000 rounds.</p>
+        <p>Passphrase stretched with PBKDF2-SHA-256, 1,000,000 rounds for new vaults.</p>
         <p>Private keys wrapped with AES-256-GCM. They are not extractable while unlocked.</p>
         <p>Each message uses a fresh P-256 key, HKDF-SHA-256, then AES-256-GCM.</p>
         <p>Drops are signed with ECDSA P-256. A changed byte fails closed.</p>
