@@ -20,22 +20,19 @@ Ghost Chat is an Android messenger with a passphrase-protected local vault, devi
 
 The landing page is served as `/download.html` by the web host when the latest branch is deployed. APK/AAB download and Google Play purchase remain unavailable until a signed build is produced, uploaded to Play Console, and the managed product plus server verification are configured.
 
-## Trial and Full editions
+## Free edition
 
-**Trial — 7 days**
-- Basic private chat and message exchange.
-- Up to 5 minutes per conversation with each contact.
-- Basic Ghost ID and local vault.
-- Advanced features such as encrypted vault export/restore and extended conversation controls are reserved for Full.
-- Trial expiry clears trial conversation data as described in the in-app notice.
+GhostChat is intended to be free to use: no paid tiers, trial expiry, subscription, in-app purchase, or advertising. Core chat, Ghost ID, local vault, encrypted backup, disappearing messages, and supported Android biometric lock are available without payment. Hosting and push-notification providers may have their own free-tier limits.
 
-**Full — one-time Google Play purchase**
-- No trial expiry and no per-conversation time limit.
-- Encrypted vault export and restore.
-- Ghost ID sharing and advanced privacy/conversation controls.
-- Disappearing-message controls and purchase restoration through Google Play.
+## Official download and install page
 
-The current implementation is still prerelease. The exact feature gates must be verified in the app before release; do not advertise a feature as restricted until its backend and UI enforcement have been tested.
+- Free landing page: [public/index.html](public/index.html)
+- Android installation and test guide: [INSTALL-ANDROID.md](INSTALL-ANDROID.md)
+- GitHub Releases: https://github.com/brijazg/Ghost-chat/releases
+- Contact: brijazgapps@gmail.com
+- Copyright: © 2026 brijaZG. All rights reserved.
+
+The landing page is published through GitHub Pages when Pages is enabled for this repository. An APK is only available after a successful Actions build and artifact upload.
 
 ## App lock and biometrics
 
