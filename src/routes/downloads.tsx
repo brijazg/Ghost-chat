@@ -29,8 +29,8 @@ function Downloads() {
           <article className="rounded-2xl border border-border bg-surface p-5">
             <Apple className="size-7 text-muted" />
             <h2 className="mt-4 text-lg font-semibold">iPhone / iOS</h2>
-            <p className="mt-2 text-sm leading-6 text-muted">There is no verified native iOS build or App Store / TestFlight package yet.</p>
-            <span className="mt-5 inline-flex w-full items-center justify-center rounded-xl border border-border px-4 py-3 text-sm font-semibold text-muted">Not available yet</span>
+            <p className="mt-2 text-sm leading-6 text-muted">Native iOS App Store / TestFlight package is not published. You can add the web app to your iPhone Home Screen as a PWA shortcut.</p>
+            <a className="mt-5 inline-flex w-full items-center justify-center rounded-xl border border-border px-4 py-3 text-sm font-semibold" href="/?install=1&platform=ios">iPhone install instructions</a>
           </article>
         </div>
         <section className="rounded-2xl border border-border bg-surface p-5">
