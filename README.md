@@ -10,6 +10,16 @@ Ghost Chat is an Android messenger with a passphrase-protected local vault, devi
 
 > **Testing status:** 0.1.1 is a release candidate, not a security-audited production release. Test with non-sensitive data only. Two-device delivery, Firebase push delivery, signed release packaging, and Play Store readiness still require verification.
 
+## Official download and install page
+
+- Landing page source: [public/download.html](public/download.html)
+- Android installation and test guide: [INSTALL-ANDROID.md](INSTALL-ANDROID.md)
+- GitHub Releases: https://github.com/brijazg/Ghost-chat/releases
+- Contact: brijazgapps@gmail.com
+- Copyright: © 2026 brijaZG. All rights reserved.
+
+The landing page is served as `/download.html` by the web host when the latest branch is deployed. APK/AAB download and Google Play purchase remain unavailable until a signed build is produced, uploaded to Play Console, and the managed product plus server verification are configured.
+
 ## Trial and Full editions
 
 **Trial — 7 days**
