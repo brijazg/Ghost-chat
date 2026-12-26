@@ -362,8 +362,25 @@ public class MainActivity extends FragmentActivity {
 
         @JavascriptInterface
         public void disableBiometricLock() {
-            getSharedPreferences(LOCK_PREFS, MODE_PRIVATE).edit().putBoolean(BIOMETRIC_LOCK_KEY, false).apply();
-            dispatchBilling("security-disabled", "Zaključavanje aplikacije je isključeno.");
+            runOnUiThread(() -> {
+                BiometricPrompt prompt = new BiometricPrompt(MainActivity.this, ContextCompat.getMainExecutor(MainActivity.this),
+                    new BiometricPrompt.AuthenticationCallback() {
+                        @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                            getSharedPreferences(LOCK_PREFS, MODE_PRIVATE).edit().putBoolean(BIOMETRIC_LOCK_KEY, false).apply();
+                            needsBiometricOnResume = false;
+                            dispatchBilling("security-disabled", "Zaključavanje aplikacije je isključeno.");
+                        }
+                        @Override public void onAuthenticationError(int code, CharSequence message) {
+                            dispatchBilling("security-error", String.valueOf(message));
+                        }
+                    });
+                BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
+                    .setTitle("Potvrdi isključivanje zaključavanja")
+                    .setSubtitle("Potvrdi identitet na ovom uređaju")
+                    .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                    .build();
+                prompt.authenticate(info);
+            });
         }
 
         @JavascriptInterface
