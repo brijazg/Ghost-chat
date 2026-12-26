@@ -342,6 +342,21 @@ export function GhostProvider({ children }: { children: ReactNode }) {
           if (!current) return null;
           const thread = current.threads.find((item) => item.id === threadId);
           if (!thread) return null;
+          const trialResponse = await fetch("/api/billing/trial", {
+            method: "POST",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({ op: "check", fingerprint: current.fingerprint, chatId: threadId }),
+          });
+          const trialResult = await trialResponse.json() as { allowed?: boolean; premium?: boolean; error?: string; expired?: boolean };
+          if (!trialResponse.ok || !trialResult.allowed) {
+            const message = trialResult.error || "Could not verify the trial. Connect to the internet and try again.";
+            if (trialResult.expired) {
+              clearConversationData(current);
+              endTrial();
+            }
+            setError(message);
+            return null;
+          }
           const room = rooms.current.get(threadId);
           const peer = room?.peerList().find((item) => item.connectionState === "connected");
           const result = await sendMessage(current, threadId, body);
@@ -383,7 +398,7 @@ export function GhostProvider({ children }: { children: ReactNode }) {
         return null;
       }
     },
-    [replaceVault, runExclusive],
+    [replaceVault, runExclusive, endTrial],
   );
 
   const openDrop = useCallback(
