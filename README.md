@@ -1,7 +1,7 @@
 # GhostChat — product and developer documentation
 
-> **Developer / Copyright owner:** brijazg · **Publisher:** brijazg-apps  
-> **Copyright © 2026 brijazg. All rights reserved.** Original GhostChat project material is owned by brijazg. See [LICENSE](LICENSE) for license terms.
+> **Developer:** brijazg · **Publisher / copyright holder:** brijazg-apps  
+> **Copyright © 2026 brijazg-apps. All rights reserved.** Original GhostChat project material is owned by brijazg. See [LICENSE](LICENSE) for license terms.
 
 ![GhostChat app artwork](assets/ghostchat-app-icon.svg)
 
@@ -26,6 +26,8 @@ Ghost Chat is an Android messenger with a passphrase-protected local vault, devi
 - Encrypted vault export and restore.
 
 ## Current Android build
+
+The Android vault setup and unlock screens are localized in Croatian. The APK uses a forced deep-blue gradient theme across the Android WebView root and app frame to avoid falling back to a near-black system background.
 
 | Item | Value |
 |---|---|
@@ -115,5 +117,5 @@ These are historical results and do not certify the current branch. Current GitH
 
 ## Copyright and license
 
-**Developer / Copyright owner:** brijazg · **Publisher:** brijazg-apps.  
-**Copyright © 2026 brijazg. All rights reserved.** This notice applies to original GhostChat source code, branding, artwork, documentation, and other original project material created for this project. Unauthorized copying, modification, or redistribution of that original material is prohibited without prior written permission from the copyright owner. Third-party components remain subject to their own licenses. For permissions and support, contact [brijazgapps@gmail.com](mailto:brijazgapps@gmail.com). See [LICENSE](LICENSE).
+**Developer:** brijazg · **Publisher / copyright holder:** brijazg-apps.  
+**Copyright © 2026 brijazg-apps. All rights reserved.** This notice applies to original GhostChat source code, branding, artwork, documentation, and other original project material created for this project. Unauthorized copying, modification, or redistribution of that original material is prohibited without prior written permission from the copyright owner. Third-party components remain subject to their own licenses. For permissions and support, contact [brijazgapps@gmail.com](mailto:brijazgapps@gmail.com). See [LICENSE](LICENSE).
