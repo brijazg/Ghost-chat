@@ -25,6 +25,7 @@ import {
   savePersisted,
   sendMessage,
   unlockVault,
+  isTrialExpired,
   type Unlocked,
 } from "./vault";
 
