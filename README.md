@@ -27,7 +27,7 @@ Ghost Chat is an Android messenger with a passphrase-protected local vault, devi
 
 ## Current Android build
 
-The Android vault setup and unlock screens are localized in Croatian. The APK uses a forced deep-blue gradient theme across the Android WebView root and app frame to avoid falling back to a near-black system background.
+The Android vault setup and unlock screens are localized in Croatian. The APK now explicitly pins the WebView theme tokens and key controls to a deep-blue palette (navy backgrounds, blue surfaces, cyan-blue accent) so stale mint/black defaults cannot override the Android appearance.
 
 | Item | Value |
 |---|---|
