@@ -129,7 +129,7 @@ public class MainActivity extends Activity {
                     dispatchBilling("billing-error", result.getDebugMessage());
                 }
             })
-            .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
+            .enablePendingPurchases()
             .build();
         connectBilling();
     }
@@ -220,14 +220,7 @@ public class MainActivity extends Activity {
             detail.put("productId", LIFETIME_PRODUCT_ID);
             detail.put("purchaseToken", purchase.getPurchaseToken());
             dispatchBillingJson("billing-purchase", detail);
-            if (!purchase.isAcknowledged()) {
-                AcknowledgePurchaseParams params = AcknowledgePurchaseParams.newBuilder()
-                    .setPurchaseToken(purchase.getPurchaseToken()).build();
-                billingClient.acknowledgePurchase(params, result -> {
-                    if (result.getResponseCode() != BillingClient.BillingResponseCode.OK)
-                        dispatchBilling("billing-error", "Purchase acknowledgement failed: " + result.getDebugMessage());
-                });
-            }
+
         } catch (Exception ignored) {
             dispatchBilling("billing-error", "Could not process Google Play purchase.");
         }
