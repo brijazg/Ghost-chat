@@ -276,7 +276,10 @@ public class MainActivity extends Activity {
         }
 
         @JavascriptInterface
-        public void refreshBilling() { connectBilling(); }\n\n        @JavascriptInterface\n        public void buyFullVersion() { launchLifetimePurchase(); }
+        public void refreshBilling() { connectBilling(); }
+
+        @JavascriptInterface
+        public void buyFullVersion() { launchLifetimePurchase(); }
 
         @JavascriptInterface
         public void restorePurchases() { restoreLifetimePurchase(); }
