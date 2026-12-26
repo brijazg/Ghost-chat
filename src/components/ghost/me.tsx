@@ -22,9 +22,24 @@ export function Me() {
   const [billingMessage, setBillingMessage] = useState("Provjera dostupnosti Google Playa…");
   const [billingPrice, setBillingPrice] = useState("4,99 €");
   const [lifetimeActive, setLifetimeActive] = useState(false);
+  const [trialMessage, setTrialMessage] = useState("Provjera probnog razdoblja…");
 
   useEffect(() => {
     let active = true;
+    if (ghost.fingerprint) {
+      void fetch("/api/billing/trial", {
+        method: "POST", headers: { "content-type": "application/json" },
+        body: JSON.stringify({ op: "start", fingerprint: ghost.fingerprint }),
+      }).then(async (response) => {
+        const result = await response.json() as { allowed?: boolean; premium?: boolean; trialRemainingMs?: number; error?: string };
+        if (!active) return;
+        if (result.premium) setTrialMessage("Puna verzija je aktivna.");
+        else if (result.allowed && result.trialRemainingMs) {
+          const days = Math.ceil(result.trialRemainingMs / 86400000);
+          setTrialMessage("Probno razdoblje: još " + days + " dana. Svaki razgovor traje do 5 minuta.");
+        } else setTrialMessage(result.error || "Probno razdoblje nije dostupno.");
+      }).catch(() => { if (active) setTrialMessage("Probno razdoblje zahtijeva internetsku vezu."); });
+    }
     const verify = async (purchase: BillingPurchase) => {
       if (purchase.productId !== "ghostchat_full_lifetime" || !purchase.purchaseToken) return;
       setBillingMessage("Google Play kupnja se provjerava…");
@@ -39,6 +54,7 @@ export function Me() {
           localStorage.setItem("ghostchat.billing.purchaseToken", purchase.purchaseToken!);
           setLifetimeActive(true);
           setBillingMessage("Puna verzija je aktivirana putem Google Playa.");
+          setTrialMessage("Puna verzija je aktivna.");
         } else {
           setLifetimeActive(false);
           setBillingMessage(result.error || "Kupnja nije potvrđena. Pokušaj vrati kupnju.");
@@ -156,7 +172,8 @@ export function Me() {
       <section className="mt-6 rounded-2xl border border-sky-400/30 bg-surface p-4 shadow-lg shadow-black/20">
         <p className="text-xs font-semibold tracking-widest text-accent uppercase">GhostChat premium</p>
         <h2 className="mt-1 text-lg font-semibold">Puna verzija — ${billingPrice} jednokratno</h2>
-        <p className="mt-2 text-sm leading-6 text-muted">Kupnja se obrađuje isključivo putem Google Play Billinga. Kupljena licenca može se vratiti istim Google računom.</p>
+        <p className="mt-2 text-sm leading-6 text-muted">7 dana probnog razdoblja, uz najviše 5 minuta po razgovoru. Nakon toga puna verzija dostupna je jednokratnom kupnjom. Kupnja se obrađuje isključivo putem Google Play Billinga.</p>
+        <p className="mt-2 text-xs text-accent">{trialMessage}</p>
         <p role="status" aria-live="polite" className="mt-2 text-xs text-accent">{lifetimeActive ? "✓ " : ""}{billingMessage}</p>
         <div className="mt-3 grid grid-cols-2 gap-2">
           <Button onClick={() => billingBridge()?.buyFullVersion?.()} disabled={lifetimeActive}>
