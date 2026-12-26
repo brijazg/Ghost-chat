@@ -22,16 +22,16 @@ The branch `ui/blue-vault-onboarding` contains a visual refresh of the onboardin
 
 This is source-level work only. The Android APK/AAB has not yet been built or tested from this branch. Do not treat the interface update as a signed release.
 
-## Trial and purchase status
+## Google Play Billing and trial implementation
 
-The requested commercial proposal remains:
-- 7-day trial.
-- 5-minute limit per chat during trial.
-- Clear trial conversations/messages when the trial ends or the user signs out, while preserving the vault identity only if the product design and user disclosure explicitly permit it.
-- €4.99 one-time full-version purchase.
+The development branch now includes:
+- Native Google Play Billing 6.2.1 purchase-sheet integration for the one-time product ID `ghostchat_full_lifetime`.
+- Restore-purchases query through the same Google Play account.
+- Server verification against the Google Play Android Publisher API using `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`.
+- A persistent PostgreSQL lifetime-entitlement record tied to the active Ghost ID fingerprint.
+- A server-backed 7-day trial and a 5-minute elapsed-time limit per peer chat. Trial records are stored in PostgreSQL and duplicate chat threads with the same peer share the same trial timer.
 
-The existing session layer contains an `endTrial` helper that clears conversation data, but there is no verified time-based trial entitlement or Google Play purchase verification in this release. The buy button must not be presented as working until Google Play Billing is integrated, product IDs are configured in Play Console, purchase tokens are verified by a trusted backend, and restore/refund/reinstall cases are tested. Do not use a Revolut link to unlock digital features.
-
+**Not yet production-ready:** the Play Console product and €4.99 localized price must be created by the publisher; the service account must be linked to the Play Console app and configured in Render; persistent PostgreSQL must be enabled; and a Play internal-testing build must be installed and exercised by license testers. The branch has not yet passed a fresh Android build or runtime billing test. Refund/revocation notifications, billing edge cases, trial abuse controls, and independent review remain release gates. Do not claim that a real purchase has been completed until a test purchase is verified by Google Play.
 ## Release contents
 
 - WebRTC signaling handling for duplicate/stale SDP and polite-peer rollback.
