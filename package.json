@@ -99,5 +99,10 @@
     "playwright": "^1.62.0",
     "prettier": "^3.4.0",
     "typescript-eslint": "^8.76.0"
+  },
+  "author": "brijazg <brijazgapps@gmail.com>",
+  "homepage": "https://github.com/brijazg/Ghost-chat#readme",
+  "bugs": {
+    "url": "https://github.com/brijazg/Ghost-chat/issues"
   }
 }
