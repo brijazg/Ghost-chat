@@ -124,6 +124,7 @@ function Create() {
         <a className="mt-3 inline-block text-accent underline" href={PRIVACY_URL}>
           Privacy policy
         </a>
+        <p className="mt-4 text-[11px] text-muted">Created by brijaZG · © 2026 brijaZG. All rights reserved.</p>
       </div>
     </form>
   );
@@ -163,6 +164,7 @@ function Unlock() {
         <a className="text-center text-xs text-accent underline" href={PRIVACY_URL}>
           Privacy policy
         </a>
+        <p className="pt-6 text-center text-[11px] text-muted">Created by brijaZG · © 2026 brijaZG. All rights reserved.</p>
       </div>
     </form>
   );
@@ -184,6 +186,7 @@ function Broken() {
       <a className="text-center text-xs text-accent underline" href={PRIVACY_URL}>
         Privacy policy
       </a>
+      <p className="text-center text-[11px] text-muted">Created by brijaZG · © 2026 brijaZG. All rights reserved.</p>
     </div>
   );
 }
