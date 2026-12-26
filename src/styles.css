@@ -62,7 +62,46 @@
 @media (min-width: 768px) {
   .phone-frame { height: min(844px, 92dvh); min-height: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: 2rem; box-shadow: var(--shadow-phone); }
 }
-html.apk, html.apk body, html.apk #root {
+/* Explicit Android WebView palette: prevents stale mint/black defaults from leaking into APK UI. */
+html.apk {
+  color-scheme: dark;
+  --color-field: #071a38 !important;
+  --color-bg: #082653 !important;
+  --color-surface: #0b3470 !important;
+  --color-elevated: #12488f !important;
+  --color-fg: #f4f8ff !important;
+  --color-muted: #bdd5f5 !important;
+  --color-accent: #38bdf8 !important;
+  --color-accent-ink: #04152f !important;
+  --color-border: #2d65a8 !important;
+}
+html.apk body,
+html.apk #root,
+html.apk .phone-frame {
+  background: linear-gradient(160deg, #0b3d89 0%, #082b63 52%, #061a3a 100%) !important;
+  color: #f4f8ff !important;
+}
+html.apk .phone-frame input,
+html.apk .phone-frame textarea {
+  background-color: #0b3470 !important;
+  color: #f4f8ff !important;
+  border-color: #2d65a8 !important;
+}
+html.apk .phone-frame button:not([class*="danger"]) {
+  border-color: #2d65a8;
+}
+html.apk .phone-frame button.bg-accent,
+html.apk .phone-frame button[class*="bg-accent"] {
+  background-color: #38bdf8 !important;
+  color: #04152f !important;
+}
+html.apk .phone-frame svg .fill-accent {
+  fill: #38bdf8 !important;
+}
+html.apk .phone-frame svg .fill-elevated {
+  fill: #12488f !important;
+}
+\nhtml.apk, html.apk body, html.apk #root {
   height: 100%;
   background: linear-gradient(160deg, #0b3d89 0%, #082b63 52%, #061a3a 100%) !important;
 }
