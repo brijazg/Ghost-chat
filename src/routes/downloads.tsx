@@ -9,7 +9,7 @@ function Downloads() {
       <div className="mx-auto max-w-3xl space-y-8">
         <a href="/" className="text-sm text-accent underline underline-offset-4">← Ghost Chat home</a>
         <header className="space-y-3">
-          <p className="text-xs font-semibold tracking-[0.22em] text-accent uppercase">brijazg-apps · Copyright © 2026</p>
+          <p className="text-xs font-semibold tracking-[0.22em] text-accent uppercase">Developer: brijazg · Publisher: brijazg-apps · Copyright © 2026</p>
           <h1 className="text-4xl font-semibold tracking-tight">Ghost Chat downloads</h1>
           <p className="max-w-2xl leading-7 text-muted">Choose the platform. The live web preview is available now. Mobile package downloads will appear here after their builds and release checks are completed.</p>
         </header>
@@ -41,7 +41,7 @@ function Downloads() {
             <a className="text-accent underline" href="mailto:brijazgapps@gmail.com">brijazgapps@gmail.com</a>
           </div>
         </section>
-        <footer className="border-t border-border pt-5 text-xs text-muted">Created by brijazg-apps · Copyright © 2026 brijazg-apps. All rights reserved.</footer>
+        <footer className="border-t border-border pt-5 text-xs text-muted">Developer: brijazg · Publisher: brijazg-apps · Copyright © 2026 brijazg-apps. All rights reserved. Contact: brijazgapps@gmail.com</footer>
       </div>
     </main>
   );
