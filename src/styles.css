@@ -21,17 +21,17 @@
 }
 
 @theme {
-  --color-field: #061735;
-  --color-bg: #082653;
-  --color-surface: #0b3470;
-  --color-elevated: #12458f;
-  --color-fg: #f3f8ff;
-  --color-muted: #c1d8f7;
-  --color-accent: #60a5fa;
-  --color-accent-ink: #061735;
+  --color-field: #061a3a;
+  --color-bg: #082b63;
+  --color-surface: #0b3b82;
+  --color-elevated: #1452a6;
+  --color-fg: #f4f8ff;
+  --color-muted: #c5dafa;
+  --color-accent: #69b4ff;
+  --color-accent-ink: #04152f;
   --color-danger: #ff6d7a;
   --color-danger-ink: #2a0a10;
-  --color-border: #2861a8;
+  --color-border: #3478c8;
   --font-sans: "Outfit", Roboto, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
   --shadow-phone: 0 30px 80px rgb(0 0 0 / 0.4);
@@ -62,8 +62,18 @@
 @media (min-width: 768px) {
   .phone-frame { height: min(844px, 92dvh); min-height: 0; overflow: hidden; border: 1px solid var(--color-border); border-radius: 2rem; box-shadow: var(--shadow-phone); }
 }
-html.apk, html.apk body, html.apk #root { height: 100%; background: var(--color-bg); }
-html.apk .phone-frame { height: 100dvh; min-height: 100dvh; border: 0; border-radius: 0; box-shadow: none; }
+html.apk, html.apk body, html.apk #root {
+  height: 100%;
+  background: linear-gradient(160deg, #0b3d89 0%, #082b63 52%, #061a3a 100%) !important;
+}
+html.apk .phone-frame {
+  height: 100dvh;
+  min-height: 100dvh;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: linear-gradient(160deg, #0b3d89 0%, #082b63 52%, #061a3a 100%) !important;
+}
 html.apk .fake-status { display: none; }
 .safe-b { padding-bottom: max(0.75rem, env(safe-area-inset-bottom)); }
 .msg-in { animation: rise 180ms ease-out; }
