@@ -17,6 +17,9 @@ import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.net.Uri;
 import androidx.webkit.WebViewAssetLoader;
+import androidx.biometric.BiometricManager;
+import androidx.biometric.BiometricPrompt;
+import androidx.core.content.ContextCompat;
 import com.google.firebase.messaging.FirebaseMessaging;
 import com.android.billingclient.api.*;
 import java.util.Collections;
@@ -29,6 +32,9 @@ public class MainActivity extends Activity {
     private BillingClient billingClient;
     private ProductDetails lifetimeProduct;
     private static final String LIFETIME_PRODUCT_ID = "ghostchat_full_lifetime";
+    private static final String LOCK_PREFS = "ghostchat-security";
+    private static final String BIOMETRIC_LOCK_KEY = "biometric_lock_enabled";
+    private boolean biometricPromptShown = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -91,6 +97,7 @@ public class MainActivity extends Activity {
         requestNotificationPermission();
         refreshFcmToken();
         initializeBilling();
+        if (isBiometricLockEnabled()) authenticateBiometric();
     }
 
     private void requestNotificationPermission() {
@@ -119,6 +126,41 @@ public class MainActivity extends Activity {
         refreshFcmToken();
     }
 
+
+
+    private boolean isBiometricLockEnabled() {
+        return getSharedPreferences(LOCK_PREFS, MODE_PRIVATE).getBoolean(BIOMETRIC_LOCK_KEY, false);
+    }
+
+    private void authenticateBiometric() {
+        if (biometricPromptShown) return;
+        int available = BiometricManager.from(this).canAuthenticate(
+            BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+        if (available != BiometricManager.BIOMETRIC_SUCCESS) {
+            dispatchBilling("security-error", "Biometrija nije dostupna. Postavi zaključavanje zaslona u Android postavkama.");
+            return;
+        }
+        biometricPromptShown = true;
+        BiometricPrompt prompt = new BiometricPrompt(this, ContextCompat.getMainExecutor(this),
+            new BiometricPrompt.AuthenticationCallback() {
+                @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                    dispatchBilling("security-unlocked", "GhostChat je otključan.");
+                }
+                @Override public void onAuthenticationError(int code, CharSequence message) {
+                    if (code == BiometricPrompt.ERROR_USER_CANCELED) biometricPromptShown = false;
+                    else { dispatchBilling("security-error", String.valueOf(message)); finish(); }
+                }
+                @Override public void onAuthenticationFailed() {
+                    dispatchBilling("security-info", "Biometrija nije prepoznata. Pokušaj ponovno.");
+                }
+            });
+        BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
+            .setTitle("Otključaj GhostChat")
+            .setSubtitle("Koristi otisak prsta, lice ili PIN uređaja")
+            .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+            .build();
+        prompt.authenticate(info);
+    }
 
     private void initializeBilling() {
         billingClient = BillingClient.newBuilder(this)
@@ -273,6 +315,44 @@ public class MainActivity extends Activity {
                 send.putExtra(Intent.EXTRA_TEXT, text);
                 startActivity(Intent.createChooser(send, title));
             });
+        }
+
+
+        @JavascriptInterface
+        public boolean isBiometricLockEnabled() { return MainActivity.this.isBiometricLockEnabled(); }
+
+        @JavascriptInterface
+        public void enableBiometricLock() {
+            runOnUiThread(() -> {
+                int available = BiometricManager.from(MainActivity.this).canAuthenticate(
+                    BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.DEVICE_CREDENTIAL);
+                if (available != BiometricManager.BIOMETRIC_SUCCESS) {
+                    dispatchBilling("security-error", "Uređaj nema podržanu biometriju ili zaključavanje zaslona.");
+                    return;
+                }
+                BiometricPrompt prompt = new BiometricPrompt(MainActivity.this, ContextCompat.getMainExecutor(MainActivity.this),
+                    new BiometricPrompt.AuthenticationCallback() {
+                        @Override public void onAuthenticationSucceeded(BiometricPrompt.AuthenticationResult result) {
+                            getSharedPreferences(LOCK_PREFS, MODE_PRIVATE).edit().putBoolean(BIOMETRIC_LOCK_KEY, true).apply();
+                            dispatchBilling("security-enabled", "Zaključavanje aplikacije je uključeno.");
+                        }
+                        @Override public void onAuthenticationError(int code, CharSequence message) {
+                            dispatchBilling("security-error", String.valueOf(message));
+                        }
+                    });
+                BiometricPrompt.PromptInfo info = new BiometricPrompt.PromptInfo.Builder()
+                    .setTitle("Uključi zaključavanje GhostChata")
+                    .setSubtitle("Potvrdi identitet otiskom prsta, licem ili PIN-om uređaja")
+                    .setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG | BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+                    .build();
+                prompt.authenticate(info);
+            });
+        }
+
+        @JavascriptInterface
+        public void disableBiometricLock() {
+            getSharedPreferences(LOCK_PREFS, MODE_PRIVATE).edit().putBoolean(BIOMETRIC_LOCK_KEY, false).apply();
+            dispatchBilling("security-disabled", "Zaključavanje aplikacije je isključeno.");
         }
 
         @JavascriptInterface
