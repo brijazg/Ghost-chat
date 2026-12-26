@@ -2,7 +2,7 @@
 
 **Status: NOT FINAL — do not submit to Google Play until the support email, Render/Firebase configuration, retention behaviour, and service-provider details are verified against production.**
 
-Last updated: 17 December 2026
+Last updated: 26 December 2026
 
 This policy applies to Ghost Chat for Android and the Ghost Chat website operated at ghost-chat-1-r8bj.onrender.com. Ghost Chat is a peer-to-peer messaging app with an encrypted vault stored locally on the device.
 
@@ -43,6 +43,6 @@ Ghost Chat uses client-side encryption, but no software or network can guarantee
 Ghost Chat is not designed for children under 13. The publisher must set the intended age group accurately in Google Play Console and comply with the applicable child-safety and privacy requirements.
 
 ## Contact
-For privacy questions or app support, contact the publisher at **brijazg-apps@gmail.com**.
+For privacy questions or app support, contact the publisher at **brijazgapps@gmail.com**.
 
 The publisher must review this draft against the final released app, Play Console Data safety answers, third-party SDK behaviour, and applicable law before publication.
