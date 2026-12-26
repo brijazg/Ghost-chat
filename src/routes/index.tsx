@@ -22,7 +22,7 @@ function Home() {
           <Fact icon={Fingerprint} title="Ghost ID" body="Exchange public IDs and verify fingerprints through a trusted channel." />
         </ul>
         <p className="mt-6 text-xs leading-5 text-muted">Test version — the app is still being validated. Do not use it for highly sensitive information until independent security review and device testing are complete.</p>
-        <a className="mt-4 text-sm text-accent underline" href="/privacy">Privacy policy</a>
+        <div className="mt-4 flex flex-wrap gap-4 text-sm"><a className="text-accent underline" href="/downloads">Downloads: Web · Android · iOS</a><a className="text-accent underline" href="/privacy">Privacy policy</a><a className="text-accent underline" href="mailto:brijazgapps@gmail.com">brijazgapps@gmail.com</a></div>
         <p className="mt-8 border-t border-white/10 pt-4 text-xs text-muted">© 2026 brijazg-apps. All rights reserved.</p>
         <section id="pricing" className="mt-8 scroll-mt-8 rounded-3xl border border-border bg-surface/90 p-5 sm:p-6">
           <p className="text-xs font-semibold tracking-[0.2em] text-accent uppercase">Choose your version</p>
