@@ -1,137 +1,126 @@
 # GhostChat — product and developer documentation
 
-> Created by **brijazg-apps** · Copyright © 2026 brijazg-apps. All rights reserved for original project material. See [LICENSE](LICENSE) for usage restrictions.
+> Created by **brijazg-apps** · Copyright © 2026 brijazg-apps. All rights reserved for original project material. See [LICENSE](LICENSE).
 
 ![GhostChat app artwork](assets/ghostchat-app-icon.svg)
 
 **Support:** [brijazgapps@gmail.com](mailto:brijazgapps@gmail.com)
 
-**Release status:** development update in progress. This page does not announce a final release.
+**Release status:** 0.1.2 preview candidate. Not approved for public Google Play release.
 
-Ghost Chat is an Android messenger with a passphrase-protected local vault, device-side message encryption, peer-to-peer live messaging, and an encrypted offline-delivery candidate.
+GhostChat is an Android messenger preview with a local passphrase-protected vault, device-side message encryption, peer-to-peer messaging, and encrypted offline-delivery support that still requires device testing.
 
-> **Testing status:** 0.1.2 is a preview candidate, not a security-audited production release. Test with non-sensitive data only. Two-device delivery, Firebase push delivery, signed release packaging, and Play Store readiness still require verification.
-
-## Features
-
-- Local vault protected by a passphrase.
-- Ghost ID and public-key fingerprint sharing.
-- Encrypted notes and encrypted message drops.
-- Live peer-to-peer chat when both people are online.
-- Encrypted offline mailbox and generic FCM notification support, subject to server configuration and device testing.
-- Optional disappearing-message timer.
-- Encrypted vault export and restore.
-
-## Current Android build
+## Current Android candidate
 
 | Item | Value |
 |---|---|
-| Version | 0.1.2 (versionCode 12) — preview candidate |
+| Version | 0.1.2 · versionCode 12 |
 | Application ID | `chat.ghost.app` |
-| Minimum Android SDK | 26 |
+| Minimum Android | SDK 26 |
 | Compile / target SDK | 36 |
 | Working branch | `security/hardening-0.1.2` |
-| Signaling service | [ghost-chat-1-r8bj.onrender.com](https://ghost-chat-1-r8bj.onrender.com) |
+| Preview server | [ghost-chat-pr-103.onrender.com](https://ghost-chat-pr-103.onrender.com) |
+| Signaling origin configured in Android build | `https://ghost-chat-1-r8bj.onrender.com` |
 
-## iPhone and iPad\n\nThe web app can be installed from Safari using the route `/?install=1&platform=ios` on the deployed GhostChat preview. The latest blue preview deployment is pending. This is a Progressive Web App (PWA), not a signed native iOS App Store app.\n\n## Install and use
+## Security settings
 
-See **[INSTALLATION.md](INSTALLATION.md)** for Windows setup, Android APK build and installation, first-time vault creation, Ghost ID exchange, messaging, backup/restore, and troubleshooting.
+- New vaults use PBKDF2-HMAC-SHA-256 with 1,000,000 iterations and a random 16-byte salt.
+- New vault passphrases must contain at least 12 characters.
+- Existing 600,000-iteration vaults remain readable and are upgraded on the next successful unlock. The migration rewraps the private-key bundle and re-encrypts vault metadata while preserving message ciphertext.
+- Private-key bundles and local vault records use AES-256-GCM.
+- Peer messaging uses P-256 ECDH, HKDF-SHA-256, AES-256-GCM, and ECDSA P-256 signatures.
+- The signaling service can still observe metadata such as peer fingerprints, delivery times, message sizes, and device tokens.
+- WebRTC may expose participants' public IP addresses to one another.
+- This project has not had an independent security audit and does not implement the Signal Double Ratchet. Do not describe it as unhackable or suitable for highly sensitive communications.
 
-## Quick build (Windows PowerShell)
+## 14-day preview and Google Play purchase
 
-Requirements: Node.js 22, JDK 17+, Android SDK 36, and Android build-tools 36.0.0.
+A 14-day preview period starts when a new vault is created. Existing vaults without a trial timestamp start the period on their first successful unlock after this update. At expiry, the preview pauses creating chats, sending messages, and accepting incoming messages; users can still unlock the vault and export an encrypted backup.
+
+**Preview limitation:** trial timing is stored on the device and is not tamper-proof. It is not suitable as production entitlement enforcement.
+
+The planned full version remains a €4.99 one-time purchase. The app currently shows a disabled Google Play purchase placeholder. Google Play Billing Client integration, a Play Console product/SKU, server-side purchase-token verification, acknowledgement, and entitlement restoration are not yet connected. Do not collect payments or advertise the purchase as working until those items are implemented and tested.
+
+## Install and test
+
+See **[INSTALLATION.md](INSTALLATION.md)** for Windows prerequisites, source checkout, APK build, Android installation, first-time vault setup, chats, backups, trial behaviour, and troubleshooting.
+
+Quick build from Windows PowerShell (Node.js 22, JDK 17+, Android SDK 36 and build-tools 36.0.0 required):
 
 ```powershell
-npm install
+git clone https://github.com/brijazg/Ghost-chat.git
+cd Ghost-chat
+git checkout security/hardening-0.1.2
+npm ci
 $env:VITE_GHOSTCHAT_SIGNALING_URL = "https://ghost-chat-1-r8bj.onrender.com"
 npm run apk
 ```
 
-The debug APK is written to:
-Set the Render environment variable `FIREBASE_SERVICE_ACCOUNT_JSON` to the complete Firebase service-account JSON (one-line JSON is fine). The server also accepts the existing legacy key name `FIREBASE_SERVICE_ACCOUNT`; if that key is already configured, the updated server can use it without exposing or copying its secret value. Create the service account in Firebase / Google Cloud with permission to send Firebase Cloud Messaging messages. Keep this private key only in Render's encrypted environment settings; never commit it, put it in the Android app, or paste it into chat.
+Expected debug APK path after a successful build:
 
 ```text
 dist/GhostChat-0.1.2-debug.apk
 ```
 
-Install it on a connected Android device with:
+Install on a connected device:
 
 ```powershell
-adb install -r .\dist\GhostChat-0.1.2-debug.apk
+adb devices
+adb install -r .\\dist\\GhostChat-0.1.2-debug.apk
 ```
 
-Debug APKs are for testing only and are not Google Play release packages.
+Debug APKs are for testing only, not Google Play release packages. Do not uninstall an existing installation or clear app data unless its vault has been safely exported and the signing-key migration is understood.
 
 ## Server configuration
 
-The Render service uses Node.js 22 and PostgreSQL. Configure the following server-side variables in Render:
+The Render service uses Node.js and PostgreSQL. Server-side variables include:
 
 - `DATABASE_URL`
 - `TURN_KEY_ID`
 - `TURN_KEY_API_TOKEN`
 - `FIREBASE_SERVICE_ACCOUNT_JSON`
 
-Keep TURN credentials and the Firebase service-account private key on the server only. Never commit them, include them in the Android app, or share them in chat. The Firebase client file `android/app/google-services.json` is separate from the server service-account credential.
-
-The offline mailbox migration is `migrations/202612170001_offline_delivery.sql`. Confirm that the deployment applies it successfully before testing offline delivery.
-
-## Security and privacy notes
-
-- The passphrase is processed with PBKDF2-SHA-256 (600,000 rounds).
-- Private keys are wrapped locally with AES-256-GCM.
-- Messages use P-256, HKDF-SHA-256, and AES-256-GCM; signed drops use ECDSA P-256.
-- The signaling service handles temporary connection metadata and encrypted offline capsules. It does not need message plaintext.
-- FCM notifications are generic and should not contain message content.
-- The service can still observe metadata such as sender/recipient fingerprints, delivery times, message sizes, and device tokens.
-- WebRTC may expose participants' public IP addresses to one another.
-- This app does not implement the Signal Double Ratchet protocol and has not had an independent security audit. Do not describe it as unhackable or suitable for highly sensitive communications.
-- A hosted web client is not equivalent to a fixed APK: the host can change the JavaScript it serves.
+Keep TURN credentials and Firebase service-account private keys only in Render's encrypted environment settings. Never commit them, include them in the Android app, or paste them into chat. The Firebase client file `android/app/google-services.json` is separate from the server service-account credential.
 
 ## Validation status
 
-Automated CI is currently **not confirmed green**. The latest workflow attempt on 24 December 2026 failed before any job steps ran (GitHub reported no runner assignment), so it did not test the source code. Previous successful CI results are historical and do not validate the current commit.
-A successful debug build is only one release gate. Before submission, the publisher still needs to build and inspect the signed AAB, test it on physical devices, publish a complete privacy policy, complete the Data safety and other Play Console declarations, and prepare the store graphics and screenshots. See the consolidated [RELEASE-0.1.1.md](RELEASE-0.1.1.md) for the release notes, test history, Play listing copy, and remaining release checklist.
+A successful Render web deployment does not prove Android packaging, Firebase delivery, encryption migration, or two-device chat works. The current Android GitHub Actions attempt has not produced a verified APK artifact. Fresh CI checks, Android device testing, Firebase/FCM verification, signed AAB inspection, and Play Console declarations remain release gates.
 
-The following still need explicit verification:
+Useful checks:
 
-1. Re-run GitHub Actions on a functioning runner and confirm tests, typecheck, lint, production build, and Android debug build.
-2. Install the APK on two physical Android devices and test live chat on different networks.
-3. Test offline queue, reconnect, duplicate handling, FCM notifications, permission denial, token refresh, and Android force-stop behavior.
-4. Build and inspect a signed AAB using the permanent upload key.
-5. Publish and review a complete privacy policy and finish Google Play Data safety and other declarations.
+```powershell
+npm run typecheck
+npm run check:auth
+npm test
+npm run lint
+npm run build
+npm run apk
+```
 
-Android force-stop prevents background FCM delivery until the app is launched again. Ordinary app swiping-away is a different test case.
+The app has not yet been verified on two physical Android devices for live chat, TURN fallback, offline queue, duplicate handling, FCM notifications, or upgrade migration. Do not mark these checks passed without actual test evidence.
 
 ## Google Play release
 
-The repository includes a manual signed AAB workflow. It requires the GitHub Actions secrets `GHOSTCHAT_UPLOAD_KEY_BASE64` and `GHOSTCHAT_KEY_PASS`. Never commit the keystore or password. A responsible publisher must also complete the Play Console declarations and review the privacy policy.
+The repository includes a manual signed AAB workflow at [android-play-aab.yml](.github/workflows/android-play-aab.yml). It requires these GitHub Actions secrets:
 
-The planned trial and paid entitlement flow is not implemented or verified in this release candidate. Do not advertise paid features or a working trial until Google Play Billing and server-side entitlement verification are implemented and tested.
+- `GHOSTCHAT_UPLOAD_KEY_BASE64`
+- `GHOSTCHAT_KEY_PASS`
+- `GOOGLE_SERVICES_JSON_BASE64`
+
+Never commit the upload keystore or password. Before submission, the publisher must verify the permanent upload key, complete the Play Console app listing and Data safety declarations, publish a final privacy policy, test the signed AAB, and complete internal testing.
 
 ## Project files
 
 - [Installation and usage guide](INSTALLATION.md)
+- [Google Play release checklist](PLAY-STORE-RELEASE-CHECKLIST.md)
 - [Release audit](RELEASE-AUDIT-0.1.1.md)
-- [Release checklist](PLAY-STORE-RELEASE-CHECKLIST.md)
 - [Privacy policy draft](PRIVACY-POLICY-DRAFT.md)
 - [Security model](SECURITY.md)
 - [Copyright](COPYRIGHT.md)
 - [License](LICENSE)
 
-## Copyright and license
+## Copyright
 
-Created by **brijazg-apps**. Copyright © 2026 brijazg-apps. All rights reserved for original project material. Unauthorized copying, modification, or redistribution of original GhostChat material is prohibited without prior written permission. Third-party components remain subject to their own licenses. See [LICENSE](LICENSE).
-
-## Validation status
-
-Historical baseline checks on the earlier 0.1.1 candidate passed:
-- [Web/server CI and Android debug build](https://github.com/brijazg/Ghost-chat/actions/runs/50165362872).
-- [Additional Android debug APK build](https://github.com/brijazg/Ghost-chat/actions/runs/50165362665).
+Created by **brijazg-apps**. Copyright © 2026 brijazg-apps. All rights reserved for original project material. Third-party components remain subject to their own licenses.
 
 © 2026 brijazg-apps. All rights reserved.
-These are historical results and do not certify the current branch. CI corrections from [PR #79](https://github.com/brijazg/Ghost-chat/pull/79) were merged into `main` on 23 December 2026 in commit [`0e7cedf`](https://github.com/brijazg/Ghost-chat/commit/0e7cedfd8050d20f6674606d51b6260e9448dcb8e4bb1fdf26b2053e35be6b8f). Current GitHub Actions attempts on that commit are **not green**: the Android debug, Security/test, and CodeQL workflows report failures; the first axe and E2E attempts also report failures, while later axe/E2E runs were skipped. The available job records contain no executed steps and downloadable logs were unavailable, so these results do not establish that the source tests themselves ran or passed. The PR record reports a GitHub billing-authorization lock; restore Actions access and obtain fresh runs before claiming validation. Vercel commit statuses are mixed (some successful and some failed). Do not treat Actions, accessibility, signed AAB, Render production configuration, Firebase/FCM delivery, or two-device testing as passed until fresh evidence is available.
-
-## Release documentation
-
-All version 0.1.1 release information, historical test evidence, bilingual Play listing copy, known limitations, and the remaining release checklist are consolidated in [RELEASE-0.1.1.md](RELEASE-0.1.1.md). The privacy policy remains a separate draft in [PRIVACY-POLICY-DRAFT.md](PRIVACY-POLICY-DRAFT.md).
-
