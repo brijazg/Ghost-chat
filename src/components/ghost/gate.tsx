@@ -67,7 +67,7 @@ function Create() {
           maxLength={24}
           value={codename}
           onChange={(event) => setCodename(event.target.value)}
-          placeholder="How drops should name you"
+          placeholder="How should others identify you?"
         />
         <SecretField
           label="Passphrase"
@@ -88,7 +88,7 @@ function Create() {
         <Button type="submit" disabled={ghost.busy} className="w-full">
           {ghost.busy ? "Stretching passphrase…" : "Seal this device"}
         </Button>
-        <div className="mt-4 rounded-2xl border border-border bg-surface p-3">
+        <div className="mt-5 rounded-3xl border border-border bg-surface/95 p-4 shadow-lg shadow-black/20 ring-1 ring-sky-400/10">
           <h2 className="text-sm font-semibold">Restore an encrypted backup</h2>
           <p className="mt-1 text-xs leading-5 text-muted">
             Paste the complete Ghost Chat backup exported from your previous installation.
@@ -99,7 +99,7 @@ function Create() {
             value={backupText}
             onChange={(event) => setBackupText(event.target.value)}
             placeholder="Paste ghostchat-vault-backup JSON here"
-            className="mt-3 min-h-28 w-full rounded-xl border border-border bg-background p-3 font-mono text-xs text-fg"
+            className="mt-4 min-h-32 w-full rounded-2xl border border-border bg-bg/80 p-4 font-mono text-xs leading-6 text-fg placeholder:text-muted/80 focus:border-accent focus:ring-2 focus:ring-accent/20"
             autoCapitalize="off"
             autoCorrect="off"
             spellCheck={false}
