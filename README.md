@@ -2,7 +2,11 @@
 
 > Created by **brijaZG** · Copyright © 2026 brijaZG. All rights reserved for original project material. Contact: **brijazgapps@gmail.com**. See [LICENSE](LICENSE) for source-code terms.
 
-![GhostChat app artwork](assets/ghostchat-app-icon.svg)
+![GhostChat blue app logo](assets/ghostchat-app-icon.svg)
+
+**Founder & Developer:** brijaZG  
+**Copyright:** © 2026 brijaZG. Sva prava pridržana.  
+**Official contact:** brijazgapps@gmail.com
 
 **Release status:** blue UI update in progress on `ui/blue-vault-onboarding`. This is a prerelease development branch, not a Google Play release.
 
@@ -130,13 +134,7 @@ Android force-stop prevents background FCM delivery until the app is launched ag
 
 ## Google Play release
 
-The repository includes a manual signed AAB workflow. It requires the GitHub Actions secrets `GHOSTCHAT_UPLOAD_KEY_BASE64` and `GHOSTCHAT_KEY_PASS`. Never commit the keystore or password. A responsible publisher must also complete the Play Console declarations and review the privacy policy.
-
-Google Play Billing client integration is present on the development branch. The one-time in-app product ID is `ghostchat_full_lifetime`; create it in Play Console as a managed one-time product and set its localized price (target €4.99). The Android app launches the Play purchase sheet and exposes restore purchases. The server verifies purchase tokens through the Google Play Developer API before returning a lifetime entitlement and acknowledging the purchase.
-
-Before enabling production sales, set the Render environment variable `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON` to a service-account JSON with Google Play Android Publisher access, link that service account to the Play Console app, and grant the required API access. Test with Play license testers using an internal testing track. Never commit the service-account JSON or paste it into chat.
-
-The development branch now includes a server-backed 7-day trial and a 5-minute elapsed-time limit per peer chat, stored in PostgreSQL. It requires a persistent Render PostgreSQL database and should be tested on a deployed build before public use. The trial starts when a vault is activated; chat time starts with the first message to that peer. The one-time €4.99 lifetime product is a separate Play Console product and does not receive Google's subscription free-trial treatment.
+The current development direction is a fully free GhostChat edition: no trial, paid tier, subscription, or in-app purchase. A Google Play release still requires a signed AAB, publisher account, privacy policy, store declarations, and testing. Do not treat this development branch as Play Store-ready.
 
 ## Project files
 
