@@ -70,7 +70,7 @@ Odaberite snažnu, jedinstvenu zaporku i zaštitite svoj uređaj. Možete izvest
 
 ## Support contact
 
-**Support email:** brijazg99@gmail.com
+**Support email:** brijazg-apps@gmail.com
 
 Use this address for app support and user feedback. Do not promise 24/7 coverage or a response time unless a staffed support process is established.
 
