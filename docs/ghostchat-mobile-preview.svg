@@ -24,7 +24,7 @@
 <text x="200" y="590" fill="#7dd3fc" font-family="Arial,sans-serif" font-size="22" letter-spacing="4">CREATE YOUR LOCAL VAULT</text>
 <text x="200" y="670" fill="#edf6ff" font-family="Arial,sans-serif" font-size="27">Codename</text>
 <rect x="200" y="695" width="680" height="88" rx="18" fill="#10294b" stroke="#28527f" stroke-width="3"/>
-<text x="230" y="750" fill="#abc4e5" font-family="Arial,sans-serif" font-size="25">How drops should name you</text>
+<text x="230" y="750" fill="#abc4e5" font-family="Arial,sans-serif" font-size="25">How should others identify you?</text>
 <text x="200" y="850" fill="#edf6ff" font-family="Arial,sans-serif" font-size="27">Passphrase</text>
 <rect x="200" y="875" width="680" height="88" rx="18" fill="#10294b" stroke="#28527f" stroke-width="3"/>
 <text x="230" y="930" fill="#abc4e5" font-family="Arial,sans-serif" font-size="25">Not stored. Not recoverable.</text>
