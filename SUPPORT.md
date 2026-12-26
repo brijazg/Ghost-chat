@@ -1,7 +1,7 @@
 # GhostChat support
 
 **Publisher:** brijazg-apps  
-**Support email:** [brijazg99@gmail.com](mailto:brijazg99@gmail.com)
+**Support email:** [brijazg-apps@gmail.com](mailto:brijazg-apps@gmail.com)
 
 Contact this address for:
 - Installation and update help.
