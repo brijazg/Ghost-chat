@@ -1,4 +1,4 @@
-name: Android 0.1.1 debug APK
+name: GhostChat free Android APK and validation
 
 on:
   workflow_dispatch:
@@ -26,7 +26,7 @@ jobs:
         uses: actions/setup-node@v7
         with:
           node-version: 22
-          cache: npm
+          cache: pnpm
       - name: Set up Java
         uses: actions/setup-java@v5
         with:
@@ -47,8 +47,19 @@ jobs:
         uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: '8.14.9'
-      - name: Install dependencies and synchronize lockfile
-        run: npm ci --no-audit --no-fund
+      - name: Install pnpm and frozen dependencies
+        shell: bash
+        run: |
+          corepack enable
+          corepack prepare pnpm@12.29.0 --activate
+          pnpm --version
+          pnpm install --frozen-lockfile
+      - name: Run unit tests
+        run: pnpm test
+      - name: TypeScript validation
+        run: pnpm run typecheck
+      - name: ESLint validation
+        run: pnpm run lint
       - name: Restore Firebase client configuration when available
         env:
           GOOGLE_SERVICES_JSON_BASE64: ${{ secrets.GOOGLE_SERVICES_JSON_BASE64 }}
@@ -62,7 +73,7 @@ jobs:
             echo "::warning::Firebase config secret is not set; this debug APK will not include Firebase service configuration."
           fi
       - name: Build debug APK
-        run: npm run apk
+        run: pnpm run apk
       - name: Upload APK artifact
         uses: actions/upload-artifact@v6
         with:
