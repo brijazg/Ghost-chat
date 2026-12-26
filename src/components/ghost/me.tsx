@@ -5,7 +5,7 @@ import { copyText, shareText } from "@/lib/ghost/share";
 import { Button, ErrorNote, Field, FingerprintText } from "./ui";
 
 type GhostBillingBridge = { buyFullVersion?: () => void; restorePurchases?: () => void };
-declare global { interface Window { GhostAndroid?: GhostBillingBridge } }
+function billingBridge() { return (window as unknown as { GhostAndroid?: GhostBillingBridge }).GhostAndroid; }
 type BillingPurchase = { productId?: string; purchaseToken?: string };
 
 export function Me() {
@@ -49,7 +49,7 @@ export function Me() {
     };
     const onPurchase = (event: Event) => { void verify((event as CustomEvent<BillingPurchase>).detail); };
     const onReady = (event: Event) => {
-      const price = (event as CustomEvent<string>).detail;
+      const price = (event as CustomEvent<{message?: string}>).detail?.message;
       if (active) { setBillingPrice(price || "4,99 €"); setBillingMessage("Google Play naplata je dostupna."); }
     };
     const onError = (event: Event) => {
@@ -159,14 +159,14 @@ export function Me() {
         <p className="mt-2 text-sm leading-6 text-muted">Kupnja se obrađuje isključivo putem Google Play Billinga. Kupljena licenca može se vratiti istim Google računom.</p>
         <p role="status" aria-live="polite" className="mt-2 text-xs text-accent">{lifetimeActive ? "✓ " : ""}{billingMessage}</p>
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <Button onClick={() => window.GhostAndroid?.buyFullVersion?.()} disabled={lifetimeActive}>
+          <Button onClick={() => billingBridge()?.buyFullVersion?.()} disabled={lifetimeActive}>
             {lifetimeActive ? "Puna verzija aktivna" : "Kupi punu verziju"}
           </Button>
-          <Button variant="quiet" onClick={() => window.GhostAndroid?.restorePurchases?.()}>
+          <Button variant="quiet" onClick={() => billingBridge()?.restorePurchases?.()}>
             Vrati kupnju
           </Button>
         </div>
-        {!window.GhostAndroid ? <p className="mt-2 text-xs text-muted">Naplata je dostupna samo u Android aplikaciji instaliranoj iz Google Play testiranja.</p> : null}
+        {!billingBridge() ? <p className="mt-2 text-xs text-muted">Naplata je dostupna samo u Android aplikaciji instaliranoj iz Google Play testiranja.</p> : null}
       </section>
 
       <section className="mt-6 rounded-2xl border border-border bg-surface p-3">
